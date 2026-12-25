@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Middle-earth film map</title>
+<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's journey move across the map, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--panel:#0d3b44;--deep:#092d35;--line:#2b616a;--ink:#f1f7f2;--soft:#b5d0ce;--gold:#ffd75e;--lab:#1c2a22;--halo:#eef0cf;--display:Almendra,"Palatino Linotype",Georgia,serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--panel:#0a262d;--deep:#061a20;--line:#24474f;--lab:#f0f3dc;--halo:#13272a}}
+:root[data-theme=dark]{--panel:#0a262d;--deep:#061a20;--line:#24474f;--lab:#f0f3dc;--halo:#13272a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:17px/1.45 "Alegreya Sans","Gill Sans",Calibri,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 370px;overflow:hidden}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 16px;background:var(--deep)}
+h1{font:700 28px/1.05 var(--display);margin:0 auto 0 0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.saga{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.saga button{padding:0 16px}.saga button:focus-visible{outline-offset:-4px}
+[aria-pressed=true]{background:var(--ink);color:#0d3b44;font-weight:700}
+.find{position:relative;width:210px}
+.find input{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:0 16px}
+.find input::placeholder{color:var(--soft)}
+#hits{position:absolute;z-index:9;top:48px;inset-inline:0;margin:0;padding:4px;list-style:none;background:var(--deep);border:1px solid var(--line);border-radius:12px;max-height:290px;overflow:auto}
+#hits button{width:100%;text-align:left;padding:0 12px;border-radius:8px}#hits button:hover{background:var(--line)}
+#hits p{margin:10px 12px}
+#stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#stage canvas,#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage svg{pointer-events:none;overflow:hidden}
+svg text{font-family:var(--display);fill:var(--lab);stroke:var(--halo);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+.region{font-style:italic;opacity:.85}
+.place circle{fill:var(--halo);stroke:var(--lab);stroke-width:2.5}
+.place text{font-size:16px;font-weight:700}
+.place.off{opacity:.8}.place.off text{font-weight:400}
+.place.here circle{fill:var(--gold);r:7px}.place.here text{font-size:20px}
+.place:focus{outline:none}.place:focus circle{stroke:#c8102e;stroke-width:5}
+.tok text{font:700 13px "Alegreya Sans",sans-serif;stroke:none;text-anchor:middle}
+.route{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route path{vector-effect:non-scaling-stroke}
+.zoom{position:absolute;right:12px;top:12px;display:grid;border-radius:12px;overflow:hidden;background:var(--panel)}
+.zoom button{width:44px;font-size:24px;line-height:1;display:grid;place-items:center}
+.zoom button+button{border-top:1px solid var(--line)}
+aside{display:flex;flex-direction:column;overflow:hidden}
+.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.films button{background:var(--deep);padding:8px 6px;line-height:1.15;font-size:15px}
+.films button[aria-pressed=true]{background:var(--ink)}
+.play{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.play button{width:44px;flex:none;border-radius:50%;display:grid;place-items:center}
+.play svg{width:22px;height:22px;fill:currentColor}
+#go{background:var(--gold);color:#0d2b30}
+#scrub{flex:1;height:44px;accent-color:var(--gold);margin:0 6px}
+#body{flex:1;overflow:auto;padding:16px 18px 28px}
+#body h2{font:700 32px/1.05 var(--display);margin:0 0 10px;text-wrap:balance}
+#body h3{font:700 20px/1.1 var(--display);margin:24px 0 6px}
+#body p{margin:0 0 10px}.soft{color:var(--soft)}
+.row{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:5px 0;line-height:1.2;border-bottom:1px solid var(--line)}
+.row b{display:block;font-weight:700}.row i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 14px "Alegreya Sans",sans-serif;border:2px solid #fff}
+.row small{font-size:15px;color:var(--soft)}
+.row span+span{margin-left:auto;flex:none;font-size:15px}
+.row[aria-pressed]{background:none;color:inherit;font-weight:400}.row[aria-pressed=false]>*{opacity:.5}
+.row[aria-current=true]{color:var(--gold)}
+.link{text-decoration:underline;text-underline-offset:3px;padding:0}
+.follow{display:flex;gap:10px;align-items:center;min-height:44px}.follow input{width:20px;height:20px;accent-color:var(--gold)}
+@media(max-width:820px){
+ body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}
+ header{gap:6px 10px}h1{font-size:23px;width:100%}.find{flex:1}.saga button{padding:0 11px}
+ #body{padding-top:12px}#body h2{font-size:27px}.films button{padding:4px;font-size:14px}
+}
+@media(min-width:560px) and (max-width:820px){h1{width:auto}.find{flex:0 1 145px}}
+</style></head><body>
+<header>
+ <h1>Middle-earth, film by film</h1>
+ <div class="saga" role="group" aria-label="Trilogy"><button id="s-hobbit">The Hobbit</button><button id="s-lotr">Lord of the Rings</button></div>
+ <div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div>
+</header>
+<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-toks"></g></svg>
+ <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Show the whole map"><svg viewBox="0 0 20 20" style="position:static;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
+</div>
+<aside>
+ <div class="films" id="films" role="group" aria-label="Film"></div>
+ <div class="play"><button id="prev" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L9 12z"/></svg></button><button id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path id="goicon" d="M7 4l13 8-13 8z"/></svg></button><button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l11-7z"/></svg></button><input id="scrub" type="range" min="0" value="0" aria-label="Scene"></div>
+ <div id="body"></div>
+</aside>
+<script>
+{
+/* ---------- data: coordinates are rough miles from Hobbiton, x east, y south ---------- */
+const FILMS={
+ auj:['An Unexpected Journey',2012,'hobbit'],dos:['The Desolation of Smaug',2013,'hobbit'],bfa:['The Battle of the Five Armies',2014,'hobbit'],
+ fotr:['The Fellowship of the Ring',2001,'lotr'],ttt:['The Two Towers',2002,'lotr'],rotk:['The Return of the King',2003,'lotr']};
+// id: [name, x, y, rank (1 = always labelled first), description, filming location]
+const P={
+ havens:['Grey Havens',-190,22,1,'The Elven harbour where white ships leave for the Undying Lands.'],
+ hobbiton:['Hobbiton',0,0,1,'A quiet Shire village of round doors and gardens. Bag End is home to Bilbo, and later Frodo.','Alexander farm, near Matamata. The rebuilt set is open to visitors.'],
+ buckland:['Bucklebury Ferry',48,22,3,'The Brandywine crossing on the eastern edge of the Shire.','Keeling Farm, Manakau'],
+ bree:['Bree',122,2,1,'A walled crossroads town of Men and Hobbits, known for the Prancing Pony inn.','Fort Dorset, Seatoun, Wellington'],
+ weathertop:['Weathertop',215,-14,2,'Amon Sûl, a ruined watchtower on a lonely hill above the East Road.','Port Waikato'],
+ trolls:['Trollshaws',330,2,3,'Wooded hills where Bert, Tom and William were turned to stone.','Denize Bluffs, Mangaotaki, near Piopio'],
+ rivendell:['Rivendell',398,-14,1,'Elrond’s refuge, hidden in a deep valley under the Misty Mountains.','Kaitoke Regional Park, Upper Hutt'],
+ goblin:['Goblin-town',452,-48,3,'A rickety warren inside the mountains, ruled by the Great Goblin. Gollum’s lake lies far below.'],
+ carrock:['Carrock',496,-72,3,'A great rock in the Anduin where the Eagles set down Thorin’s company.'],
+ beorn:['Beorn’s house',520,-32,3,'The homestead of the skin-changer Beorn, at the edge of Mirkwood.','Paradise, near Glenorchy'],
+ fells:['High Fells',476,-135,4,'The mountain tombs of the Nazgûl, invented for the films. Its place on this map is a guess.'],
+ gundabad:['Gundabad',430,-238,2,'A northern Orc fortress where a second army is waiting.'],
+ elvenking:['Woodland Realm',678,-122,2,'Thranduil’s underground halls in the north of Mirkwood.','Pelorus River, Marlborough, for much of the barrel escape'],
+ laketown:['Lake-town',752,-112,2,'Esgaroth, a town of Men on stilts, living in the shadow of the Mountain.','Lake Pukaki for the lake scenery'],
+ dale:['Dale',738,-158,3,'A city of Men ruined by Smaug. It becomes the battleground of five armies.'],
+ erebor:['Erebor',735,-190,1,'The Lonely Mountain: Thorin’s lost kingdom, and Smaug’s bed of gold.'],
+ ironhills:['Iron Hills',930,-172,2,'The Dwarf realm of Dáin Ironfoot, Thorin’s cousin.'],
+ dolguldur:['Dol Guldur',592,195,2,'A ruined fortress in southern Mirkwood where the Necromancer gathers strength.'],
+ caradhras:['Caradhras',432,112,3,'The Redhorn, the high pass over the Misty Mountains.'],
+ moria:['Moria',412,150,1,'Khazad-dûm, the great Dwarf city dug too deep.','Mount Owen, Kahurangi, for the scene outside the east gate'],
+ lorien:['Lothlórien',496,178,1,'The golden wood of Galadriel and Celeborn.','Paradise, near Glenorchy'],
+ amonhen:['Amon Hen',594,418,1,'The Hill of Seeing above the falls of Rauros, where the Fellowship breaks.','Closeburn and Mavora Lakes, near Queenstown'],
+ emynmuil:['Emyn Muil',630,392,3,'A maze of razor-edged rock east of the Anduin.','Whakapapa, Mount Ruapehu'],
+ marshes:['Dead Marshes',660,412,2,'An old battlefield drowned in bog. Do not follow the lights.','Kepler Mire, near Te Anau'],
+ blackgate:['Black Gate',694,440,1,'The Morannon, the iron gate that closes the north-west of Mordor.','Rangipo Desert, beside Tongariro National Park'],
+ henneth:['Henneth Annûn',680,522,3,'Faramir’s hideout behind a waterfall in Ithilien.','Twelve Mile Delta, near Queenstown, for the Ithilien camp'],
+ fangorn:['Fangorn Forest',378,350,2,'An ancient, watchful wood, home of Treebeard and the Ents.','Snowdon Forest, near Te Anau, for the forest’s edge'],
+ isengard:['Isengard',326,366,1,'Saruman’s ring of stone around the black tower of Orthanc.','Harcourt Park, Upper Hutt, for the gardens; the Dart valley near Glenorchy for the wide views'],
+ helm:['Helm’s Deep',312,440,1,'The Hornburg, Rohan’s last refuge, set in a mountain gorge.','Dry Creek Quarry, Hutt Valley'],
+ edoras:['Edoras',392,462,1,'The hilltop capital of Rohan, crowned by the Golden Hall of Meduseld.','Mount Sunday, Canterbury'],
+ dunharrow:['Dunharrow',382,492,3,'Rohan’s mountain muster camp, at the door to the Paths of the Dead.','Putangirua Pinnacles, Wairarapa, for the Dimholt road'],
+ pelargir:['Pelargir',638,694,2,'Gondor’s river port, where the Corsairs of Umbar bring their black ships.'],
+ minas:['Minas Tirith',648,586,1,'The White City, seven levels of stone against Mount Mindolluin. Capital of Gondor.','Dry Creek Quarry, Hutt Valley. The Pelennor Fields are near Twizel.'],
+ osgiliath:['Osgiliath',688,574,3,'Gondor’s ruined old capital, split by the Anduin and fought over street by street.'],
+ morgul:['Minas Morgul',720,590,3,'The corpse-lit city of the Witch-king.'],
+ cirith:['Cirith Ungol',741,560,2,'The spider’s pass: secret stairs, Shelob’s tunnel, and an Orc watchtower.'],
+ doom:['Mount Doom',800,548,1,'Orodruin, where the Ring was made, and the only place it can be unmade.','Mount Ngauruhoe and Mount Ruapehu'],
+ baraddur:['Barad-dûr',850,520,1,'The Dark Tower, seat of Sauron, topped by the lidless Eye.']};
+const REG=[['Lindon',-275,-70,19],['The Shire',-30,55,20],['Eriador',170,95,30],['Angmar',310,-215,21],['Misty Mountains',455,40,19],['Mirkwood',632,30,24],['Rhovanion',800,60,28],['Sea of Rhûn',1000,208,18],['Rohan',455,415,28],['Gondor',500,625,30],['Mordor',890,620,32],['Ithilien',668,545,15],['White Mountains',215,585,18],['Enedwaith',170,400,22],['Belegaer',-160,470,32],['Bay of Belfalas',510,800,22],['Harad',800,860,30],['Grey Mountains',600,-265,18],['Rhûn',1090,60,28],['Umbar',650,935,20],['Blue Mountains',-235,-170,16]];
+const PARTY={
+ hobbit:{co:['B','Bilbo and Thorin’s company','#c8102e','#fff'],ga:['G','Gandalf','#ffffff','#1c2a22'],le:['L','Legolas and Tauriel','#f4b41a','#1c2a22'],az:['A','Azog the Defiler','#231c2b','#fff']},
+ lotr:{fr:['F','Frodo and Sam','#c8102e','#fff'],ar:['A','Aragorn, Legolas and Gimli','#1f49a8','#fff'],ga:['G','Gandalf','#ffffff','#1c2a22'],me:['M','Merry','#f4b41a','#1c2a22'],pi:['P','Pippin','#7b2d91','#fff']}};
+// [film, place, title, text, {party:[waypoints]}, {party: status note}]
+const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
+const ST={hobbit:[
+ ['auj','hobbiton','An unexpected party','Gandalf marks Bilbo’s door, and thirteen Dwarves empty his pantry. Thorin Oakenshield means to take back Erebor from the dragon Smaug, and he needs a burglar. Bilbo signs the contract and runs after them.',{co:['hobbiton'],ga:['hobbiton']}],
+ ['auj','trolls','Three hungry trolls','Bert, Tom and William argue over how to cook the company until Gandalf lets in the dawn and turns them to stone. In the troll hoard they find Glamdring, Orcrist and the small blade that Bilbo later names Sting.',{co:EAST.slice(0,3).concat('trolls'),ga:EAST.slice(0,3).concat('trolls'),az:['weathertop']}],
+ ['auj','rivendell','Moon-runes in Rivendell','Chased by Warg riders, the company slips into the hidden valley. Elrond reads the moon-letters on Thorin’s map. The Dwarves leave while Gandalf is held up by the White Council.',{co:['rivendell'],ga:['rivendell']}],
+ ['auj','goblin','Riddles in the dark','Stone giants fight in the storm and the floor of a cave drops the company into Goblin-town. Lost below, Bilbo finds a gold ring and wins a riddle game against Gollum. He could kill him, and does not.',{co:['goblin'],ga:['goblin']}],
+ ['auj','carrock','Out of the frying pan','Azog corners the company in burning pine trees at a cliff edge. Bilbo stands over the fallen Thorin, and the Eagles carry everyone to the Carrock, in sight of the Lonely Mountain.',{co:['carrock'],ga:['carrock'],az:[[310,-30],[420,-65],[475,-55]]},{az:'On the eastern slopes'}],
+ ['dos','beorn','The skin-changer','The company shelters with Beorn, who is a man by day and a huge bear by night. Azog is called away to command the armies at Dol Guldur, and his son Bolg takes over the hunt.',{co:['beorn'],ga:['beorn'],az:[[535,60],'dolguldur']}],
+ ['dos','elvenking','Spiders in Mirkwood','Gandalf leaves to inspect the tombs in the High Fells. Without him the company loses the path. Bilbo frees them from giant spiders, only for Legolas and Tauriel to march them to Thranduil’s dungeons.',{co:[[565,-60],[620,-95],'elvenking'],ga:['fells'],le:['elvenking']}],
+ ['dos','laketown','Barrels out of bond','Bilbo sends the Dwarves down the river in barrels, with Orcs and Elves fighting along the banks. Kíli takes a Morgul arrow. Bard, a bargeman, smuggles them into Lake-town.',{co:[[715,-118],'laketown'],le:[[715,-118],'laketown']}],
+ ['dos','dolguldur','The Necromancer revealed','Gandalf enters Dol Guldur alone. He finds an army, and then the thing behind it: Sauron, returned. His staff is destroyed and he is locked in a cage.',{ga:[[520,-40],[545,80],'dolguldur']},{ga:'Prisoner in Dol Guldur'}],
+ ['dos','erebor','Inside the Mountain','The last light of Durin’s Day shows the keyhole. Bilbo goes in for the Arkenstone and wakes Smaug. The Dwarves try to drown him in molten gold, but he shakes it off and flies to burn Lake-town.',{co:[[760,-150],'erebor']}],
+ ['bfa','laketown','Fire over the water','Smaug destroys Lake-town in a night. Bard rests the last black arrow on his son’s shoulder and shoots through the gap in the dragon’s armour. The survivors walk to the ruins of Dale.',{}],
+ ['bfa','dolguldur','The White Council strikes','Galadriel, Elrond, Saruman and Radagast free Gandalf and drive Sauron into the East. Far to the north, Legolas and Tauriel scout Gundabad and see a second army ready to march.',{ga:[[640,120],[720,-20],'dale'],le:[[690,-180],[560,-215],'gundabad'],az:[[660,170],[725,20],[715,-150]]},{az:'Marching on Erebor'}],
+ ['bfa','dale','Dragon-sickness','Thorin has his gold and will not share it. Men and Elves gather in Dale. To buy peace, Bilbo secretly hands the Arkenstone to Bard and Thranduil.',{}],
+ ['bfa','dale','The Battle of the Five Armies','Dáin’s Dwarves arrive from the Iron Hills, and then Azog’s Orcs break out of the ground. Thorin comes to his senses and climbs Ravenhill. Fíli, Kíli and Thorin all die there, and so do Azog and Bolg.',{co:['dale'],le:[[560,-215],[690,-180],'dale'],az:['dale']},{az:'Killed by Thorin on Ravenhill'}],
+ ['bfa','hobbiton','There and back again','Bilbo walks home with a chest of memories to find his furniture being auctioned. He still has the ring. Sixty years later, there is a knock at the door.',{co:[[640,-190],'beorn','rivendell','weathertop','bree','hobbiton'],ga:[[640,-190],'beorn','rivendell','weathertop','bree','buckland']},{ga:'Parts from Bilbo at the Shire’s edge',az:'Dead',le:'Legolas rides north to find Strider'}]
+],lotr:[
+ ['fotr','hobbiton','A long-expected party','Bilbo turns 111, makes a rude speech and vanishes. With some pushing from Gandalf he leaves his magic ring to Frodo and sets off for Rivendell.',{fr:['hobbiton'],ga:['hobbiton']}],
+ ['fotr','minas','The scroll of Isildur','Uneasy about the ring, Gandalf rides to Minas Tirith and reads Isildur’s own account. Back at Bag End he throws the ring in the fire, and the letters appear. It is the One Ring.',{ga:['bree',[190,190],[280,395],'edoras',[530,500],'minas',[530,500],'edoras',[280,395],[190,190],'bree','hobbiton']}],
+ ['fotr','buckland','A shortcut to mushrooms','Frodo and Sam run into Merry and Pippin in Farmer Maggot’s crop. A Black Rider hunts them to the ferry. Gandalf asks Saruman for help and ends up a prisoner on top of Orthanc.',{fr:['buckland'],me:[[30,18],'buckland'],pi:[[30,18],'buckland'],ga:['bree',...GAP,'isengard']},{ga:'Prisoner in Orthanc'}],
+ ['fotr','bree','The Prancing Pony','Gandalf is not there. The Ring slips onto Frodo’s finger in the crowded inn, and the Nazgûl feel it. A Ranger called Strider hides the hobbits and leads them into the wild.',{fr:['bree'],me:['bree'],pi:['bree'],ar:['bree']}],
+ ['fotr','weathertop','A knife in the dark','Five Ringwraiths climb the ruined watchtower. Frodo puts on the Ring and the Witch-king stabs him with a Morgul blade. Strider drives them off with fire.',{fr:['weathertop'],me:['weathertop'],pi:['weathertop'],ar:['weathertop']}],
+ ['fotr','rivendell','Flight to the ford','Arwen rides for Rivendell with the dying Frodo, all nine Riders behind her, and calls up the river to sweep them away. Gandalf escapes from Orthanc on the back of an Eagle.',{fr:['trolls','rivendell'],me:['trolls','rivendell'],pi:['trolls','rivendell'],ar:['trolls','rivendell'],ga:[[360,180],'rivendell']}],
+ ['fotr','rivendell','The Council of Elrond','The Ring can only be destroyed in Mount Doom. As everyone argues, Frodo says he will take it. Eight others join him: Sam, Merry, Pippin, Gandalf, Aragorn, Legolas, Gimli and Boromir.',{}],
+ ['fotr','caradhras','The pass of Caradhras','Saruman’s crows are watching the south, so the Fellowship tries the mountain. His voice on the wind brings the snow down on them. Frodo chooses the other road: the Mines.',Object.fromEntries(['fr','ar','ga','me','pi'].map(k=>[k,[[365,50],'caradhras']]))],
+ ['fotr','moria','The bridge of Khazad-dûm','Moria is a tomb. The Fellowship fights Goblins and a cave troll beside Balin’s grave, then runs for the bridge. Gandalf breaks it under the Balrog, and is pulled down after it.',Object.fromEntries(['fr','ar','ga','me','pi'].map(k=>[k,['moria']])),{ga:'Fallen with the Balrog'}],
+ ['fotr','lorien','The mirror of Galadriel','The survivors rest in the golden wood. Frodo sees the Shire burning in Galadriel’s mirror and offers her the Ring. She refuses it, and sends them down the river with gifts.',{fr:['lorien'],ar:['lorien'],me:['lorien'],pi:['lorien']}],
+ ['fotr','amonhen','The breaking of the Fellowship','Boromir tries to take the Ring, then dies defending Merry and Pippin from the Uruk-hai. The two hobbits are carried off. Frodo leaves for Mordor alone, except that Sam will not let him.',Object.fromEntries(['fr','ar','me','pi'].map(k=>[k,[[545,220],[590,335],'amonhen']]))],
+ ['ttt','emynmuil','The taming of Sméagol','Frodo and Sam are walking in circles. They catch Gollum creeping down a cliff after them. Frodo pities him, takes his oath, and makes him their guide.',{fr:['emynmuil']}],
+ ['ttt','fangorn','The Three Hunters','Aragorn, Legolas and Gimli chase the Uruk-hai across Rohan and find Éomer’s riders beside a pile of burning Orcs. But Merry and Pippin got away, into Fangorn and the arms of Treebeard.',{ar:[[500,400],[420,375],'fangorn'],me:[[500,400],[420,375],'fangorn'],pi:[[500,400],[420,375],'fangorn']}],
+ ['ttt','marshes','The passage of the marshes','Gollum leads the hobbits through a bog full of dead faces and small lights. Frodo falls in, and Gollum pulls him out. A Nazgûl passes overhead on a winged beast.',{fr:['marshes']}],
+ ['ttt','edoras','The king of the Golden Hall','Gandalf, sent back as the White, meets the hunters in Fangorn and rides with them to Edoras. He breaks Saruman’s hold on King Théoden, and Wormtongue is thrown out.',{ga:['lorien',[450,280],'fangorn','edoras'],ar:['edoras']}],
+ ['ttt','blackgate','The Black Gate is closed','The gate opens only to let an army in. Frodo is ready to try anyway, until Gollum says there is another way. More secret. A dark way.',{fr:['blackgate']}],
+ ['ttt','henneth','The forbidden pool','Faramir’s Rangers ambush the Haradrim and their Mûmakil and capture the hobbits. To save Gollum’s life Frodo lures him into a trap, and loses his trust. Faramir learns about the Ring.',{fr:['henneth']}],
+ ['ttt','helm','The battle of Helm’s Deep','Wargs attack the refugees on the road and Aragorn goes over a cliff, but he returns in time. Ten thousand Uruk-hai breach the wall. At dawn on the fifth day Gandalf comes, with Éomer’s riders.',{ar:['helm'],ga:[[400,410],[340,415],'helm']}],
+ ['ttt','isengard','The last march of the Ents','The Ents decide not to fight, until Pippin steers Treebeard past the trees Saruman has cut down. They tear Isengard apart and break the dam over it.',{me:['isengard'],pi:['isengard']}],
+ ['ttt','osgiliath','The ruins of Osgiliath','Faramir takes the Ring towards his father. In the ruined city Frodo nearly gives it to a Nazgûl. Sam talks about the great stories, and Faramir lets them go.',{fr:['osgiliath']}],
+ ['rotk','edoras','The palantír','The friends meet again at flooded Isengard. Back in Edoras, Pippin looks into Saruman’s seeing stone and Sauron looks back. Gandalf learns that Minas Tirith is the next target.',{ar:['isengard','edoras'],ga:['isengard','edoras'],me:['edoras'],pi:['edoras']}],
+ ['rotk','minas','The beacons are lit','Gandalf takes Pippin to Minas Tirith, where the steward Denethor refuses to call for aid. Pippin climbs up and lights the beacon himself. Fire leaps from peak to peak to Rohan.',{ga:[[530,500],'minas'],pi:[[530,500],'minas']}],
+ ['rotk','morgul','The stairs beneath Minas Morgul','The Witch-king’s army marches out as Frodo and Sam climb past the dead city. Gollum turns Frodo against Sam with a few crumbs of lembas, and Sam is sent home.',{fr:['morgul']}],
+ ['rotk','dunharrow','The Paths of the Dead','Elrond brings Aragorn the sword Andúril, forged from the shards of Narsil. With Legolas and Gimli he goes under the mountain to call on an army of oathbreakers. Éowyn hides Merry on her horse.',{ar:['dunharrow',[425,560],[530,650],'pelargir'],me:['dunharrow']}],
+ ['rotk','cirith','Shelob’s lair','Gollum abandons Frodo in the giant spider’s tunnel. She stings him, and Sam comes back to fight her off. Thinking Frodo is dead, Sam takes the Ring. Orcs carry Frodo to their tower.',{fr:['cirith']}],
+ ['rotk','minas','The battle of the Pelennor Fields','Rohan charges at dawn. Théoden falls. The Witch-king says no man can kill him, and Éowyn, with Merry’s help, does. Aragorn lands from the black ships with the Army of the Dead.',{me:[[470,505],[570,535],'minas'],ar:[[668,640],'minas']}],
+ ['rotk','blackgate','For Frodo','Aragorn marches the last few thousand to the Black Gate so that Sauron’s Eye will look away from two hobbits crossing Gorgoroth dressed as Orcs.',{ar:['osgiliath',[676,500],'blackgate'],ga:['osgiliath',[676,500],'blackgate'],me:['osgiliath',[676,500],'blackgate'],pi:['osgiliath',[676,500],'blackgate'],fr:[[765,535],[782,550]]},{fr:'Crossing the plain of Gorgoroth'}],
+ ['rotk','doom','The end of all things','Sam carries Frodo up the mountain. At the edge, Frodo claims the Ring. Gollum bites it from his hand and falls with it into the fire. Barad-dûr collapses, and the Eagles come.',{fr:['doom']}],
+ ['rotk','minas','You bow to no one','Aragorn is crowned and marries Arwen. When the four hobbits begin to bow, the King stops them, and the whole city kneels instead.',{fr:[[745,500],[680,500],'minas'],ar:['minas'],ga:['minas'],me:['minas'],pi:['minas']}],
+ ['rotk','havens','The Grey Havens','The hobbits go home, and Sam marries Rosie. Four years after Weathertop, the wound has not healed. Frodo sails west with Bilbo, Gandalf and the Elves, and Sam walks back to his family.',Object.fromEntries(['fr','ga','me','pi'].map(k=>[k,['edoras',[280,395],[190,190],'bree','hobbiton','havens']])),{fr:'Frodo sails; Sam goes home',ga:'Sails into the West',ar:'Aragorn reigns in Minas Tirith'}]
+]};
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i),pt=w=>typeof w==='string'?[P[w][1],P[w][2]]:w;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let sd=7;const R=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const smooth=(p,n=10)=>{if(p.length<2)return p.slice();const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c,s=.32,L=Math.hypot(c[0]-b[0],c[1]-b[1]),
+ lim=(x,y)=>{const m=Math.hypot(x,y)||1,f=Math.min(1,L/m);return[x*f,y*f]},u=lim((c[0]-a[0])*s*1.6,(c[1]-a[1])*s*1.6),v=lim((d[0]-b[0])*s*1.6,(d[1]-b[1])*s*1.6);
+ for(let j=1;j<=n;j++){const t=j/n,t2=t*t,t3=t2*t;o.push([0,1].map(q=>(2*t3-3*t2+1)*b[q]+(t3-2*t2+t)*u[q]+(3*t2-2*t3)*c[q]+(t3-t2)*v[q]))}}return o};
+const rough=(p,amp,lv=3)=>{for(let l=0;l<lv;l++){const o=[];p.forEach((a,i)=>{o.push(a);const b=p[i+1];if(b){const dx=b[0]-a[0],dy=b[1]-a[1],r=(R()-.5)*amp;o.push([(a[0]+b[0])/2-dy*r,(a[1]+b[1])/2+dx*r])}});p=o}return p};
+const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const path=(p,z)=>{const q=new Path2D();p.forEach((a,i)=>i?q.lineTo(a[0],a[1]):q.moveTo(a[0],a[1]));if(z)q.closePath();return q};
+const loop=(p,a=.35)=>path(rough([...p,p[0]],a),1);
+/* ---------- terrain ---------- */
+const coast=rough([[-300,-330],[-292,-250],[-335,-165],[-322,-70],[-290,-8],[-235,8],[-196,16],[-196,28],[-235,40],[-292,52],[-312,115],[-272,190],[-205,214],[-150,240],[-92,236],[-60,272],[-22,330],[38,350],[66,396],[50,460],[82,520],[62,580],[14,640],[62,690],[130,662],[210,642],[290,652],[360,662],[420,690],[452,736],[488,728],[502,692],[560,704],[598,748],[622,746],[652,785],[672,850],[640,900],[606,912],[618,940],[590,985]],.42);
+const land=path([[-300,-3000],...coast,[560,1100],[640,3000],[5000,3000],[5000,-3000]],1),shore=path([[-300,-3000],...coast,[560,1100],[640,3000]]);
+const T=[ // tints: key, polygon
+ ['north',[[-3000,-3000],[5000,-3000],[5000,-330],[1100,-300],[800,-285],[600,-300],[420,-290],[200,-270],[0,-280],[-200,-260],[-330,-250],[-3000,-250]]],
+ ['shire',[[-60,-35],[0,-48],[42,-25],[52,30],[20,72],[-40,75],[-75,30]]],
+ ['rohan',[[290,390],[360,385],[440,340],[540,350],[590,430],[560,510],[480,500],[380,480],[300,455]]],
+ ['gondor',[[130,640],[250,580],[360,530],[500,555],[600,590],[690,560],[690,650],[650,730],[560,700],[480,690],[360,660]]],
+ ['sand',[[690,790],[800,775],[1000,790],[5000,820],[5000,3000],[655,3000],[655,880]]],
+ ['mordor',[[698,446],[780,416],[900,424],[1025,418],[1050,560],[1030,742],[890,752],[800,738],[748,680],[728,600],[712,510]]]].map(([k,p])=>[k,loop(p,.3)]);
+const RIV=[[[482,-215],[500,-130],[494,-60],[505,30],[512,110],[535,185],[556,260],[592,335],[606,425],[628,480],[676,540],[688,578],[664,640],[640,692],[610,750]],[[-20,-120],[20,-70],[55,-10],[50,45],[10,110],[-20,190],[-60,275]],[[392,-90],[375,-20],[340,60],[270,130],[205,205],[130,290],[62,398]],[[415,170],[330,200],[205,205]],[[335,350],[312,400],[240,430],[150,470],[60,480]],[[375,335],[430,385],[500,440],[560,475],[628,480]],[[372,495],[395,455],[445,430],[500,440]],[[737,-182],[752,-112],[770,-30],[850,60],[930,140],[960,185]],[[560,-170],[640,-135],[752,-112]],[[1080,-160],[1040,0],[960,60],[880,85]],[[-200,-220],[-160,-90],[-196,20]],[[432,152],[480,170],[535,185]],[[300,520],[380,585],[400,640],[415,690]],[[470,540],[480,620],[495,700]]].map(p=>path(rough(smooth(p,4),.45,2)));
+const LAKES=[loop([[950,170],[1000,140],[1055,165],[1060,215],[1040,265],[985,275],[945,235]]),loop([[742,-128],[764,-126],[768,-104],[752,-92],[738,-104]]),loop([[-120,-95],[-85,-108],[-70,-85],[-95,-72]]),loop([[590,380],[604,376],[612,398],[602,412],[592,400]]),loop([[880,640],[930,625],[985,650],[940,672]])];
+const WOOD=[['dark',[[560,-190],[650,-213],[702,-172],[716,-100],[700,-20],[682,60],[692,150],[650,236],[582,246],[552,185],[580,80],[560,10],[548,-90]],520],['fang',[[345,300],[395,290],[430,325],[420,372],[375,385],[340,350]],70],['gold',[[468,150],[510,150],[530,178],[508,205],[470,196]],42],['wood',[[70,22],[96,18],[100,48],[74,52]],14],['wood',[[290,-40],[355,-42],[360,14],[300,22]],38],['wood',[[668,485],[700,480],[712,550],[700,640],[682,660],[680,600]],30],['wood',[[590,530],[625,535],[630,560],[600,560]],12],['wood',[[-280,90],[-245,85],[-235,150],[-262,165]],22],['wood',[[-30,300],[10,310],[20,340],[-15,325]],12],['wood',[[880,60],[960,80],[930,118],[880,100]],22]];
+const woods=WOOD.map(([k,p])=>[k,loop(p,.4)]);
+const G=[],near=(x,y,r)=>Object.values(P).some(p=>Math.abs(p[1]-x)<r*1.25&&y-p[2]>-r*.55&&y-p[2]<r*1.3);
+WOOD.forEach(([k,p,n])=>{const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;let i=0,g=0;while(i<n&&g++<n*6){const x=x0+R()*w,y=y0+R()*h;if(inside(x,y,p)){i++;if(!near(x,y,13))G.push({t:k,x,y,s:4.5+R()*3})}}});
+[[[[420,-250],[440,-140],[446,-50],[432,50],[424,140],[395,230],[352,300],[326,345]],78,26,17],[[[470,-245],[600,-240],[720,-255],[820,-245]],34,20,12],[[[300,-255],[370,-245],[430,-235]],14,18,12],[[[-262,-310],[-240,-200],[-240,-60]],26,17,13],[[[-262,72],[-240,130],[-190,185]],15,14,11],[[[80,615],[190,575],[290,505],[350,500],[440,510],[520,532],[600,560],[632,578]],64,24,13],[[[722,428],[800,412],[900,424],[1025,418]],32,20,9,1],[[[708,462],[722,520],[735,560],[738,620],[756,685],[810,735],[900,750],[1030,744]],52,21,9,1],[[[880,-180],[1010,-165]],12,13,12],[[[612,372],[640,380],[632,405]],9,9,9,1],[[[60,-90],[120,-70]],7,9,8],[[[200,-20],[230,-60]],6,8,7]].forEach(([l,n,s,w,d])=>{const q=smooth(l,20);for(let i=0;i<n;i++){const a=q[Math.min(q.length-1,Math.floor((i+R())/n*q.length))],x=a[0]+(R()-.5)*w*2,y=a[1]+(R()-.5)*w*1.4;if(!near(x,y,14))G.push({t:'m',x,y,s:s*(.7+R()*.55),d,j:R()})}});
+G.sort((a,b)=>a.y-b.y);
+const WAVES=Array.from({length:70},()=>[-900+R()*1450,-300+R()*1500]).filter(([x,y])=>!inside(x,y,[[-300,-3000],...coast,[560,1100],[5000,3000],[5000,-3000]])&&!inside(x+30,y,[[-300,-3000],...coast,[560,1100],[5000,3000],[5000,-3000]]));
+const PAL={day:{sea:'#17626d',s1:'#2a7c84',s2:'#4c9a9b',s3:'#83bfb5',wave:'#3f8c92',land:'#c3cc86',edge:'#445a3c',north:'#dde5da',shire:'#a3c566',rohan:'#e2cd72',gondor:'#d5dba4',sand:'#e3bd7c',mordor:'#55393c',river:'#2f838b',dark:['#46704a','#264d36','#4f8251'],fang:['#66904a','#3c6a37','#80ab55'],wood:['#83a955','#4a7d3f','#93b95d'],gold:['#d9b842','#b58718','#f5d660'],m:['#ece8dc','#83828f','#ffffff'],md:['#8d6a66','#2e1d24','#a98680'],shade:'#0003',st:['#fbfaf2','#b9bcc0','#4d5a63'],ink:'#1c2a22'},
+night:{sea:'#0a2d38',s1:'#0f3b46',s2:'#174d57',s3:'#28666b',wave:'#1c5460',land:'#43573f',edge:'#0c1c18',north:'#6a7d80',shire:'#4f7340',rohan:'#75693a',gondor:'#5b6a50',sand:'#77603d',mordor:'#29171d',river:'#1b5a69',dark:['#1d3b2e','#102820','#2b5340'],fang:['#2d4c30','#183423','#406b3d'],wood:['#38582f','#21412a','#4b7340'],gold:['#8c7527','#5f4b12','#c6a53c'],m:['#a9b3bb','#3d4756','#e4edf2'],md:['#55383a','#150b10','#6c4a49'],shade:'#0005',st:['#dfe4e2','#8792a0','#2b3640'],ink:'#0c1613'}};
+const cv=$('land'),cx=cv.getContext('2d'),stage=$('stage');
+const isNight=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+let C=PAL.day,W=1,H=1,D=1;const V={x:0,y:0,k:1};
+const poly=(c,...a)=>{cx.fillStyle=c;cx.beginPath();for(let i=0;i<a.length;i+=2)cx.lineTo(a[i],a[i+1]);cx.fill()};
+const disc=(c,x,y,r)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+const peak=(s,p,j)=>{const w=s*.72,a=(j-.5)*s*.22;poly(p[0],-w,0,a,-s,w,0);poly(p[1],a,-s,w,0,s*.1,0,a+s*.12,-s*.45);poly(p[2],a,-s,a-w*.28,-s*.68,a-w*.06,-s*.74,a+s*.05,-s*.62,a+w*.25,-s*.72)};
+const tower=(w,h,a,b)=>{poly(a,-w,0,-w*.7,-h,w*.7,-h,w,0);poly(b,0,0,0,-h,w*.7,-h,w,0)};
+// small landmark drawings, base at 0,0
+const ART={
+ hobbiton(){cx.fillStyle=C.fang[2];cx.beginPath();cx.ellipse(0,-5,19,12,0,Math.PI,0);cx.fill();cx.fillStyle=C.fang[0];cx.beginPath();cx.ellipse(6,-5,13,10,0,Math.PI,0);cx.fill();disc('#f4e3a1',-5,-9,5);disc('#1f7a3d',-5,-9,3.8);disc('#ffd75e',-5,-9,.8);disc('#ffe9a0',5,-9,2)},
+ rivendell(){for(const[x,h]of[[-9,13],[0,19],[9,12]]){cx.save();cx.translate(x,-5);tower(3.4,h,C.st[0],C.st[1]);poly('#5d8fa8',-4,-h,0,-h-8,4,-h);cx.restore()}},
+ erebor(){cx.save();cx.translate(0,-5);peak(44,C.m,.5);cx.restore();poly('#1d4a3e',-3.5,-5,-3.5,-12,0,-15,3.5,-12,3.5,-5)},
+ laketown(){for(const x of[-9,0,9]){poly('#5a4332',x-3.5,-4,x-3.5,-10,x+3.5,-10,x+3.5,-4);poly('#8d4f35',x-5,-10,x,-16,x+5,-10)}},
+ isengard(){tower(4.5,30,'#4b515c','#22262e');poly('#22262e',-3.4,-29,-4.5,-37,-1,-30,1,-30,4.5,-37,3.4,-29)},
+ edoras(){cx.fillStyle=C.rohan;cx.beginPath();cx.ellipse(0,-4,18,11,0,Math.PI,0);cx.fill();poly('#7c4a2b',-9,-13,-9,-18,9,-18,9,-13);poly('#f2c02f',-12,-17,-7,-25,8,-25,12,-17);poly('#c48c16',0,-17,3,-25,8,-25,12,-17)},
+ helm(){poly(C.st[1],-18,-5,-18,-13,6,-13,6,-5);for(let i=-18;i<5;i+=5)poly(C.st[1],i,-13,i,-16,i+3,-16,i+3,-13);cx.save();cx.translate(9,-5);tower(6,20,C.st[0],C.st[2]);cx.restore()},
+ minas(){[[20,8],[16,8],[12,8],[8,7]].forEach(([w,h],i)=>{const y=-4-i*7;poly(C.st[0],-w,y,-w+1.5,y-h,w-1.5,y-h,w,y);poly(C.st[1],w*.2,y,w*.2,y-h,w-1.5,y-h,w,y)});poly(C.st[0],-1.8,-30,0,-47,1.8,-30)},
+ morgul(){tower(4.5,24,'#8fd6b0','#3f7d68');poly('#8fd6b0',-3,-24,-5,-31,0,-26,5,-31,3,-24)},
+ dolguldur(){poly('#2a2c30',-13,-3,-10,-13,-6,-9,-3,-26,1,-13,5,-21,8,-8,13,-3);poly('#54575c',-10,-13,-6,-9,-6,-3,-13,-3)},
+ baraddur(){poly('#120c12',-13,0,-8,-18,-6,-14,-4,-44,-6,-54,-1.5,-47,1.5,-47,6,-54,4,-44,6,-14,8,-18,13,0);const g=cx.createRadialGradient(0,-52,1,0,-52,13);g.addColorStop(0,'#ff8a1f');g.addColorStop(1,'#ff4a1000');disc(g,0,-52,13);cx.fillStyle='#ffb02e';cx.beginPath();cx.ellipse(0,-52,5,2.8,0,0,7);cx.fill();cx.fillStyle='#120c12';cx.beginPath();cx.ellipse(0,-52,.9,2.7,0,0,7);cx.fill()},
+ doom(){const g=cx.createRadialGradient(0,-32,2,0,-32,24);g.addColorStop(0,'#ff6a1acc');g.addColorStop(1,'#ff6a1a00');disc(g,0,-32,24);poly('#7a4f4b',-26,-3,-6,-32,6,-32,27,-3);poly('#22141a',1,-32,6,-32,27,-3,6,-3);poly('#ff5a1f',-6,-32,6,-32,3,-24,4,-13,0,-20,-3,-11,-3,-24)},
+ havens(){poly('#6a4b34',-15,-6,-11,-1,5,-1,10,-7);poly('#f6f7f2',-3,-8,-3,-27,9,-9);poly('#cfd9d8',-4,-8,-4,-23,-12,-9)},
+ weathertop(){cx.fillStyle=C.wood[0];cx.beginPath();cx.ellipse(0,-4,15,14,0,Math.PI,0);cx.fill();for(const[x,h]of[[-6,7],[-1,10],[4,5]])poly(C.st[1],x,-15,x,-15-h,x+3,-15-h,x+3,-15)},
+ blackgate(){poly('#2a2027',-12,-3,-12,-15,12,-15,12,-3);for(const x of[-14,14]){cx.save();cx.translate(x,-3);tower(4,20,'#4a3a40','#1a1217');cx.restore()}},
+ bree(){for(const[x,y]of[[-8,-5],[7,-5],[0,-8]]){poly('#e9e0c8',x-4,y,x-4,y-6,x+4,y-6,x+4,y);poly('#7b4b3a',x-5.5,y-6,x,y-12,x+5.5,y-6)}}};
+const arts=Object.keys(ART).sort((a,b)=>P[a][2]-P[b][2]);
+function terrain(){
+ cx.setTransform(D,0,0,D,0,0);cx.fillStyle=C.sea;cx.fillRect(0,0,W,H);
+ cx.setTransform(D*V.k,0,0,D*V.k,D*V.x,D*V.y);cx.lineJoin=cx.lineCap='round';
+ for(const[c,w]of[[C.s1,110],[C.s2,56],[C.s3,20]]){cx.strokeStyle=c;cx.lineWidth=w;cx.stroke(shore)}
+ cx.strokeStyle=C.wave;cx.lineWidth=2;for(const[x,y]of WAVES){cx.beginPath();cx.moveTo(x-12,y);cx.quadraticCurveTo(x-6,y-6,x,y);cx.quadraticCurveTo(x+6,y-6,x+12,y);cx.stroke()}
+ cx.fillStyle=C.land;cx.fill(land);
+ cx.save();cx.clip(land);for(const[k,p]of T){cx.fillStyle=C[k];cx.fill(p)}cx.restore();
+ cx.strokeStyle=C.edge;cx.lineWidth=1.6;cx.stroke(shore);
+ cx.strokeStyle=C.river;cx.lineWidth=2.4;RIV.forEach((r,i)=>{cx.lineWidth=i?2.2:4.2;cx.stroke(r)});
+ cx.fillStyle=C.river;LAKES.forEach(l=>cx.fill(l));
+ for(const[k,p]of woods){cx.fillStyle=C[k][0];cx.fill(p)}
+ const x0=-V.x/V.k-30,x1=(W-V.x)/V.k+30,y0=-V.y/V.k-10,y1=(H-V.y)/V.k+60;
+ for(const g of G){if(g.x<x0||g.x>x1||g.y<y0||g.y>y1)continue;
+  if(g.t==='m'){cx.save();cx.translate(g.x,g.y);poly(C.shade,0,0,g.s*.72,0,g.s*1.25,g.s*.16,g.s*.2,g.s*.12);peak(g.s,g.d?C.md:C.m,g.j);cx.restore()}
+  else{const c=C[g.t];disc(c[1],g.x+.8,g.y+.8,g.s);disc(c[2],g.x-.9,g.y-1.2,g.s*.68)}}
+ for(const a of arts){cx.save();cx.translate(P[a][1],P[a][2]);ART[a]();cx.restore()}
+ cx.save();cx.translate(-190,640);cx.fillStyle=C.s3;for(let i=0;i<8;i++){const l=i%2?28:52;cx.save();cx.rotate(i*Math.PI/4);cx.globalAlpha=1;poly(C.s3,0,-l,6,-8,0,0);poly(C.s1,0,-l,-6,-8,0,0);cx.restore()}cx.restore();
+}
+/* ---------- overlay ---------- */
+const NS='http://www.w3.org/2000/svg',el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+let saga='lotr',beat=0,prog=1,sel=null,playing=false,follow=true,hidden=new Set(),timer=0,anim=0;
+const PL=Object.entries(P).map(([id,p])=>{const g=el('g',{class:'place',tabindex:0,role:'button','aria-label':p[0]},$('g-places'));el('circle',{r:4.5},g);const t=el('text',{},g);t.textContent=p[0];g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlace(id)}});return{id,g,t,x:p[1],y:p[2],r:p[3]}});
+const RG=REG.map(([n,x,y,s])=>{const t=el('text',{class:'region','font-size':s,'text-anchor':'middle'},$('g-regions'));t.textContent=n;return{t,x,y,s,n}});
+const mc=document.createElement('canvas').getContext('2d'),wide=(s,f)=>{mc.font=f;return mc.measureText(s).width};
+function widths(){PL.forEach(p=>p.w=wide(P[p.id][0],'700 16px Almendra,Georgia,serif'));RG.forEach(r=>r.w=wide(r.n,`italic ${r.s}px Almendra,Georgia,serif`))}
+const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=null;trips[s][k]=ST[s].map(b=>{const w=b[4][k];if(!w)return null;const q=smooth((last?[last]:[]).concat(w.map(pt)));last=q.at(-1);return q})}}
+const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+=Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0),g=L*t,i=Math.max(1,d.findIndex(v=>v>=g)),f=(g-d[i-1])/((d[i]-d[i-1])||1),a=q[i-1],b=q[i];return[...q.slice(0,i),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]]};
+const where=k=>{const t=trips[saga][k];if(t[beat])return cut(t[beat],prog).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
+const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
+let RT={},TK={};
+function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChildren();RT={};TK={};
+ Object.entries(PARTY[saga]).forEach(([k,[l,,c,f]],i,all)=>{const g=el('g',{class:'route'},$('g-routes')),edge=c==='#ffffff'?'#1c2a22':'#ffffff';
+  RT[k]={g,o:(i-(all.length-1)/2)*3.2,old:el('path',{stroke:c,'stroke-width':2.5,opacity:.55},g),next:el('path',{stroke:c,'stroke-width':2.5,'stroke-dasharray':'2 7'},g),cas:el('path',{stroke:edge,'stroke-width':6},g),done:el('path',{stroke:c,'stroke-width':3.4},g)};
+  const t=el('g',{class:'tok'},$('g-toks'));el('circle',{r:12,fill:c,stroke:edge,'stroke-width':2},t);const x=el('text',{y:4.5,style:'fill:'+f},t);x.textContent=l;TK[k]=t})}
+function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];r.g.style.display=hidden.has(k)?'none':'';
+ t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat)(S[i][0]===film?d:o).push(q);else if(i===beat){d.push(cut(q,prog));if(prog<1)n.push(q)}else if(S[i][0]===film)n.push(q)});
+ r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',dstr(n));r.cas.setAttribute('d',dstr(d));r.done.setAttribute('d',dstr(d))}}
+function overlay(){
+ const box=[],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
+ for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
+ const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);TK[k].style.display=w?'':'none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<20);c?c.k.push(k):cl.push({x,y,k:[k]})}
+ for(const c of cl){c.k.forEach((k,i)=>TK[k].setAttribute('transform',`translate(${c.x+(i-(c.k.length-1)/2)*19} ${c.y})`));const h=c.k.length*9.5+5;box.push([c.x-h,c.y-14,c.x+h,c.y+14])}
+ const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
+ for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
+ const score=p=>p.id===here?-2:p.r+(used.has(p.id)?0:1.5);
+ [...PL].sort((a,b)=>score(a)-score(b)).forEach(p=>{const x=X(p.x),y=Y(p.y),on=p.id===here,vis=x>-20&&x<W+20&&y>-20&&y<H+20;
+  p.g.style.display=vis?'':'none';if(!vis)return;p.g.setAttribute('transform',`translate(${x} ${y})`);p.g.setAttribute('class','place'+(on?' here':used.has(p.id)?'':' off'));
+  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.k.length*9.5+8:10,o=c?17:10;
+  let ok=null;for(const[a,dx,dy]of[['middle',0,o+h-5],['start',m,5],['end',-m,5],['middle',0,-o-5]]){const l=a==='start'?x+dx:a==='end'?x+dx-w:x-w/2,b=[l-2,y+dy-h+4,l+w+2,y+dy+4];if(b[0]<2||b[2]>W-2||hit(b))continue;ok=[a,dx,dy];box.push(b);break}
+  if(!ok&&on)ok=['middle',Math.max(w/2+6-x,Math.min(0,W-w/2-6-x)),o+h-5];p.t.style.display=ok?'':'none';if(ok){p.t.setAttribute('text-anchor',ok[0]);p.t.setAttribute('x',ok[1]);p.t.setAttribute('y',ok[2])}});
+ for(const r of RG){const x=X(r.x),y=Y(r.y),b=[x-r.w/2,y-r.s,x+r.w/2,y+5],v=b[0]>0&&b[2]<W&&y>r.s&&y<H&&!hit(b);r.t.style.display=v?'':'none';if(v){box.push(b);r.t.setAttribute('x',x);r.t.setAttribute('y',y)}}
+}
+let raf=0;const draw=()=>{raf||=requestAnimationFrame(()=>{raf=0;terrain();overlay()})};
+/* ---------- camera ---------- */
+let kmin=.3;const FULL=[-265,-275,960,765];
+const clamp=()=>{V.k=Math.min(7,Math.max(kmin,V.k));const cxw=(W/2-V.x)/V.k,cyw=(H/2-V.y)/V.k,a=Math.min(1100,Math.max(-330,cxw)),b=Math.min(960,Math.max(-300,cyw));V.x=W/2-a*V.k;V.y=H/2-b*V.k};
+const fit=([a,b,c,d],pad,max)=>{const k=Math.min(max,(W-pad*2)/(c-a||1),(H-pad*2)/(d-b||1));return{k,x:W/2-(a+c)/2*k,y:H/2-(b+d)/2*k}};
+let fly=0;function flyTo(t,ms=1100){cancelAnimationFrame(fly);t.k=Math.max(kmin,t.k);const c=v=>[(W/2-v.x)/v.k,(H/2-v.y)/v.k],a=c(V),b=c(t),k0=V.k,s=performance.now();if(calm.matches)ms=0;
+ const f=n=>{const p=ms?Math.min(1,Math.max(0,(n-s)/ms)):1,e=p<.5?2*p*p:1-2*(1-p)*(1-p);V.k=k0*(t.k/k0)**e;V.x=W/2-(a[0]+(b[0]-a[0])*e)*V.k;V.y=H/2-(a[1]+(b[1]-a[1])*e)*V.k;clamp();draw();if(p<1)fly=requestAnimationFrame(f)};f(s)}
+const zoomAt=(x,y,f)=>{cancelAnimationFrame(fly);const k=Math.min(7,Math.max(kmin,V.k*f));V.x=x-(x-V.x)*k/V.k;V.y=y-(y-V.y)*k/V.k;V.k=k;clamp();draw()};
+const whole=()=>flyTo(fit(FULL,14,2));
+let first=true;const size=()=>{const c=[(W/2-V.x)/V.k,(H/2-V.y)/V.k];W=stage.clientWidth||1;H=stage.clientHeight||1;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const f=fit(FULL,14,2);kmin=f.k*.75;if(first){Object.assign(V,f);first=false}else{V.x=W/2-c[0]*V.k;V.y=H/2-c[1]*V.k;clamp()}draw()};
+const sizeRO=new ResizeObserver(size);
+const pts=new Map();let moved=0;const rel=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;stage.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,rel(e));cancelAnimationFrame(fly);stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{const p=rel(e),o=pts.get(e.pointerId);if(!o)return;
+ if(pts.size===1){moved+=Math.hypot(p[0]-o[0],p[1]-o[1]);V.x+=p[0]-o[0];V.y+=p[1]-o[1];clamp();draw()}
+ else{const q=[...pts].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1])||1,d1=Math.hypot(p[0]-q[0],p[1]-q[1]);V.x+=(p[0]-o[0])/2;V.y+=(p[1]-o[1])/2;moved=99;zoomAt((p[0]+q[0])/2,(p[1]+q[1])/2,d1/d0)}
+ pts.set(e.pointerId,p)});
+const up=e=>{const p=pts.get(e.pointerId);if(!p)return;pts.delete(e.pointerId);if(!pts.size)stage.classList.remove('drag');
+ if(e.type==='pointerup'&&moved<7){let b=null,bd=26;for(const q of PL){if(q.g.style.display==='none')continue;let d=Math.hypot(q.x*V.k+V.x-p[0],q.y*V.k+V.y-p[1]);if(q.t.style.display!=='none'){const r=q.t.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)d=Math.min(d,4)}if(d<bd){bd=d;b=q.id}}if(b)openPlace(b)}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);zoomAt(...p,Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?30:1)))*(e.ctrlKey?.01:.002)))},{passive:false});
+stage.addEventListener('dblclick',e=>{if(!e.target.closest('.zoom'))zoomAt(...rel(e),1.7)});
+$('zin').onclick=()=>zoomAt(W/2,H/2,1.5);$('zout').onclick=()=>zoomAt(W/2,H/2,1/1.5);$('zall').onclick=whole;
+/* ---------- panel ---------- */
+const tok=(k)=>{const[l,,c,f]=PARTY[saga][k];return`<i style="background:${c};color:${f}">${l}</i>`};
+const status=k=>{let s=null;for(let i=0;i<=beat;i++){const b=ST[saga][i],w=b[4][k];if(w){const z=w.at(-1);s=typeof z==='string'?P[z][0]:s}if(b[5]?.[k])s=b[5][k];else if(w&&typeof w.at(-1)==='string')s=P[w.at(-1)][0]}return s||'Not in the story yet'};
+function chrome(){const S=ST[saga],b=S[beat];for(const s of['hobbit','lotr'])$('s-'+s).setAttribute('aria-pressed',s===saga);
+ $('films').innerHTML=Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<button data-f="${k}" aria-pressed="${k===b[0]}">${f[0]}</button>`).join('');
+ $('scrub').max=S.length-1;$('scrub').value=beat;$('scrub').setAttribute('aria-valuetext',b[2]);$('prev').disabled=!beat;$('next').disabled=beat===S.length-1;for(const i of['prev','next'])$(i).style.opacity=$(i).disabled?.35:1;
+ $('goicon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');$('go').setAttribute('aria-label',playing?'Pause':'Play')}
+function panel(top){const S=ST[saga],b=S[beat],B=$('body');
+ if(sel){const p=P[sel],sc=[];for(const s in ST)ST[s].forEach((x,i)=>{if(x[1]===sel||Object.values(x[4]).some(w=>w.at(-1)===sel))sc.push([s,i,x])});
+  B.innerHTML=`<button class="link" data-back>Back to the story</button><h2>${p[0]}</h2><p>${p[4]}</p>${p[5]?`<h3>Filmed in New Zealand</h3><p>${p[5]}</p>`:''}${sc.length?`<h3>Scenes here</h3>${sc.map(([s,i,x])=>`<button class="row" data-s="${s}" data-i="${i}"><span><b>${x[2]}</b><small>${FILMS[x[0]][0]}, ${FILMS[x[0]][1]}</small></span></button>`).join('')}`:'<p class="soft">Seen or spoken of in the films, but none of the travellers on this map stop here.</p>'}`}
+ else{const f=S.map((x,i)=>[x,i]).filter(([x])=>x[0]===b[0]);
+  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p><h3>Where everyone is</h3>${Object.entries(PARTY[saga]).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${tok(k)}<span><b>${p[1]}</b><small>${status(k)}</small></span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
+  <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
+  <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
+  <p class="soft" style="margin-top:18px">Unofficial fan map. Story follows the films, not the books; distances and routes are approximate.</p>`}
+ if(top)B.scrollTop=0}
+function openPlace(id){stop();sel=id;chrome();panel(1);const p=P[id];const k=Math.max(V.k,1.5);flyTo({k,x:W/2-p[1]*k,y:H/2-p[2]*k},800)}
+function stop(){playing=false;clearTimeout(timer);chrome()}
+function show(i,o={}){const S=ST[saga];beat=Math.max(0,Math.min(S.length-1,i));sel=null;clearTimeout(timer);cancelAnimationFrame(anim);chrome();panel(1);
+ try{localStorage.setItem('me-map',JSON.stringify([saga,beat]))}catch{}
+ const done=()=>{if(!playing)return;if(beat>=S.length-1)return stop();timer=setTimeout(()=>show(beat+1),1500+S[beat][3].length*32)};
+ if(follow&&!o.still){const q=[pt(S[beat][1])];for(const k in trips[saga])if(!hidden.has(k)&&trips[saga][k][beat])q.push(...trips[saga][k][beat]);const x=q.map(p=>p[0]),y=q.map(p=>p[1]);flyTo(fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),2.4))}
+ if(calm.matches||o.jump){prog=1;routes();draw();done();return}
+ const t0=performance.now(),ms=2600;prog=0;const f=n=>{const t=Math.min(1,Math.max(0,(n-t0)/ms));prog=t<.5?2*t*t:1-2*(1-t)*(1-t);routes();draw();t<1?anim=requestAnimationFrame(f):done()};f(t0)}
+const setSaga=(s,i=0,o)=>{if(s!==saga){saga=s;hidden.clear();buildParties()}show(i,o)};
+$('s-hobbit').onclick=()=>{stop();setSaga('hobbit')};$('s-lotr').onclick=()=>{stop();setSaga('lotr')};
+$('films').onclick=e=>{const b=e.target.closest('button');if(b){stop();show(ST[saga].findIndex(x=>x[0]===b.dataset.f))}};
+$('prev').onclick=()=>{stop();show(beat-1)};$('next').onclick=()=>{stop();show(beat+1)};
+$('go').onclick=()=>{if(playing)return stop();playing=true;show(beat>=ST[saga].length-1?0:beat===0||sel?beat:beat+1)};
+$('scrub').oninput=e=>{stop();show(+e.target.value,{jump:1})};
+$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('back'in d){sel=null;panel(1);draw()}else if(d.i){stop();setSaga(d.s,+d.i)}else if(d.p){hidden.has(d.p)?hidden.delete(d.p):hidden.add(d.p);panel();routes();draw();$('party-'+d.p).focus()}};
+$('body').onchange=e=>{if(e.target.id==='follow')follow=e.target.checked};
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').toLowerCase(),q=$('q'),hits=$('hits');
+const seek=()=>{const v=fold(q.value.trim()),m=Object.entries(P).filter(([,p])=>fold(p[0]).includes(v)).sort((a,b)=>a[1][0].localeCompare(b[1][0]));hits.hidden=false;hits.innerHTML=m.length?m.map(([k,p])=>`<li><button data-k="${k}">${p[0]}</button></li>`).join(''):'<li><p>No place by that name.</p></li>'};
+q.oninput=seek;q.onfocus=seek;q.onkeydown=e=>{if(e.key==='Enter')hits.querySelector('button')?.click();if(e.key==='Escape')hits.hidden=true};
+hits.onclick=e=>{const b=e.target.closest('button');if(b){hits.hidden=true;q.value='';q.blur();openPlace(b.dataset.k)}};
+addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))hits.hidden=true});
+addEventListener('keydown',e=>{if(e.target.closest('input,button,.place')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '){e.preventDefault();$('go').click()}});
+/* ---------- start ---------- */
+const theme=()=>{C=isNight()?PAL.night:PAL.day;draw()};
+const themeMO=new MutationObserver(theme);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+let start=0;try{const s=JSON.parse(localStorage.getItem('me-map'));if(s&&ST[s[0]]?.[s[1]]){saga=s[0];start=s[1]}}catch{}
+widths();size();buildParties();theme();show(start,{jump:1,still:1});sizeRO.observe(stage);
+document.fonts?.ready.then(()=>{widths();draw()});
+document.fonts?.load('700 16px Almendra').then(()=>{widths();draw()}).catch(()=>{});
+}
+</script></body></html>
