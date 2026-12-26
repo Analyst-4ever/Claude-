@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Middle-earth film map</title>
-<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's portrait and journey move across the map, with bubbles for what everyone is doing, how they travel and conversations between characters, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
+<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's portrait and journey move across the map, riding ponies, horses, Eagles and Wargs past trolls, Smaug and other creatures, with bubbles for what everyone is doing, how they travel and conversations between characters, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -76,6 +76,7 @@ aside{display:flex;flex-direction:column;overflow:hidden}
 .row{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:5px 0;line-height:1.2;border-bottom:1px solid var(--line)}
 .row b{display:block;font-weight:700}.row i,.who i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #fff}.row i svg,.who i svg{width:38px;height:38px}
 .row em{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.row em i{width:30px;height:30px}.row em i svg{width:26px;height:26px}
+.zoo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}.zoo figure{margin:0;display:grid;justify-items:center;gap:6px;background:#c3cc86;color:#1c2a22;border-radius:14px;padding:12px 8px 9px;text-align:center;line-height:1.15}.zoo svg{height:62px;width:100%;overflow:visible}
 .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 4px;margin-top:10px}.who figure{margin:0;display:grid;justify-items:center;gap:3px;font-size:15px;line-height:1.1}.who i{width:52px;height:52px}.who i svg{width:48px;height:48px}
 .row small{font-size:15px;color:var(--soft)}
 .row span+span{margin-left:auto;flex:none;font-size:15px}
@@ -95,7 +96,7 @@ aside{display:flex;flex-direction:column;overflow:hidden}
  <div class="saga" role="group" aria-label="Trilogy"><button id="s-hobbit">The Hobbit</button><button id="s-lotr">Lord of the Rings</button></div>
  <div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div>
 </header>
-<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div>
+<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><defs id="beasts"></defs><g id="g-herd"></g><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-wild"></g><g id="g-rides"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div>
  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Show the whole map"><svg viewBox="0 0 20 20" style="position:static;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div>
 <aside>
@@ -227,6 +228,45 @@ const crew=(s,k,i)=>{const all=CREW[s][k];
  return all};
 const onMap=(s,k,i)=>crew(s,k,i).filter(m=>!DW.includes(m));
 const title=(s,k,i)=>{if(k==='co'&&i<14)return PARTY[s][k][0];if(k==='az')return PARTY[s][k][0];const n=crew(s,k,i).map(m=>NAME[m]);return n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]};
+// ---------- creatures: side views facing right ----------
+const horse=(c,d,m,o={})=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${o.leg||3}"><path d="M14 20l-4 6 2 ${o.pony?5:8}M32 20l5 5-1 ${o.pony?5:8}" stroke="${d}"/><path d="M16 21l3 6-3 ${o.pony?5:7}M30 21l-1 6 3 ${o.pony?5:7}" stroke="${c}"/></g><path d="M12 14Q3 14 4 27 9 24 13 19z" fill="${m}"/><path d="M11 14Q20 10 30 13 37 15 34 21 30 25 22 23.5 13 26 10 20z" fill="${c}"/><path d="M27 14L35 4l5 2-5 15z" fill="${c}"/><path d="M34.5 4Q38 1 41 4l5.5 5.5Q46.5 13 43 12l-6-2z" fill="${c}"/><path d="M35.5 4.5L36 0l3 3z" fill="${c}"/><path d="M36.5 2Q28 3 ${o.pony?'24 14':'26 13'}l5 0Q32 8 38 4z" fill="${m}"/><circle cx="40.5" cy="6" r=".9" fill="#111"/>${o.x||''}`;
+const wolf=(c,d,e)=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><path d="M12 20l-6 4 1 6M32 20l7 3 1 6" stroke="${d}"/><path d="M14 21l2 5-4 5M30 21l1 5 4 4" stroke="${c}"/></g><path d="M11 13Q3 10 1 17q5 0 9 4z" fill="${d}"/><path d="M9 14l5-4 3 1.5 3-3 3 2.5 4-3.5 3 3L36 8l4 10-6 5Q24 26 12 23z" fill="${c}"/><path d="M33 9l2-6 3 4 4 .5 6 4-1.5 2.5-6 .5 5 1.5-1 2-8 .5z" fill="${c}"/><path d="M41 14l1.5 2 1-1.7 1.2 1.8 .6-2.1z" fill="#fff"/><circle cx="40" cy="9.5" r="1" fill="${e}"/>`;
+const drake=(c,d,w,x='')=>`<path d="M22 24Q10 34 1 27 8 28 14 20z" fill="${c}"/><path d="M30 17Q22 2 8 2 13 7 11 12 17 11 18 17 23 16 27 22z" fill="${d}"/><path d="M14 22Q22 15 34 18 44 19 47 12L52 15Q50 26 36 27 24 29 14 22z" fill="${c}"/><path d="M34 18Q30 2 44 0 41 6 45 9 40 11 41 19z" fill="${w}"/><path d="M46 13Q48 6 54 6l8 4.5-1 3-6 0-3 3z" fill="${c}"/><path d="M52 7l-4-4 7 2.5z" fill="${d}"/><circle cx="55" cy="9" r="1" fill="#ffd042"/><path d="M27 26l-2 6M36 26l1 6" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>${x}`;
+const arach=(c,d)=>`<g fill="none" stroke="${d}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M27 18L17 5 6 14M29 18L24 3 14 3M33 18L38 4 45 6M35 18L45 9 47 24M27 22L15 14 4 30M29 23L21 18 14 33M33 23L36 32 34 35M35 22L43 22 44 34"/></g><ellipse cx="18" cy="17" rx="11" ry="8.5" fill="${c}"/><path d="M10 14q7-5 15-1M11 19q6 4 13 1" stroke="${d}" stroke-width="1.2" fill="none"/><ellipse cx="33" cy="20" rx="6.5" ry="5.5" fill="${c}"/><g fill="#e8412c"><circle cx="36" cy="18" r="1.2"/><circle cx="33" cy="17.5" r="1"/><circle cx="38" cy="20.5" r="1"/></g><path d="M37 24l1 4M34 25l0 4" stroke="#e8e0cf" stroke-width="1.3"/>`;
+const brute=(c,d,x=0)=>`<g transform="translate(${x} 0)"><path d="M7 38V26h5v12zM16 38V26h5v12z" fill="${d}"/><path d="M4 14Q6 7 14 7t10 7l-2 15H6z" fill="${c}"/><path d="M14 7q10 0 10 7l-2 15h-7z" fill="${d}"/><path d="M5 13L0 24l3 3 5-9z" fill="${c}"/><path d="M23 13l5 9-3 3-5-7z" fill="${d}"/><ellipse cx="14" cy="6.5" rx="5" ry="5.2" fill="${c}"/><circle cx="12.3" cy="5.5" r=".9" fill="#111"/><circle cx="16" cy="5.5" r=".9" fill="#111"/><path d="M11.5 9h5" stroke="#111" stroke-width=".9"/><path d="M27 25L31 8l3 1-5 17z" fill="#6b4a2c"/></g>`;
+// name: [width, height, drawing, px width, saddle x, saddle y (fractions), gap between riders, shared by a group]
+const BEASTS={
+ pony:[48,36,horse('#9a6a3c','#74492a','#4a2d18',{pony:1,leg:3.8}),52,.46,.12,40],
+ horse:[48,36,horse('#7a4426','#5a2f19','#21140d'),58,.46,.06,42],
+ grey:[48,36,horse('#c9cdd0','#9aa1a8','#f4f6f6'),58,.46,.06,42],
+ shadowfax:[48,36,horse('#ffffff','#cdd5dc','#dfe6ea'),62,.46,.06,42,1],
+ rider:[48,40,`<g transform="translate(0 4)">${horse('#1d1a22','#0c0a10','#000')}</g><path d="M13 22Q14 4 24 0q8 3 6 13l-2 11z" fill="#09080c"/><path d="M24 3q5 1 4.5 7-4 0-5-3z" fill="#2c2833"/><path d="M27 14l9-2" stroke="#09080c" stroke-width="3"/>`,60,.46,.1,42],
+ warg:[50,34,wolf('#6f665c','#4a423b','#ffd042'),58,.44,.06,44],
+ whitewarg:[50,34,wolf('#e2ddd3','#aaa294','#d8402c'),60,.44,.06,44],
+ eagle:[64,38,'<path d="M32 15Q19 1 1 6 5 9 4 12 9 12 9 16 14 16 16 20 23 22 32 27 41 22 48 20 50 16 55 16 55 12 60 12 59 9 63 6 45 1 32 15z" fill="#7a5230"/><path d="M32 18Q20 7 5 8M32 21Q22 14 11 14M32 18Q44 7 59 8M32 21Q42 14 53 14" stroke="#4f331c" stroke-width="1.2" fill="none"/><path d="M27 24l-4 12 9-3 9 3-4-12z" fill="#5f3e22"/><ellipse cx="32" cy="23" rx="6" ry="8" fill="#8f6238"/><circle cx="32" cy="21" r="5.2" fill="#f2ead8"/><path d="M30 22h4l-2 5z" fill="#f0a92c"/><circle cx="29.8" cy="20.5" r=".9" fill="#111"/><circle cx="34.2" cy="20.5" r=".9" fill="#111"/>',78,.5,.12,56],
+ barrel:[36,34,'<path d="M7 5h22q5 11 0 22H7Q2 16 7 5z" fill="#9b6a3a"/><path d="M12 5q-3 11 0 22M18 5v22M24 5q3 11 0 22" stroke="#6d4521" stroke-width="1.2" fill="none"/><path d="M5.5 9.5h25M5.5 22h25" stroke="#4b5157" stroke-width="2.2"/><path d="M0 25q4.5-4 9 0t9 0 9 0 9 0v9H0z" fill="#2f838b"/><path d="M0 25q4.5-4 9 0t9 0 9 0 9 0" stroke="#d6f0ee" stroke-width="1.4" fill="none"/>',42,.5,.08,42],
+ boat:[60,30,'<path d="M1 6Q8 10 9 13H50Q53 9 58 3q2 0 1 4-3 18-16 18H15Q4 24 1 6z" fill="#d9d4c4"/><path d="M9 13H50l-3 6H12z" fill="#a89f88"/><path d="M0 22q5-4 10 0t10 0 10 0 10 0 10 0 10 0v8H0z" fill="#2f838b"/><path d="M0 22q5-4 10 0t10 0 10 0 10 0 10 0 10 0" stroke="#d6f0ee" stroke-width="1.4" fill="none"/>',64,.5,.04,26,1],
+ ship:[64,56,'<path d="M31 2h2v38h-2z" fill="#3a2a22"/><path d="M12 6Q34 2 52 7q4 14 0 26Q32 28 12 33q5-14 0-27z" fill="#17161b"/><path d="M32 12l5 7-5 8-5-8z" fill="#8f2020"/><path d="M4 36h54l4-6q0 18-12 20H14Q4 48 4 36z" fill="#2a1d18"/><path d="M0 48q5.3-4 10.6 0t10.7 0 10.7 0 10.7 0 10.6 0 10.7 0v8H0z" fill="#2f838b"/>',92,.5,.66,26,1],
+ ent:[44,56,'<path d="M17 34l-5 14-6 5h11l5-13 3 13h11l-6-5-2-14z" fill="#5b4229"/><path d="M14 14L4 24l-3 12M31 14l9 9 2 12" stroke="#6b4f33" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 10h17l-1 28H15z" fill="#6b4f33"/><path d="M18 26v11M26 27v10" stroke="#4a3520" stroke-width="1.2"/><g fill="#5e8a3c"><circle cx="13" cy="7" r="6"/><circle cx="23" cy="5" r="5"/><circle cx="32" cy="7" r="6"/></g><circle cx="19" cy="15" r="1.9" fill="#e8b93a"/><circle cx="26" cy="15" r="1.9" fill="#e8b93a"/><path d="M17 21q5.5-3 11 0l-3 9h-5z" fill="#7f9a55"/>',70,.5,.12,26,1],
+ trolls:[74,40,brute('#a39f8c','#7c7868')+brute('#b3ad97','#878270',22)+brute('#98a08a','#717865',42),104],
+ troll:[36,40,brute('#8b948c','#626b66'),46],
+ bear:[50,36,'<path d="M9 22v12h7V24zM33 22v12h7V22z" fill="#3a2616"/><path d="M4 18Q6 8 18 8q10-4 17 1l7 6-2 11Q24 30 8 27 3 24 4 18z" fill="#5a3b22"/><path d="M15 24v11h7V24zM28 24v11h7V24z" fill="#5a3b22"/><circle cx="35" cy="6" r="3" fill="#3a2616"/><path d="M31 8q5-5 10-1l7 6q1 4-3 4l-9 2z" fill="#5a3b22"/><circle cx="40" cy="10" r="1" fill="#ffd042"/><circle cx="47" cy="13.5" r="1.3" fill="#111"/><path d="M41 17l1 2 1-2.2z" fill="#fff"/>',62],
+ spider:[50,36,arach('#5a4a52','#2c2329'),56],
+ shelob:[50,36,arach('#3a3033','#141014'),78],
+ smaug:[64,36,drake('#b23a18','#7d2410','#cf5a2a','<path d="M61 13l9 2-8 2z" fill="#ff8a1f"/>'),122],
+ fellbeast:[64,36,drake('#4a4c55','#2a2b33','#6a6c78','<path d="M31 18Q31 7 36 5q5 3 4 13z" fill="#09080c"/>'),84],
+ crows:[50,34,[[3,8],[22,2],[33,15],[12,20]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 0q5-1 7 4 3-5 9-4-4 2-5 6l-3 4-3-4Q4 2 0 0z" fill="#15141a"/>`).join(''),52],
+ balrog:[60,50,'<path d="M30 22Q18 2 0 4 7 11 5 20 12 19 14 27 21 25 27 33zM30 22Q42 2 60 4 53 11 55 20 48 19 46 27 39 25 33 33z" fill="#241314"/><path d="M4 6Q14 10 25 28M56 6Q46 10 35 28" stroke="#ff6a1a" stroke-width="1.2" fill="none"/><path d="M20 48q-1-22 10-29 11 7 10 29l-5-6-5 7-5-7z" fill="#1a0d0e"/><path d="M26 47q-2-13 4-20 6 7 4 20l-4-5z" fill="#ff5a1f"/><path d="M28 44q0-8 2-12 2 4 2 12l-2-3z" fill="#ffd042"/><path d="M22 14Q16 10 18 3q4 6 8 6h8q4 0 8-6 2 7-4 11l-3 7H25z" fill="#1a0d0e"/><path d="M26 14l3 1.5-3 1zM34 14l-3 1.5 3 1z" fill="#ffd042"/><path d="M27 19h6" stroke="#ff6a1a" stroke-width="1.4"/>',82],
+ mumak:[60,46,'<path d="M9 26v18h8V28zM35 26v18h8V26z" fill="#4c4a4c"/><path d="M5 22Q6 10 22 10q18-2 22 8l-2 14Q24 38 8 33z" fill="#6f6b6b"/><path d="M15 30v15h8V30zM29 30v15h8V30z" fill="#6f6b6b"/><path d="M38 12q10-4 14 4 3 8 1 18 0 6 5 7-8 3-9-6l-2-9-8 1z" fill="#7d7979"/><path d="M39 13q-6 6 0 15 6-4 5-12z" fill="#5c5859"/><path d="M47 25q9 3 12 12M46 28q7 6 7 14" stroke="#f1ead8" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="48" cy="17" r="1" fill="#111"/><path d="M14 11V2h16v9z" fill="#8f3b22"/><path d="M12 3h20M22 2v-2" stroke="#d9b24a" stroke-width="1.6"/><path d="M12 11q10 4 20 0v6q-10 4-20 0z" fill="#b5542c"/>',82]};
+// what carries each party while it travels; anyone not listed is on foot
+const RIDE={hobbit:{1:{co:'pony',ga:'horse'},4:{'co ga':'eagle',az:'whitewarg'},5:{az:'whitewarg'},6:{ga:'horse'},7:{co:'barrel'},9:{co:'boat'},11:{le:'horse',az:'whitewarg'},12:{ga:'horse'},13:{le:'horse',az:'whitewarg'},14:{co:'pony',ga:'horse'}},
+lotr:{1:{ga:'horse'},2:{ga:'horse'},5:{fr:'grey',ga:'eagle'},10:{'fr ar me pi bo':'boat'},14:{ga:'shadowfax',ar:'horse'},17:{ar:'horse',ga:'shadowfax'},18:{'me pi':'ent'},20:{'ar me pi':'horse',ga:'shadowfax'},21:{'ga pi':'shadowfax'},23:{me:'pony'},25:{me:'horse',ar:'ship'},26:{'ar me pi':'horse',ga:'shadowfax'},28:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},29:{'fr me pi':'pony',ga:'shadowfax'}}};
+// creatures standing in a scene: [kind, name, side of the place (-1 left, 1 right), place if not the scene's own]
+const WILD={hobbit:{0:[['pony','Ponies',-1]],1:[['trolls','Bert, Tom and William',1]],2:[['warg','Wargs',-1]],4:[['eagle','Great Eagles',1],['warg','Wargs',-1]],5:[['bear','Beorn as a bear',1]],6:[['spider','Giant spiders',-1]],8:[['warg','Wargs',1]],9:[['smaug','Smaug',1]],10:[['smaug','Smaug',-1]],13:[['eagle','Great Eagles',1]],14:[['pony','Bilbo’s pony',-1]]},
+lotr:{0:[['pony','Ponies',-1]],2:[['rider','A Black Rider',1]],3:[['rider','The Black Riders',1]],4:[['rider','The Black Riders',1]],5:[['rider','The Black Riders',-1]],6:[['eagle','Gwaihir the Eagle',-1]],7:[['pony','Bill the pony',1],['crows','Crebain, Saruman’s spies',-1]],8:[['balrog','The Balrog',1],['troll','A cave troll',-1]],12:[['ent','Treebeard',-1]],13:[['fellbeast','A fell beast',1]],14:[['shadowfax','Shadowfax',1]],15:[['troll','A Mordor troll',1]],16:[['mumak','A Mûmak',1]],17:[['horse','Horses of the Rohirrim',1]],18:[['ent','The Ents',-1]],19:[['fellbeast','A fell beast',1]],20:[['horse','Horses of Rohan',1]],21:[['shadowfax','Shadowfax',-1]],22:[['fellbeast','The Witch-king’s fell beast',1]],23:[['horse','Horses of Rohan',-1]],24:[['shelob','Shelob',1]],25:[['mumak','Mûmakil',1],['fellbeast','The Witch-king’s fell beast',-1]],26:[['troll','A Mordor troll',1]],27:[['eagle','Great Eagles',1]],28:[['shadowfax','Shadowfax',-1]],29:[['pony','Ponies',1]]}};
+// animals that always live on the map: [kind, x, y, width in miles, facing left]
+const HERD=[['pony',-42,42,20],['pony',8,48,18,1],['horse',488,378,24],['horse',512,398,22,1],['horse',470,474,22],['spider',628,-60,22],['spider',652,60,20,1],['eagle',470,-172,30],['warg',380,-232,24],['bear',552,-14,18,1],['mumak',790,850,40,1],['mumak',850,890,34],['crows',250,300,26],['horse',860,10,24,1]];
+
 const speaker=n=>n==='Strider'?'Aragorn':n;
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
 const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
@@ -245,7 +285,7 @@ const ST={hobbit:[
  ['bfa','dolguldur','The White Council strikes','Galadriel, Elrond, Saruman and Radagast free Gandalf and drive Sauron into the East. Far to the north, Legolas and Tauriel scout Gundabad and see a second army ready to march.',{le:[[690,-180],[560,-215],'gundabad'],az:[[660,170],[725,20],[715,-150]]},{az:'Marching on Erebor',ga:'Free again, in Dol Guldur'}],
  ['bfa','dale','Dragon-sickness','Thorin has his gold and will not share it. Men and Elves gather in Dale. To buy peace, Bilbo secretly hands the Arkenstone to Bard and Thranduil.',{ga:[[640,120],[720,-20],'dale']}],
  ['bfa','dale','The Battle of the Five Armies','Dáin’s Dwarves arrive from the Iron Hills, and then Azog’s Orcs break out of the ground. Thorin comes to his senses and climbs Ravenhill. Fíli, Kíli and Thorin all die there, and so do Azog and Bolg.',{co:['dale'],le:[[560,-215],[690,-180],'dale'],az:['dale']},{az:'Killed by Thorin on Ravenhill'}],
- ['bfa','hobbiton','There and back again','Bilbo walks home with a chest of memories to find his furniture being auctioned. He still has the ring. Sixty years later, there is a knock at the door.',{co:[[640,-190],'beorn','rivendell','weathertop','bree','hobbiton'],ga:[[640,-190],'beorn','rivendell','weathertop','bree','buckland']},{ga:'Parts from Bilbo at the Shire’s edge',az:'Dead',le:'Legolas rides north to find Strider'}]
+ ['bfa','hobbiton','There and back again','Bilbo rides home with a chest of memories to find his furniture being auctioned. He still has the ring. Sixty years later, there is a knock at the door.',{co:[[640,-190],'beorn','rivendell','weathertop','bree','hobbiton'],ga:[[640,-190],'beorn','rivendell','weathertop','bree','buckland']},{ga:'Parts from Bilbo at the Shire’s edge',az:'Dead',le:'Legolas rides north to find Strider'}]
 ],lotr:[
  ['fotr','hobbiton','A long-expected party','Bilbo turns 111, makes a rude speech and vanishes. With some pushing from Gandalf he leaves his magic ring to Frodo and sets off for Rivendell.',{fr:['hobbiton'],ga:['hobbiton']}],
  ['fotr','hobbiton','The scroll of Isildur','Uneasy about the ring, Gandalf rides to Minas Tirith and reads Isildur’s own account. Back at Bag End he throws the ring in the fire, and the letters appear. It is the One Ring.',{ga:['bree',[190,190],[280,395],'edoras',[530,500],'minas',[530,500],'edoras',[280,395],[190,190],'bree','hobbiton']}],
@@ -294,7 +334,7 @@ const ACT={hobbit:[
  {co:'Searching for the Arkenstone',ga:'Freed by the White Council',le:'Spying on Gundabad',az:'Marching on Erebor'},
  {co:'Giving away the Arkenstone',ga:'Warning of Azog’s army',az:'Closing in on Erebor'},
  {co:'Fighting on Ravenhill',ga:'Defending Dale',le:'Fighting Bolg',az:'Dueling Thorin'},
- {co:'Bilbo walks home',ga:'Seeing Bilbo home'}],
+ {co:'Riding home at last',ga:'Seeing Bilbo home'}],
 lotr:[
  {fr:'Celebrating Bilbo’s birthday',ga:'Setting off fireworks'},
  {fr:'Keeping the Ring safe',ga:'Researching the One Ring'},
@@ -586,6 +626,7 @@ Gandalf|I will not say, do not weep, for not all tears are an evil.
 Sam|Well, I’m back.`};
 for(const s in TALK)TALK[s]=TALK[s].split('\n-\n').map(x=>x.split('\n').map(l=>l.split('|')));
 for(const s in ACT)ACT[s]=ACT[s].map(o=>Object.fromEntries(Object.entries(o).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
+for(const s in RIDE)RIDE[s]=ACT[s].map((_,i)=>Object.fromEntries(Object.entries(RIDE[s][i]||{}).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i),pt=w=>typeof w==='string'?[P[w][1],P[w][2]]:w;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -666,6 +707,10 @@ function terrain(){
 const NS='http://www.w3.org/2000/svg',el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
 let saga='lotr',beat=0,prog=1,sel=null,playing=false,follow=true,speed=1,talk=0,talkT=0,hidden=new Set(),timer=0,anim=0;
 $('faces').innerHTML='<clipPath id="disc"><circle r="11.6"/></clipPath>'+Object.entries(FACE).map(([k,d])=>`<symbol id="f-${k}" viewBox="-12 -12 24 24"><g clip-path="url(#disc)">${d}</g></symbol>`).join('');
+$('beasts').innerHTML=Object.entries(BEASTS).map(([k,[w,h,d]])=>`<symbol id="b-${k}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" overflow="visible">${d}</symbol>`).join('');
+const beast=(e,k,x,y,w,h,left)=>{e.setAttribute('href','#b-'+k);e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('transform',left?`translate(${x+w} ${y}) scale(-1 1)`:`translate(${x} ${y})`)};
+HERD.forEach(([k,x,y,w,l])=>beast(el('use',{},$('g-herd')),k,x-w/2,y-w*BEASTS[k][1]/BEASTS[k][0],w,w*BEASTS[k][1]/BEASTS[k][0],l));
+const pool=id=>{const L=[];let n=0;return{next(){return L[n]?(L[n].style.display='',L[n++]):(L[n++]=el('use',{},$(id)))},reset(){n=0},trim(){for(let i=n;i<L.length;i++)L[i].style.display='none'}}},rides=pool('g-rides'),wild=pool('g-wild');
 const PL=Object.entries(P).map(([id,p])=>{const g=el('g',{class:'place',tabindex:0,role:'button','aria-label':p[0]},$('g-places'));el('circle',{r:4.5},g);const t=el('text',{},g);t.textContent=p[0];g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlace(id)}});return{id,g,t,x:p[1],y:p[2],r:p[3]}});
 const RG=REG.map(([n,x,y,s])=>{const t=el('text',{class:'region','font-size':s,'text-anchor':'middle'},$('g-regions'));t.textContent=n;return{t,x,y,s,n}});
 const mc=document.createElement('canvas').getContext('2d'),wide=(s,f)=>{mc.font=f;return mc.measureText(s).width};
@@ -677,38 +722,40 @@ const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,
 // Bilbo sets out late: on the way to the Trollshaws he runs along behind the others and closes the gap at the end
 const chasing=()=>saga==='hobbit'&&beat===1&&prog<1&&!hidden.has('co');
 const chaser=()=>{const q=trips.hobbit.co[1],far=Math.max(100,Math.min(170,W*.19)),gap=prog<.8?far:far-(far-23)*(prog-.8)/.2;return cut(q,Math.max(0,prog-gap/V.k/span(q))).at(-1)};
-const where=k=>{if(saga==='lotr'?(k==='bo'&&beat>10)||(k==='ga'&&beat>8&&beat<14):k==='az'&&beat===14)return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],prog).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
+const where=(k,pr=prog)=>{if(saga==='lotr'?(k==='bo'&&beat>10)||(k==='ga'&&beat>8&&beat<14):k==='az'&&beat===14)return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
-let RT={},TK={};const BB=new Map(),ON={act:true,go:true,say:true};
+let RT={},TK={};const BB=new Map(),ON={act:true,go:true,say:true,cr:true};
 try{Object.assign(ON,JSON.parse(localStorage.getItem('me-bub')))}catch{}
 const arrived=()=>prog>=1;
 const group=(ks,f)=>{const m=new Map();for(const k of ks){const t=f(k);if(t)m.set(t,[...(m.get(t)||[]),k])}return[...m]};
 const dots=ks=>`<span>${ks.map(q=>`<i style="background:${PARTY[saga][q][1]}"></i>`).join('')}</span>`;
 const lines=g=>g.map(([t,k])=>`<p>${dots(k)}${t}</p>`).join('');
-function drawBubbles(cl,box,here,hold){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155]],done=arrived();
+function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155],...beasts],done=arrived();
  const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.h:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
  const put=(cls,html,spots)=>{const key=cls+saga+html;let b=BB.get(key);
   if(!b){const e=document.createElement('div');e.className='bub '+cls;e.innerHTML=html;B.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}
   for(const c of spots){if(!seen(c))continue;const g=c.k?25:14,q=half(c)+9,tx=c.tx??c.x;
-   for(const[side,x,y]of[...[.5,.12,.88].flatMap(f=>[['up',tx-b.w*f,c.y-g-b.h],['down',tx-b.w*f,c.y+g]]),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]]){
+   for(const[side,x,y]of[...[.5,.12,.88].flatMap(f=>[['up',tx-b.w*f,c.y-g-b.h-(c.up||0)],['down',tx-b.w*f,c.y+g+(c.dn||0)]]),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]]){
     const v=side==='up'||side==='down',X=v?Math.max(4,Math.min(W-b.w-4,x)):x,R=[X,y,X+b.w,y+b.h];
-    if(X<3||R[2]>W-3||y<3||R[3]>H-3||taken.some(t=>over(R,t))||cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17])))continue;
+    if(X<3||R[2]>W-3||y<3||R[3]>H-3||taken.some(t=>over(R,t))||cl.some(o=>over(R,[o.x-half(o),o.y-17-(o.up||0),o.x+half(o),o.y+17+(o.dn||0)])))continue;
     live.add(key);taken.push(R);box.push(R);b.e.className=`bub ${cls} ${side}`;b.e.style.transform=`translate(${X}px,${y}px)`;if(v)b.e.style.setProperty('--tx',Math.max(14,Math.min(b.w-14,tx-X)));else b.e.style.removeProperty('--tx');return[key,R]}}
   if(!cls.startsWith('say'))return;const c=spots[0];let best=null,bd=1e9; // quotes name their speaker, so they may float in the nearest gap
-  for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17]))){bd=d;best=R}}
+  for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-17-(o.up||0),o.x+half(o),o.y+17+(o.dn||0)]))){bd=d;best=R}}
   if(!best)return;{live.add(key);taken.push(best);box.push(best);b.e.className=`bub ${cls} free`;b.e.style.transform=`translate(${best[0]}px,${best[1]}px)`}return[key,best]};
  const order=[...cl].sort((a,b)=>Math.hypot(a.x-here[0],a.y-here[1])-Math.hypot(b.x-here[0],b.y-here[1]));
  if(!done&&ON.say)for(const c of order)if(c.line)put('say',`“${c.line}”<b>Bilbo</b>`,[c]);
  if(!done&&ON.go)for(const c of order){const g=group(c.k,k=>c.line?null:J[k]);if(g.length)put('go',lines(g),[c])}
- const acts=[];let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n);return n}; // room for the current place's name
- if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();let a=g.length&&put('act',lines(g),[c]);const drop=()=>{live.delete(a[0]);taken.splice(taken.indexOf(a[1]),1);box.splice(box.indexOf(a[1]),1)};
-  if(a&&!kept&&!keep()){drop();kept=false;keep();a=put('act',lines(g),[c])} // no room left for the name: place it first, then the bubble around it
+ const acts=[],shoo=()=>{if(!beasts.length)return false;for(const R of beasts.splice(0)){taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}wild.reset();wild.trim();return true}; // when space runs out, words win over creatures
+ let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n);return n}; // room for the current place's name
+ if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();let a=g.length&&put('act',lines(g),[c]);if(!a&&g.length&&Math.hypot(c.x-here[0],c.y-here[1])<=24&&shoo())a=put('act',lines(g),[c]);
+  const drop=()=>{live.delete(a[0]);taken.splice(taken.indexOf(a[1]),1);box.splice(box.indexOf(a[1]),1)};
+  if(a&&!kept&&!keep()){drop();kept=false;keep();a=put('act',lines(g),[c])||(shoo()&&put('act',lines(g),[c]))} // no room left for the name: place it first, then the bubble around it
   if(a)acts.push(a);keep()}
  keep();
  const q=TALK[saga][beat][talk],who=q&&speaker(q[0]);
  if(done&&ON.say&&q&&!sel){const c=cl.find(c=>c.at[who]!==undefined),at=q[2]&&P[q[2]],h=at?{x:at[1]*V.k+V.x,y:at[2]*V.k+V.y}:{x:here[0],y:here[1]};const guest=!cl.some(c=>c.at[who]!==undefined)&&!Object.values(CREW[saga]).flat().some(m=>NAME[m]===who)&&GUEST[q[0]],words=`“${q[1]}”<b>${q[0]}</b>`,say=()=>put(guest?'say guest':'say',guest?`${pic(...guest)}<div>${words}</div>`:words,[c?{...c,tx:c.at[who]}:cl.find(c=>Math.hypot(c.x-h.x,c.y-h.y)<20)||h]);
-  while(!say()&&acts.length){const[k,R]=acts.pop();live.delete(k);taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}} // speech wins when space is short
+  if(!say()&&!(shoo()&&say()))while(!say()&&acts.length){const[k,R]=acts.pop();live.delete(k);taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}} // speech wins when space is short
  if(done&&ON.go)for(const[t,ks]of group(Object.keys(J).filter(k=>!hidden.has(k)),k=>J[k])){const p=trips[saga][ks[0]][beat];put('go',lines([[t,ks]]),[.5,.35,.65,.2,.8].map(f=>{const e=cut(p,f).at(-1);return{x:e[0]*V.k+V.x,y:e[1]*V.k+V.y}}))}
  for(const[k,b]of BB)if(!live.has(k)){b.e.remove();BB.delete(k)}}
 function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChildren();RT={};TK={};
@@ -723,7 +770,17 @@ function overlay(){
  for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
  const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);for(const m in TK[k])TK[k][m].style.display='none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25);c?c.k.push(k):cl.push({x,y,k:[k]})}
  if(chasing()){const w=chaser();cl.push({x:X(w[0]),y:Y(w[1]),k:['co'],only:['co'],line:'I have signed the contract!'})}
- for(const c of cl){let x=0;const f=c.k.flatMap((k,i)=>(c.only||onMap(saga,k,beat).filter(m=>!(m==='co'&&chasing()))).map((m,j)=>{x+=j?20:i?26:0;return[TK[k][m],x,m,k]}));c.h=x/2+17;c.at={};for(const[t,q,m,k]of f){c.at[k]??=c.x+q-x/2;c.at[NAME[m]]=c.x+q-x/2;t.style.display='';t.setAttribute('transform',`translate(${c.x+q-x/2} ${c.y})`)}box.push([c.x-c.h-1,c.y-17,c.x+c.h+1,c.y+17])}
+ const ride=k=>prog<1&&ON.cr&&trips[saga][k][beat]?.length>1?RIDE[saga][beat][k]:null,bob=Math.sin(performance.now()/110)*1.5;rides.reset();
+ for(const c of cl){let x=0,pm=null;const f=c.k.flatMap((k,i)=>{const b=c.only?null:ride(k);return(c.only||onMap(saga,k,beat).filter(m=>!(m==='co'&&chasing()))).map((m,j)=>{if(i||j)x+=(b||pm)&&!(b===pm&&BEASTS[b][7])?Math.max(b?BEASTS[b][6]:0,pm?BEASTS[pm][6]:0):j?20:26;pm=b;return[TK[k][m],x,m,k,b]})});
+  const up=f.some(q=>q[4])?12:0;c.up=c.dn=up;c.h=x/2+(up?30:17);c.at={};const n=[];
+  for(const[t,q,m,k,b]of f){const fx=c.x+q-x/2;c.at[k]??=fx;c.at[NAME[m]]=fx;t.style.display='';t.setAttribute('transform',`translate(${fx} ${c.y-(b?up:0)})`);if(b){const l=n.at(-1);l&&l.b===b&&BEASTS[b][7]?l.r=fx:n.push({b,k,l:fx,r:fx})}}
+  for(const v of n){const[w,h,,px,ax,ay]=BEASTS[v.b],q=trips[saga][v.k][beat],A=cut(q,Math.max(0,prog-.01)).at(-1),B=cut(q,Math.min(1,prog+.01)).at(-1),left=B[0]<A[0]-.01,z=v.b==='boat'?px+v.r-v.l:Math.max(px,v.r-v.l+px*.75),hh=v.b==='boat'?px*h/w:z*h/w,mid=(v.l+v.r)/2,top=-up+8-hh*ay;c.up=Math.max(c.up,-top-17);c.dn=Math.max(c.dn,top+hh-17);beast(rides.next(),v.b,mid-z*(left?1-ax:ax),c.y-up+8-hh*ay+(['boat','barrel','ship'].includes(v.b)?0:bob),z,hh,left)}
+  box.push([c.x-c.h-1,c.y-17-c.up,c.x+c.h+1,c.y+17+c.dn])}
+ rides.trim();
+ // creatures of the scene stand beside where everyone will end up, so they never jump
+ wild.reset();const beasts=[];if(ON.cr)for(const[k,,side]of WILD[saga][beat]||[]){const p=P[ST[saga][beat][1]],x=X(p[1]),y=Y(p[2]),e=Object.keys(TK).filter(q=>!hidden.has(q)).filter(q=>{const w=where(q,1);return w&&Math.hypot(X(w[0])-x,Y(w[1])-y)<25}),n=e.reduce((t,q,i)=>t+(i?26:0)+(onMap(saga,q,beat).length-1)*20,0),half=Math.max(e.length?n/2+20:12,W<600?0:104),[w,h,,px]=BEASTS[k],z=px*(W<600?.72:1),hh=z*h/w;
+  const at=d=>{const l=d<0?x-half-z:x+half,R=[l,y+14-hh,l+z,y+14];return l<3||R[2]>W-3||R[1]<3||R[3]>H-3||(R[2]>W-62&&R[1]<155)||beasts.some(b=>R[0]<b[2]&&R[2]>b[0])?null:R},R=at(side)||at(-side);if(!R)continue;beasts.push(R);box.push(R);if(k==='shadowfax'&&Object.keys(TK).some(q=>ride(q)===k))continue;beast(wild.next(),k,R[0],R[1],z,hh,R[0]>x)}
+ wild.trim();$('g-herd').style.display=ON.cr?'':'none';$('g-herd').setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
  const score=p=>p.id===here?-2:p.r+(used.has(p.id)?0:1.5);
@@ -732,7 +789,7 @@ function overlay(){
   let ok=null;for(const[a,dx,dy]of[['middle',0,o+h-5],['start',m,5],['end',-m,5],['middle',0,-o-5],...(on&&c?[['start',-m,o+h-5],['end',m,o+h-5],['start',-m,-o-5],['end',m,-o-5]]:[])]){const l=a==='start'?x+dx:a==='end'?x+dx-w:x-w/2,b=[l-2,y+dy-h+4,l+w+2,y+dy+4];if(b[0]<2||b[2]>W-2||hit(b))continue;ok=[a,dx,dy];box.push(b);break}
   return ok};
  let held;const hold=()=>{const p=PL.find(p=>p.id===here),n=box.length;held=spot(p,X(p.x),Y(p.y),true);return box.length>n?box.at(-1):null};
- drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)),hold);
+ drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)),hold,beasts);
  [...PL].sort((a,b)=>score(a)-score(b)).forEach(p=>{const x=X(p.x),y=Y(p.y),on=p.id===here,vis=x>-20&&x<W+20&&y>-20&&y<H+20;
   p.g.style.display=vis?'':'none';if(!vis)return;p.g.setAttribute('transform',`translate(${x} ${y})`);p.g.setAttribute('class','place'+(on?' here':used.has(p.id)?'':' off'));
   let ok=on&&held!==undefined?held:spot(p,x,y,on);const w=p.w*(on?1.25:1),h=on?22:18,o=cl.some(c=>Math.hypot(c.x-x,c.y-y)<16)?20:10;
@@ -775,8 +832,9 @@ function panel(top){const S=ST[saga],b=S[beat],B=$('body');
  else{const f=S.map((x,i)=>[x,i]).filter(([x])=>x[0]===b[0]);
   B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p><div class="chat">${TALK[saga][beat].map(([n,t],i)=>{const k=Object.keys(CREW[saga]).find(k=>CREW[saga][k].some(m=>NAME[m]===speaker(n))),m=k&&CREW[saga][k].find(m=>NAME[m]===speaker(n));return`<button class="line" data-t="${i}" ${i===talk?'aria-current="true"':''}>${m?pic(m,PARTY[saga][k][1]):pic(...GUEST[n])}<span><b>${n}</b>${t}</span></button>`}).join('')}</div><h3>Where everyone is</h3>${Object.entries(PARTY[saga]).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${pic(crew(saga,k,beat)[0],p[1])}<span><b>${title(saga,k,beat)}</b><small>${ACT[saga][beat][k]?ACT[saga][beat][k]+'<br>':''}${status(k)}</small>${crew(saga,k,beat).length>1?`<em>${crew(saga,k,beat).slice(1).map(m=>pic(m,p[1])).join('')}</em>`:''}</span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
   <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
+  ${WILD[saga][beat]?`<h3>Creatures in this scene</h3><div class="zoo">${WILD[saga][beat].map(([k,n])=>`<figure><svg viewBox="0 0 ${BEASTS[k][0]} ${BEASTS[k][1]}" aria-hidden="true"><use href="#b-${k}" width="${BEASTS[k][0]}" height="${BEASTS[k][1]}"/></svg><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
   <h3>Who’s who</h3><div class="who">${Object.entries(CREW[saga]).flatMap(([k,ms])=>ms.map(m=>`<figure>${pic(m,PARTY[saga][k][1])}<figcaption>${NAME[m]}</figcaption></figure>`)).join('')}${[...new Set(TALK[saga].flat().map(l=>speaker(l[0])))].filter(n=>GUEST[n]&&!Object.values(CREW[saga]).flat().some(m=>NAME[m]===n)).map(n=>`<figure>${pic(...GUEST[n])}<figcaption>${n}</figcaption></figure>`).join('')}</div>
-  <h3>Bubbles on the map</h3><div class="opts">${[['act','Actions'],['go','Travel'],['say','Conversations']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
+  <h3>Show on the map</h3><div class="opts">${[['act','Actions'],['go','Travel'],['say','Conversations'],['cr','Creatures']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
   <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
   <p class="soft" style="margin-top:18px">Unofficial fan map. Story follows the films, not the books; distances and routes are approximate. Conversations mix famous lines, quoted from memory, with lines written for this map.</p>`}
  if(top)B.scrollTop=0}
