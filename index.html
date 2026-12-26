@@ -250,9 +250,9 @@ const crew=(s,k,i)=>{const all=CREW[s][k];
  if(s==='lotr'){if(k==='ar'&&i<6)return i===5?['ar','sam']:['ar'];if(k==='fr')return i===5?['fr','arwen']:(i>10&&i<25)||i===27?['fr','sam','gollum']:['fr','sam']}
  else{if(k==='co'&&i===15)return['co'];if(k==='le'&&i===15)return['le'];if(i===10||i===11){if(k==='co')return all.filter(m=>!STAY.includes(m));if(k==='le')return[...all,...STAY]}}
  return all};
-// Dwarves drawn on the map besides Bilbo and Thorin: whoever speaks in the scene, and those who matter in it
-const SEEN=[['balin','dwalin'],['fili','kili'],['balin'],['balin','bofur'],['dwalin'],['dori','ori'],['bombur'],['bombur'],['fili','kili'],[],['balin','fili','kili'],['balin','fili','kili'],['dwalin'],['balin'],['fili','kili','dwalin'],[]];
-const onMap=(s,k,i)=>crew(s,k,i).filter(m=>!DW.includes(m)||SEEN[i].includes(m)||TALK[s][i].some(l=>l[0]===NAME[m]));
+// Besides Bilbo and Thorin, a Dwarf is on the map only while saying a line. The one place kept for the speaker stays empty in between, so nobody else has to move
+const talker=(s,k,i)=>{const l=TALK[s][i].map(l=>DW.find(m=>NAME[m]===l[0])),m=prog>=1&&l[talk];return[m,...l].find(m=>m&&crew(s,k,i).includes(m))};
+const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>!DW.includes(m)||m===t)};
 // everyone else who speaks in a scene stands where they speak: [face, name, place]
 const cast=(s,i)=>{const o=[];for(const[n,,at]of TALK[s][i]){const w=speaker(n);if(GUEST[n]&&!o.some(q=>q[1]===n)&&!Object.keys(CREW[s]).some(k=>crew(s,k,i).some(m=>NAME[m]===w)))o.push([GUEST[n][0],n,at||ST[s][i][1]])}return o};
 const title=(s,k,i)=>{if(k==='co'&&i<15)return PARTY[s][k][0];if(k==='az')return PARTY[s][k][0];const n=crew(s,k,i).map(m=>NAME[m]);return n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]};
@@ -874,7 +874,7 @@ function overlay(){
  for(const c of cl)layout(c,Z,c.only?()=>null:ride);stepApart(cl,Z);
  for(const c of cl){c.at={};
   for(const{o,y:y0,up}of c.rows){const n=[];
-   for(const{k,m,b,name,x,y}of o){const t=k?TK[k][m]:TC[name],fx=c.x+x;c.at[k]??=fx;c.at[name]=fx;t.style.display='';t.setAttribute('transform',`translate(${fx} ${c.y+y}) scale(${Z})`);if(b){const l=n.at(-1);l&&l.b===b&&BEASTS[b][7]?l.r=fx:n.push({b,k,l:fx,r:fx})}}
+   for(const{k,m,b,name,x,y}of o){if(DW.includes(m)&&!(prog>=1&&TALK[saga][beat][talk]?.[0]===name))continue;const t=k?TK[k][m]:TC[name],fx=c.x+x;c.at[k]??=fx;c.at[name]=fx;t.style.display='';t.setAttribute('transform',`translate(${fx} ${c.y+y}) scale(${Z})`);if(b){const l=n.at(-1);l&&l.b===b&&BEASTS[b][7]?l.r=fx:n.push({b,k,l:fx,r:fx})}}
    for(const v of n){const[w,h,,p0,ax,ay]=BEASTS[v.b],px=p0*Z,q=trips[saga][v.k][beat],A=cut(q,Math.max(0,prog-.01)).at(-1),B=cut(q,Math.min(1,prog+.01)).at(-1),left=B[0]<A[0]-.01,z=v.b==='boat'?px+v.r-v.l:Math.max(px,v.r-v.l+px*.75),hh=v.b==='boat'?px*h/w:z*h/w,mid=(v.l+v.r)/2,top=y0-up+8*Z-hh*ay;c.up=Math.max(c.up,-top-17*Z);c.dn=Math.max(c.dn,top+hh-17*Z);beast(rides.next(),v.b,mid-z*(left?1-ax:ax),c.y+top+(['boat','barrel','ship'].includes(v.b)?0:bob),z,hh,left)}}
   box.push([c.x-c.h-1,c.y-17*Z-c.up,c.x+c.h+1,c.y+17*Z+c.dn])}
  rides.trim();
