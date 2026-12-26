@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Middle-earth film map</title>
-<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's portrait and journey move across the map, riding ponies, horses, Eagles and Wargs past trolls, Smaug and other creatures, with bubbles for what everyone is doing and conversations between characters, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
+<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's portrait and journey move across the map, riding ponies, horses, Eagles and Wargs past trolls, Smaug and other creatures, with speech bubbles that tell the story as a conversation, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -770,7 +770,8 @@ const arrived=()=>prog>=1;
 const group=(ks,f)=>{const m=new Map();for(const k of ks){const t=f(k);if(t)m.set(t,[...(m.get(t)||[]),k])}return[...m]};
 const dots=ks=>`<span>${ks.map(q=>`<i style="background:${PARTY[saga][q][1]}"></i>`).join('')}</span>`;
 const lines=g=>g.map(([t,k])=>`<p>${dots(k)}${t}</p>`).join('');
-const TRAVEL=false; // set to true to bring back the travel bubbles ("By Eagle to the Carrock") and their switch
+// set either to true to bring those bubbles and their switch back: travel ("By Eagle to the Carrock"), actions ("Dodging boulders")
+const TRAVEL=false,ACTIONS=false;
 function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155],...beasts],done=arrived();
  const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.h:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
@@ -789,11 +790,11 @@ function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),B=$('bubs'),A
  if(TRAVEL&&!done&&ON.go)for(const c of order){const g=group(c.k,k=>c.line?null:J[k]);if(g.length)put('go',lines(g),[c])}
  const acts=[],shoo=()=>{if(!beasts.length)return false;for(const R of beasts.splice(0)){taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}wild.reset();wild.trim();return true}; // when space runs out, words win over creatures
  let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n);return n}; // room for the current place's name
- if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();let a=g.length&&put('act',lines(g),[c]);if(!a&&g.length&&Math.hypot(c.x-here[0],c.y-here[1])<=24&&shoo())a=put('act',lines(g),[c]);
+ if(ACTIONS&&ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();let a=g.length&&put('act',lines(g),[c]);if(!a&&g.length&&Math.hypot(c.x-here[0],c.y-here[1])<=24&&shoo())a=put('act',lines(g),[c]);
   const drop=()=>{live.delete(a[0]);taken.splice(taken.indexOf(a[1]),1);box.splice(box.indexOf(a[1]),1)};
   if(a&&!kept&&!keep()){drop();kept=false;if(!keep()&&shoo()){kept=false;keep()}a=put('act',lines(g),[c])||(shoo()&&put('act',lines(g),[c]))} // no room left for the name: place it first, then the bubble around it
   if(a)acts.push(a);keep()}
- keep();
+ if(!kept&&!keep()&&done&&shoo()){kept=false;keep()} // the place name also wins over creatures
  const q=TALK[saga][beat][talk],who=q&&speaker(q[0]);
  if(done&&ON.say&&q&&!sel){const c=cl.find(c=>c.at[who]!==undefined),at=q[2]&&P[q[2]],h=at?{x:at[1]*V.k+V.x,y:at[2]*V.k+V.y}:{x:here[0],y:here[1]};const dw=DW.find(m=>NAME[m]===who),guest=dw?[dw,PARTY.hobbit.co[1]]:!cl.some(c=>c.at[who]!==undefined)&&(who==='Arwen'||!Object.values(CREW[saga]).flat().some(m=>NAME[m]===who))&&GUEST[q[0]],words=`“${q[1]}”<b>${q[0]}</b>`,say=()=>put(guest?'say guest':'say',guest?`${pic(...guest)}<div>${words}</div>`:words,[c?{...c,tx:c.at[who]}:cl.find(c=>Math.hypot(c.x-h.x,c.y-h.y)<20)||h]);
   if(!say()&&!(shoo()&&say()))while(!say()&&acts.length){const[k,R]=acts.pop();live.delete(k);taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}} // speech wins when space is short
@@ -822,7 +823,8 @@ function overlay(){
  rides.trim();
  // creatures of the scene stand beside where everyone will end up, so they never jump
  wild.reset();const beasts=[],want=[];if(ON.cr)for(const[k,,side,at0,late,close]of WILD[saga][beat]||[]){if(late&&prog<1)continue;const p=P[at0||ST[saga][beat][1]],x=X(p[1]),y=Y(p[2]),e=Object.keys(TK).filter(q=>!hidden.has(q)).filter(q=>{const w=where(q,1);return w&&Math.hypot(X(w[0])-x,Y(w[1])-y)<25}),n=e.reduce((t,q,i)=>t+(i?26:0)+(onMap(saga,q,beat).length-1)*20,0),half=Math.max(e.length?n/2+20:12,W<600||at0||close?0:104),[w,h,,px]=BEASTS[k],z=px*(W<600?.72:1),hh=z*h/w,o={k,x,y,z,hh};want.push(o);
-  const at=d=>{const l=d<0?x-half-z:x+half,R=[l,y+14-hh,l+z,y+14];return l<3||R[2]>W-3||R[1]<3||R[3]>H-3||(R[2]>W-62&&R[1]<155)||beasts.some(b=>R[0]<b[2]&&R[2]>b[0])?null:R},R=at(side)||at(-side);if(!R)continue;o.R=R;beasts.push(R);box.push(R);if(Object.keys(TK).some(q=>ride(q)===k))continue;beast(wild.next(),k,R[0],R[1],z,hh,R[0]>x)}
+  const others=Object.keys(TK).filter(q=>!hidden.has(q)&&!e.includes(q)).map(q=>[where(q,1),17+(onMap(saga,q,beat).length-1)*10]).filter(q=>q[0]).map(([w,n])=>[X(w[0])-n,Y(w[1])-17,X(w[0])+n,Y(w[1])+17]); // where everyone else will be standing
+  const at=d=>{const l=d<0?x-half-z:x+half,R=[l,y+14-hh,l+z,y+14];return l<3||R[2]>W-3||R[1]<3||R[3]>H-3||(R[2]>W-62&&R[1]<155)||beasts.some(b=>R[0]<b[2]&&R[2]>b[0])||others.some(b=>R[0]<b[2]&&R[2]>b[0]&&R[1]<b[3]&&R[3]>b[1])?null:R},R=at(side)||at(-side);if(!R)continue;o.R=R;beasts.push(R);box.push(R);if(Object.keys(TK).some(q=>ride(q)===k))continue;beast(wild.next(),k,R[0],R[1],z,hh,R[0]>x)}
  wild.trim();
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
@@ -884,7 +886,7 @@ function panel(top){const S=ST[saga],b=S[beat],B=$('body');
   <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
   ${WILD[saga][beat]?`<h3>Creatures in this scene</h3><div class="zoo">${WILD[saga][beat].map(([k,n])=>`<figure><svg viewBox="0 0 ${BEASTS[k][0]} ${BEASTS[k][1]}" aria-hidden="true"><use href="#b-${k}" width="${BEASTS[k][0]}" height="${BEASTS[k][1]}"/></svg><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
   <h3>Who’s who</h3><div class="who">${Object.entries(CREW[saga]).flatMap(([k,ms])=>ms.map(m=>`<figure>${pic(m,PARTY[saga][k][1])}<figcaption>${NAME[m]}</figcaption></figure>`)).join('')}${[...new Set(TALK[saga].flat().map(l=>speaker(l[0])))].filter(n=>GUEST[n]&&!Object.values(CREW[saga]).flat().some(m=>NAME[m]===n)).map(n=>`<figure>${pic(...GUEST[n])}<figcaption>${n}</figcaption></figure>`).join('')}</div>
-  <h3>Show on the map</h3><div class="opts">${[['act','Actions'],...(TRAVEL?[['go','Travel']]:[]),['say','Conversations'],['cr','Creatures']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
+  <h3>Show on the map</h3><div class="opts">${[...(ACTIONS?[['act','Actions']]:[]),...(TRAVEL?[['go','Travel']]:[]),['say','Conversations'],['cr','Creatures']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
   <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
   <p class="soft" style="margin-top:18px">Unofficial fan map. Story follows the films, not the books; distances and routes are approximate. Conversations mix famous lines, quoted from memory, with lines written for this map.</p>`}
  if(top)B.scrollTop=0}
