@@ -253,8 +253,11 @@ const crew=(s,k,i)=>{const all=CREW[s][k];
 // Besides Bilbo and Thorin, a Dwarf is on the map only while saying a line. The one place kept for the speaker stays empty in between, so nobody else has to move
 const talker=(s,k,i)=>{const l=TALK[s][i].map(l=>DW.find(m=>NAME[m]===l[0])),m=prog>=1&&l[talk];return[m,...l].find(m=>m&&crew(s,k,i).includes(m))};
 const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>!DW.includes(m)||m===t)};
-// everyone else who speaks in a scene stands where they speak: [face, name, place]
+// everyone else who speaks in a scene, and where: [face, name, place]
 const cast=(s,i)=>{const o=[];for(const[n,,at]of TALK[s][i]){const w=speaker(n);if(GUEST[n]&&!o.some(q=>q[1]===n)&&!Object.keys(CREW[s]).some(k=>crew(s,k,i).some(m=>NAME[m]===w)))o.push([GUEST[n][0],n,at||ST[s][i][1]])}return o};
+// they too are on the map only for their own lines, taking turns in one kept place per location (villains have their own, in the lower row)
+const saying=n=>prog>=1&&TALK[saga][beat][talk]?.[0]===n;
+const guests=()=>{const m=new Map();for(const g of cast(saga,beat)){const key=g[2]+VILLAIN.has(g[0]);if(!m.has(key)||saying(g[1]))m.set(key,g)}return[...m.values()]};
 const title=(s,k,i)=>{if(k==='co'&&i<15)return PARTY[s][k][0];if(k==='az')return PARTY[s][k][0];const n=crew(s,k,i).map(m=>NAME[m]);return n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]};
 // ---------- creatures: side views facing right ----------
 const horse=(c,d,m,o={})=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${o.leg||3}"><path d="M14 20l-4 6 2 ${o.pony?5:8}M32 20l5 5-1 ${o.pony?5:8}" stroke="${d}"/><path d="M16 21l3 6-3 ${o.pony?5:7}M30 21l-1 6 3 ${o.pony?5:7}" stroke="${c}"/></g><path d="M12 14Q3 14 4 27 9 24 13 19z" fill="${m}"/><path d="M11 14Q20 10 30 13 37 15 34 21 30 25 22 23.5 13 26 10 20z" fill="${c}"/><path d="M27 14L35 4l5 2-5 15z" fill="${c}"/><path d="M34.5 4Q38 1 41 4l5.5 5.5Q46.5 13 43 12l-6-2z" fill="${c}"/><path d="M35.5 4.5L36 0l3 3z" fill="${c}"/><path d="M36.5 2Q28 3 ${o.pony?'24 14':'26 13'}l5 0Q32 8 38 4z" fill="${m}"/><circle cx="40.5" cy="6" r=".9" fill="#111"/>${o.x||''}`;
@@ -786,7 +789,7 @@ let Z=1; // size of characters and creatures: grows and shrinks with the zoom, m
 const STEP=34;
 function gather(X,Y,z,pr){const cl=[],add=(x,y,k,g)=>{const c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25*z)||(cl.push({x,y,x0:x,y0:y,k:[],g:[]}),cl.at(-1));k&&c.k.push(k);g&&c.g.push(g)};
  for(const k in TK){const w=hidden.has(k)?null:where(k,pr);if(w)add(X(w[0]),Y(w[1]),k)}
- for(const g of cast(saga,beat)){const p=P[g[2]];add(X(p[1]),Y(p[2]),null,g)}return cl}
+ for(const g of guests()){const p=P[g[2]];add(X(p[1]),Y(p[2]),null,g)}return cl}
 function layout(c,z,ride){const all=c.only?c.only.map(m=>['co',m,null,NAME[m]]):[...c.k.flatMap(k=>{const b=ride(k);return onMap(saga,k,beat).filter(m=>!(m==='co'&&chasing())&&!(b&&DW.includes(m))).map(m=>[k,m,b,NAME[m]])}),...c.g.map(([m,n])=>['',m,null,n])],max=W<600?5:6;
  const split=l=>{const n=Math.ceil(l.length/max),o=[];for(let i=0;i<n;i++)o.push(l.slice(Math.ceil(i*l.length/n),Math.ceil((i+1)*l.length/n)));return o};
  const rows=[...split(all.filter(q=>!VILLAIN.has(q[1]))),...split(all.filter(q=>VILLAIN.has(q[1])))];
@@ -874,7 +877,7 @@ function overlay(){
  for(const c of cl)layout(c,Z,c.only?()=>null:ride);stepApart(cl,Z);
  for(const c of cl){c.at={};
   for(const{o,y:y0,up}of c.rows){const n=[];
-   for(const{k,m,b,name,x,y}of o){if(DW.includes(m)&&!(prog>=1&&TALK[saga][beat][talk]?.[0]===name))continue;const t=k?TK[k][m]:TC[name],fx=c.x+x;c.at[k]??=fx;c.at[name]=fx;t.style.display='';t.setAttribute('transform',`translate(${fx} ${c.y+y}) scale(${Z})`);if(b){const l=n.at(-1);l&&l.b===b&&BEASTS[b][7]?l.r=fx:n.push({b,k,l:fx,r:fx})}}
+   for(const{k,m,b,name,x,y}of o){if((!k||DW.includes(m))&&!saying(name))continue;const t=k?TK[k][m]:TC[name],fx=c.x+x;c.at[k]??=fx;c.at[name]=fx;t.style.display='';t.setAttribute('transform',`translate(${fx} ${c.y+y}) scale(${Z})`);if(b){const l=n.at(-1);l&&l.b===b&&BEASTS[b][7]?l.r=fx:n.push({b,k,l:fx,r:fx})}}
    for(const v of n){const[w,h,,p0,ax,ay]=BEASTS[v.b],px=p0*Z,q=trips[saga][v.k][beat],A=cut(q,Math.max(0,prog-.01)).at(-1),B=cut(q,Math.min(1,prog+.01)).at(-1),left=B[0]<A[0]-.01,z=v.b==='boat'?px+v.r-v.l:Math.max(px,v.r-v.l+px*.75),hh=v.b==='boat'?px*h/w:z*h/w,mid=(v.l+v.r)/2,top=y0-up+8*Z-hh*ay;c.up=Math.max(c.up,-top-17*Z);c.dn=Math.max(c.dn,top+hh-17*Z);beast(rides.next(),v.b,mid-z*(left?1-ax:ax),c.y+top+(['boat','barrel','ship'].includes(v.b)?0:bob),z,hh,left)}}
   box.push([c.x-c.h-1,c.y-17*Z-c.up,c.x+c.h+1,c.y+17*Z+c.dn])}
  rides.trim();
