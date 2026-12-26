@@ -416,6 +416,10 @@ const mc=document.createElement('canvas').getContext('2d'),wide=(s,f)=>{mc.font=
 function widths(){PL.forEach(p=>p.w=wide(P[p.id][0],'700 16px Almendra,Georgia,serif'));RG.forEach(r=>r.w=wide(r.n,`italic ${r.s}px Almendra,Georgia,serif`))}
 const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=null;trips[s][k]=ST[s].map(b=>{const w=b[4][k];if(!w)return null;const q=smooth((last?[last]:[]).concat(w.map(pt)));last=q.at(-1);return q})}}
 const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+=Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0),g=L*t,i=Math.max(1,d.findIndex(v=>v>=g)),f=(g-d[i-1])/((d[i]-d[i-1])||1),a=q[i-1],b=q[i];return[...q.slice(0,i),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]]};
+const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,0);
+// Bilbo sets out late: on the way to the Trollshaws he runs along behind the others and closes the gap at the end
+const chasing=()=>saga==='hobbit'&&beat===1&&prog<1&&!hidden.has('co');
+const chaser=()=>{const q=trips.hobbit.co[1],gap=prog<.85?64:64-41*(prog-.85)/.15;return cut(q,Math.max(0,prog-gap/V.k/span(q))).at(-1)};
 const where=k=>{if(k==='bo'&&beat>10)return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],prog).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
 let RT={},TK={},evOff=false,evKey='';const BB=new Map(),ON={act:true,go:true,ev:true,say:true};
@@ -443,7 +447,7 @@ function drawBubbles(cl,box,here,hold){const live=new Set(),B=$('bubs'),A=ACT[sa
   for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17]))){bd=d;best=R}}
   if(best){live.add(key);taken.push(best);box.push(best);b.e.className='bub say free';b.e.style.transform=`translate(${best[0]}px,${best[1]}px)`}};
  const order=[...cl].sort((a,b)=>Math.hypot(a.x-here[0],a.y-here[1])-Math.hypot(b.x-here[0],b.y-here[1]));
- if(!done&&ON.go)for(const c of order){const g=group(c.k,k=>J[k]);if(g.length)put('go',lines(g),[c])}
+ if(!done&&ON.go)for(const c of order){const g=group(c.k,k=>c.go||J[k]);if(g.length)put('go',lines(g),[c])}
  let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n)}; // room for the current place's name
  if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();if(g.length)put('act',lines(g),[c]);keep()}
  keep();
@@ -462,7 +466,8 @@ function overlay(){
  const box=[],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
  for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
  const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);for(const m in TK[k])TK[k][m].style.display='none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25);c?c.k.push(k):cl.push({x,y,k:[k]})}
- for(const c of cl){let x=0;const f=c.k.flatMap((k,i)=>onMap(saga,k,beat).map((m,j)=>{x+=j?20:i?26:0;return[TK[k][m],x,m,k]}));c.h=x/2+17;c.at={};for(const[t,q,m,k]of f){c.at[k]??=c.x+q-x/2;c.at[NAME[m]]=c.x+q-x/2;t.style.display='';t.setAttribute('transform',`translate(${c.x+q-x/2} ${c.y})`)}box.push([c.x-c.h-1,c.y-17,c.x+c.h+1,c.y+17])}
+ if(chasing()){const w=chaser();cl.push({x:X(w[0]),y:Y(w[1]),k:['co'],only:['co'],go:'Running to catch up'})}
+ for(const c of cl){let x=0;const f=c.k.flatMap((k,i)=>(c.only||onMap(saga,k,beat).filter(m=>!(m==='co'&&chasing()))).map((m,j)=>{x+=j?20:i?26:0;return[TK[k][m],x,m,k]}));c.h=x/2+17;c.at={};for(const[t,q,m,k]of f){c.at[k]??=c.x+q-x/2;c.at[NAME[m]]=c.x+q-x/2;t.style.display='';t.setAttribute('transform',`translate(${c.x+q-x/2} ${c.y})`)}box.push([c.x-c.h-1,c.y-17,c.x+c.h+1,c.y+17])}
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
  const score=p=>p.id===here?-2:p.r+(used.has(p.id)?0:1.5);
@@ -526,7 +531,7 @@ function show(i,o={}){evOff=false;const S=ST[saga];beat=Math.max(0,Math.min(S.le
  const done=()=>{if(!playing)return;if(beat>=S.length-1)return stop();timer=setTimeout(()=>show(beat+1),2800+S[beat][3].length*32)};
  if(follow&&!o.still){const q=[pt(S[beat][1])];for(const k in trips[saga])if(!hidden.has(k)&&trips[saga][k][beat])q.push(...trips[saga][k][beat]);const x=q.map(p=>p[0]),y=q.map(p=>p[1]);const T=ON.ev?64:0;H-=T;const v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),2.4);H+=T;v.y+=T;flyTo(v)}
  if(calm.matches||o.jump){prog=1;routes();draw();done();return}
- const t0=performance.now(),ms=2600;prog=0;const f=n=>{const t=Math.min(1,Math.max(0,(n-t0)/ms));prog=t<.5?2*t*t:1-2*(1-t)*(1-t);routes();draw();t<1?anim=requestAnimationFrame(f):done()};f(t0)}
+ const far=Math.max(0,...Object.values(trips[saga]).map(t=>t[beat]?span(t[beat]):0)),t0=performance.now(),ms=far?Math.min(11000,5000+far*8):1200;prog=0;const f=n=>{const t=Math.min(1,Math.max(0,(n-t0)/ms));prog=t<.5?2*t*t:1-2*(1-t)*(1-t);routes();draw();t<1?anim=requestAnimationFrame(f):done()};f(t0)}
 const setSaga=(s,i=0,o)=>{if(s!==saga){saga=s;hidden.clear();buildParties()}show(i,o)};
 $('s-hobbit').onclick=()=>{stop();setSaga('hobbit')};$('s-lotr').onclick=()=>{stop();setSaga('lotr')};
 $('films').onclick=e=>{const b=e.target.closest('button');if(b){stop();show(ST[saga].findIndex(x=>x[0]===b.dataset.f))}};
