@@ -74,7 +74,9 @@ aside{display:flex;flex-direction:column;overflow:hidden}
 #body h3{font:700 20px/1.1 var(--display);margin:24px 0 6px}
 #body p{margin:0 0 10px}.soft{color:var(--soft)}
 .row{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:5px 0;line-height:1.2;border-bottom:1px solid var(--line)}
-.row b{display:block;font-weight:700}.row i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #fff}.row i svg{width:38px;height:38px}
+.row b{display:block;font-weight:700}.row i,.who i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #fff}.row i svg,.who i svg{width:38px;height:38px}
+.row em{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.row em i{width:30px;height:30px}.row em i svg{width:26px;height:26px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 4px;margin-top:10px}.who figure{margin:0;display:grid;justify-items:center;gap:3px;font-size:15px;line-height:1.1}.who i{width:52px;height:52px}.who i svg{width:48px;height:48px}
 .row small{font-size:15px;color:var(--soft)}
 .row span+span{margin-left:auto;flex:none;font-size:15px}
 .row[aria-pressed]{background:none;color:inherit;font-weight:400}.row[aria-pressed=false]>*{opacity:.5}
@@ -166,6 +168,42 @@ const FACE={
  ga:'<path d="M-6 0q-2 7 0 12H6q2-5 0-12z" fill="#aab1b9"/>'+face('#e6bd9b')+eyes('#2a1a14',1.3)+'<path d="M-5.3 3Q-2.5 2.5 0 3.4 2.5 2.5 5.3 3 5.5 9 0 12.5-5.5 9-5.3 3z" fill="#d9dee3"/><path d="M-3.5 3.9Q-1.5 2.9 0 4q1.5-1.1 3.5-.1" fill="none" stroke="#8d969f" stroke-width=".9"/><path d="M-10.5-.5Q-5-2.8-4.3-4.5L1.5-12l1.3 1.2L4.3-4.5Q5-2.8 10.5-.5 0-3 -10.5-.5z" fill="#59636f"/><path d="M-4.5-3.6Q0-5 4.5-3.6l-.3-1.5Q0-6.3-4-5.1z" fill="#343c46"/>',
  le:'<path d="M-6.5 9C-8-1-6-9 0-9s8 8 6.5 18z" fill="#fff0b8"/>'+body('#3e6b4a','#a9c08e')+ears('#f6d5b5',1)+face('#f6d5b5')+eyes('#1f5fa8')+'<path d="M-1.5 4.3h3" stroke="#a65f4c" stroke-width=".9"/><path d="M-5.7 3C-6.5-5-3-7.5 0-7.5S6.5-5 5.7 3C5.3-1 3.5-4 0-5.5-3.5-4-5.3-1-5.7 3z" fill="#fff0b8"/><path d="M-6 8V1M6 8V1M0-8.5v3" stroke="#c99a3a" stroke-width=".8"/>',
  az:'<path d="M-11 13q1-7 11-7t11 7z" fill="#8f8a86"/>'+ears('#d9d5cd',1)+'<path d="M-5.8-2C-5.8-7-3-8.8 0-8.8S5.8-7 5.8-2 4 8 0 8-5.8 3-5.8-2z" fill="#e4e0d8"/><path d="M-4.3-1.2L-.8.5M4.3-1.2L.8.5" stroke="#5a5350" stroke-width="1.2"/><circle cx="-2.3" cy="1" r=".95" fill="#2f8fd0"/><circle cx="2.3" cy="1" r=".95" fill="#2f8fd0"/><path d="M-2.8 5.2q2.8-1.7 5.6 0" fill="none" stroke="#4a3030" stroke-width="1.1"/><path d="M-3-8l1 4M3.5-7.5L2-4M-5 3l2 1" stroke="#a88f88" stroke-width=".8"/>'};
+// Dwarves share a build: long hair behind, big nose, then a beard shape and extras of their own
+const BEARD={full:'M-5.6 1Q-7 8-3 11.5L0 12.5 3 11.5Q7 8 5.6 1 3 3.5 0 3.3-3 3.5-5.6 1z',short:'M-5.3 2q.2 6.2 5.3 6.2T5.3 2Q3 3.6 0 3.4-3 3.6-5.3 2z',fork:'M-5.6 1Q-8 8-5 13L0 9.5 5 13Q8 8 5.6 1 3 3.5 0 3.3-3 3.5-5.6 1z',none:''};
+const dwarf=(o)=>`<path d="M-7.5 9C-9-2-7-9 0-9S9-2 7.5 9z" fill="${o.back||o.hair}"/>`+body(o.coat,o.fur||'#8d7a63')+`<ellipse cy="1" rx="${o.wide||5.6}" ry="6" fill="${o.skin||'#e3b08c'}"/><path d="${BEARD[o.beard]}" fill="${o.bc||o.hair}"/>`+eyes('#2a1a14',-.2)
+ +(o.beard==='none'?'<path d="M-1.6 5h3.2" stroke="#8a4a3a" stroke-width=".9"/>':`<path d="M-4 4Q-2 2 0 3.2 2 2 4 4 2 5 0 4.3-2 5-4 4z" fill="${o.mo||o.bc||o.hair}" stroke="#0003" stroke-width=".4"/>`)
+ +`<ellipse cy="1.9" rx="1.5" ry="1.3" fill="#cf8f70"/><path d="M-3.6-1.9h2.6M1-1.9h2.6" stroke="${o.brow||o.bc||o.hair}" stroke-width="1.1"/>`
+ +(o.top===''?'':`<path d="${o.top||'M-6.2 2C-7.5-6-3.5-8.8 0-8.8S7.5-6 6.2 2C5.5-2 4-4.2 0-4.4-4-4.2-5.5-2-6.2 2z'}" fill="${o.hair}"/>`)+(o.x||'');
+const tie=(x,y,c='#d9b24a')=>`<path d="M${x-1} ${y}h2" stroke="${c}" stroke-width="1.3"/>`;
+Object.assign(FACE,{
+ sam:body('#8a6a3a','#e8dcc0')+ears(HOB)+`<ellipse cy="1.3" rx="5.9" ry="6.1" fill="${HOB}"/>`+eyes('#3b5a2a')+smile+curls('#b98a45','#e0b872')+'<path d="M-8 13L-4.5 6.5M8 13L4.5 6.5" stroke="#4a2f1a" stroke-width="1.6"/>',
+ gimli:dwarf({hair:'#8f3d1b',beard:'fork',coat:'#5a3a2a',mo:'#a84c22',top:'',x:'<path d="M-6.6-1.5C-7-7-4-9.5 0-9.5S7-7 6.6-1.5L5-2.8H-5z" fill="#7d838b"/><path d="M-6.6-3h13.2M0-9.5v7" stroke="#d9b24a" stroke-width="1.3"/>'+tie(-4.5,10)+tie(4.5,10)}),
+ tauriel:'<path d="M-6.8 11C-8.5-1-6-9 0-9s8.5 8 6.8 20z" fill="#b5441c"/>'+body('#3e6b4a','#6f8f5e')+ears('#f6d5b5',1)+face('#f6d5b5')+eyes('#3b6b2f')+'<path d="M-1.6 4.3q1.6 1 3.2 0" fill="none" stroke="#b04a44" stroke-width="1"/><path d="M-5.7 3C-6.5-5-3-7.5 0-7.5S6.5-5 5.7 3C5.3-1 3.5-4 0-5.5-3.5-4-5.3-1-5.7 3z" fill="#c9551f"/><path d="M-6 10V1M6 10V1" stroke="#e58246" stroke-width=".8"/>',
+ thorin:dwarf({hair:'#1f1a1c',beard:'short',coat:'#24406b',fur:'#6b5a4c',x:'<path d="M-4.5-6.5q-2 3-1.8 9M4.5-6.5q2 3 1.8 9" stroke="#9aa0a6" stroke-width=".9" fill="none"/>'+tie(-6.6,6)+tie(6.6,6)}),
+ balin:dwarf({hair:'#eef0ee',beard:'fork',coat:'#8c2b2b',brow:'#fff',mo:'#fff'}),
+ dwalin:dwarf({hair:'#3a2a22',beard:'full',coat:'#4a4f3a',top:'M-6.3 3C-7.8-2-6.8-5-5.3-5.5L-5 1zM6.3 3C7.8-2 6.8-5 5.3-5.5L5 1z',back:'#3a2a22',x:'<path d="M-5.3-3C-5.3-8 -2.5-9.2 0-9.2S5.3-8 5.3-3Q0-4.6-5.3-3z" fill="#e3b08c"/><path d="M-3-8l1 3M0-8.8v3M3-8L2-5" stroke="#3f5a6b" stroke-width=".8"/>'}),
+ fili:dwarf({hair:'#d9a441',beard:'short',coat:'#6b4a2f',mo:'#e9bb5c',x:'<path d="M-3.5 4.3l-.8 4.2M3.5 4.3l.8 4.2" stroke="#e9bb5c" stroke-width="1.2"/>'+tie(-4.3,8.5,'#8a8f96')+tie(4.3,8.5,'#8a8f96')}),
+ kili:dwarf({hair:'#2f1f18',beard:'none',coat:'#2c4a5a',x:'<path d="M-4 5.5Q0 8.5 4 5.5" stroke="#2f1f1888" stroke-width="1.4" fill="none" stroke-dasharray=".6 .6"/>'}),
+ dori:dwarf({hair:'#b9bdc2',beard:'full',coat:'#6b3b57',x:'<path d="M-6 0Q-10 0-8.5 5M6 0Q10 0 8.5 5M0 5v7" stroke="#8f959c" stroke-width="1.3" fill="none"/>'+tie(0,10)}),
+ nori:dwarf({hair:'#7a4526',beard:'fork',coat:'#5a5048',top:'M-6 1L-11.5-7-4.5-6 0-12.5 4.5-6 11.5-7 6 1Q4-4 0-4.2-4-4-6 1z',x:tie(-4.5,10.5)+tie(4.5,10.5)}),
+ ori:dwarf({hair:'#a8622f',beard:'short',coat:'#7d6a8c',fur:'#b9a6c4',bc:'#b8743f',top:'M-6.8 3C-8-6-4-9 0-9S8-6 6.8 3L5-2.5H-5z',x:'<path d="M-5 9.5h10M-6 11.5h12" stroke="#b9a6c4" stroke-width=".9"/>'}),
+ oin:dwarf({hair:'#8f959c',beard:'fork',coat:'#5c2f2a',x:'<path d="M5.5 1l5.5-4.5v5z" fill="#d9b24a" stroke="#6b4a1a" stroke-width=".5"/>'+tie(-4.5,10.5)+tie(4.5,10.5)}),
+ gloin:dwarf({hair:'#a83f17',beard:'full',coat:'#3a3f52',mo:'#c9561f',x:'<path d="M-2.5 6v5M2.5 6v5M0 6v6" stroke="#7d2c0f" stroke-width=".8"/>'}),
+ bifur:dwarf({hair:'#1f1c1e',beard:'full',coat:'#6a5a34',bc:'#3a3638',back:'#5a565a',x:'<path d="M-1.3-8.5h2.6l1.7 4.3q-3 1.5-6 0z" fill="#aab1b9" stroke="#59636f" stroke-width=".5"/><path d="M-3 6v5M3 6v5" stroke="#d5d8da" stroke-width="1"/>'}),
+ bofur:dwarf({hair:'#3f2a1e',beard:'short',coat:'#7a5a3a',top:'M-5.8-2.5C-6-8-3-9.8 0-9.8S6-8 5.8-2.5L11-4.5 9 1.5 5.8-.5Q0-4-5.8-.5L-9 1.5-11-4.5z',x:'<path d="M-5.8-2.2Q0-5 5.8-2.2" stroke="#d8c3a0" stroke-width="1.5" fill="none"/><path d="M-3.8 4.3l-2.5 1.5M3.8 4.3l2.5 1.5" stroke="#3f2a1e" stroke-width="1.2"/>'}).replace('fill="#3f2a1e"/><path d="M-5.8','fill="#7d5a3c"/><path d="M-5.8'),
+ bombur:dwarf({hair:'#b34d1d',beard:'none',coat:'#4f6b3f',wide:7.3,x:'<path d="M-6.5 3C-9 13 9 13 6.5 3" fill="none" stroke="#c96227" stroke-width="2.6"/><path d="M-4 4Q-2 2.4 0 3.5 2 2.4 4 4 2 5 0 4.5-2 5-4 4z" fill="#c96227"/>'+tie(-5.5,8)+tie(5.5,8)})});
+const NAME={fr:'Frodo',sam:'Sam',ar:'Aragorn',legolas:'Legolas',gimli:'Gimli',ga:'Gandalf',me:'Merry',pi:'Pippin',co:'Bilbo',thorin:'Thorin',balin:'Balin',dwalin:'Dwalin',fili:'Fíli',kili:'Kíli',dori:'Dori',nori:'Nori',ori:'Ori',oin:'Óin',gloin:'Glóin',bifur:'Bifur',bofur:'Bofur',bombur:'Bombur',le:'Legolas',tauriel:'Tauriel',az:'Azog'};
+FACE.legolas=FACE.le;
+const DW=['balin','dwalin','fili','kili','dori','nori','ori','oin','gloin','bifur','bofur','bombur'],STAY=['kili','fili','oin','bofur'];
+// full membership; the first is the leader. The twelve in DW show in the panel only, to keep the map readable
+const CREW={hobbit:{co:['co','thorin',...DW],ga:['ga'],le:['le','tauriel'],az:['az']},lotr:{fr:['fr','sam'],ar:['ar','legolas','gimli'],ga:['ga'],me:['me'],pi:['pi']}};
+// who is really with each party in a given scene
+const crew=(s,k,i)=>{const all=CREW[s][k];
+ if(s==='lotr'){if(k==='ar'&&i<6)return i===5?['ar','sam']:['ar'];if(k==='fr'&&i===5)return['fr']}
+ else{if(k==='co'&&i===14)return['co'];if(k==='le'&&i===14)return['le'];if(i===9||i===10){if(k==='co')return all.filter(m=>!STAY.includes(m));if(k==='le')return[...all,...STAY]}}
+ return all};
+const onMap=(s,k,i)=>crew(s,k,i).filter(m=>!DW.includes(m));
+const title=(s,k,i)=>{if(k==='co'&&i<14)return PARTY[s][k][0];if(k==='az')return PARTY[s][k][0];const n=crew(s,k,i).map(m=>NAME[m]);return n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]};
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
 const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
 const ST={hobbit:[
@@ -391,15 +429,15 @@ function drawEvent(){const e=$('evt'),v=EV[saga][beat],on=ON.ev&&!evOff&&!sel&&a
  return[0,0,e.offsetLeft+e.offsetWidth+4,e.offsetTop+e.offsetHeight+4]}
 function drawBubbles(cl,box,here){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155]],done=arrived(),ev=drawEvent();
  if(ev){taken.push(ev);box.push(ev)}
- const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.k.length*12.5+4:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
+ const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.h:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
  const put=(cls,html,spots)=>{const key=cls+saga+html;let b=BB.get(key);
   if(!b){const e=document.createElement('div');e.className='bub '+cls;e.innerHTML=html;B.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}
-  for(const c of spots){if(!seen(c))continue;const g=c.k?25:14,q=half(c)+9;
-   for(const[side,x,y]of[...[.5,.12,.88].flatMap(f=>[['up',c.x-b.w*f,c.y-g-b.h],['down',c.x-b.w*f,c.y+g]]),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]]){
+  for(const c of spots){if(!seen(c))continue;const g=c.k?25:14,q=half(c)+9,tx=c.tx??c.x;
+   for(const[side,x,y]of[...[.5,.12,.88].flatMap(f=>[['up',tx-b.w*f,c.y-g-b.h],['down',tx-b.w*f,c.y+g]]),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]]){
     const v=side==='up'||side==='down',X=v?Math.max(4,Math.min(W-b.w-4,x)):x,R=[X,y,X+b.w,y+b.h];
     if(X<3||R[2]>W-3||y<3||R[3]>H-3||taken.some(t=>over(R,t))||cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17])))continue;
-    live.add(key);taken.push(R);box.push(R);b.e.className=`bub ${cls} ${side}`;b.e.style.transform=`translate(${X}px,${y}px)`;if(v)b.e.style.setProperty('--tx',Math.max(14,Math.min(b.w-14,c.x-X)));else b.e.style.removeProperty('--tx');return}}
+    live.add(key);taken.push(R);box.push(R);b.e.className=`bub ${cls} ${side}`;b.e.style.transform=`translate(${X}px,${y}px)`;if(v)b.e.style.setProperty('--tx',Math.max(14,Math.min(b.w-14,tx-X)));else b.e.style.removeProperty('--tx');return}}
   if(cls!=='say')return;const c=spots[0];let best=null,bd=1e9; // quotes name their speaker, so they may float in the nearest gap
   for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17]))){bd=d;best=R}}
   if(best){live.add(key);taken.push(best);box.push(best);b.e.className='bub say free';b.e.style.transform=`translate(${best[0]}px,${best[1]}px)`}};
@@ -407,28 +445,28 @@ function drawBubbles(cl,box,here){const live=new Set(),B=$('bubs'),A=ACT[saga][b
  if(!done&&ON.go)for(const c of order){const g=group(c.k,k=>J[k]);if(g.length)put('go',lines(g),[c])}
  if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(g.length)put('act',lines(g),[c])}
  const q=SAY[saga][beat];
- if(done&&ON.say&&q&&!sel){const c=q[2]&&cl.find(c=>c.k.includes(q[2])),h={x:here[0],y:here[1]};put('say',`“${q[1]}”<b>${q[0]}</b>`,[c||cl.find(c=>Math.hypot(c.x-h.x,c.y-h.y)<20)||h])}
+ if(done&&ON.say&&q&&!sel){const c=q[2]&&cl.find(c=>c.k.includes(q[2])),h={x:here[0],y:here[1]};put('say',`“${q[1]}”<b>${q[0]}</b>`,[c?{...c,tx:c.at[q[0]]??c.at[q[2]]}:cl.find(c=>Math.hypot(c.x-h.x,c.y-h.y)<20)||h])}
  if(done&&ON.go)for(const[t,ks]of group(Object.keys(J).filter(k=>!hidden.has(k)),k=>J[k])){const p=trips[saga][ks[0]][beat];put('go',lines([[t,ks]]),[.5,.35,.65,.2,.8].map(f=>{const e=cut(p,f).at(-1);return{x:e[0]*V.k+V.x,y:e[1]*V.k+V.y}}))}
  for(const[k,b]of BB)if(!live.has(k)){b.e.remove();BB.delete(k)}}
 function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChildren();RT={};TK={};
  Object.entries(PARTY[saga]).forEach(([k,[,c]],i,all)=>{const g=el('g',{class:'route'},$('g-routes')),edge=c==='#ffffff'?'#1c2a22':'#ffffff';
   RT[k]={g,o:(i-(all.length-1)/2)*3.2,old:el('path',{stroke:c,'stroke-width':2.5,opacity:.55},g),next:el('path',{stroke:c,'stroke-width':2.5,'stroke-dasharray':'2 7'},g),cas:el('path',{stroke:edge,'stroke-width':6},g),done:el('path',{stroke:c,'stroke-width':3.4},g)};
-  const t=el('g',{class:'tok'},$('g-toks'));el('circle',{r:15,fill:c,stroke:edge,'stroke-width':2.5},t);el('use',{href:'#f-'+k,x:-14,y:-14,width:28,height:28},t);TK[k]=t})}
+TK[k]={};for(const m of new Set([...CREW[saga][k],...(k==='ar'?['sam']:[])]))if(!DW.includes(m)){const t=el('g',{class:'tok'},$('g-toks'));el('circle',{r:15,fill:c,stroke:edge,'stroke-width':2.5},t);el('use',{href:'#f-'+m,x:-14,y:-14,width:28,height:28},t);TK[k][m]=t}})}
 function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];r.g.style.display=hidden.has(k)?'none':'';
  t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat)(S[i][0]===film?d:o).push(q);else if(i===beat){d.push(cut(q,prog));if(prog<1)n.push(q)}else if(S[i][0]===film)n.push(q)});
  r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',dstr(n));r.cas.setAttribute('d',dstr(d));r.done.setAttribute('d',dstr(d))}}
 function overlay(){
  const box=[],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
  for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
- const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);TK[k].style.display=w?'':'none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25);c?c.k.push(k):cl.push({x,y,k:[k]})}
- for(const c of cl){c.k.forEach((k,i)=>TK[k].setAttribute('transform',`translate(${c.x+(i-(c.k.length-1)/2)*25} ${c.y})`));const h=c.k.length*12.5+6;box.push([c.x-h,c.y-17,c.x+h,c.y+17])}
+ const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);for(const m in TK[k])TK[k][m].style.display='none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25);c?c.k.push(k):cl.push({x,y,k:[k]})}
+ for(const c of cl){let x=0;const f=c.k.flatMap((k,i)=>onMap(saga,k,beat).map((m,j)=>{x+=j?20:i?26:0;return[TK[k][m],x,m,k]}));c.h=x/2+17;c.at={};for(const[t,q,m,k]of f){c.at[k]??=c.x+q-x/2;c.at[NAME[m]]=c.x+q-x/2;t.style.display='';t.setAttribute('transform',`translate(${c.x+q-x/2} ${c.y})`)}box.push([c.x-c.h-1,c.y-17,c.x+c.h+1,c.y+17])}
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
  drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
  const score=p=>p.id===here?-2:p.r+(used.has(p.id)?0:1.5);
  [...PL].sort((a,b)=>score(a)-score(b)).forEach(p=>{const x=X(p.x),y=Y(p.y),on=p.id===here,vis=x>-20&&x<W+20&&y>-20&&y<H+20;
   p.g.style.display=vis?'':'none';if(!vis)return;p.g.setAttribute('transform',`translate(${x} ${y})`);p.g.setAttribute('class','place'+(on?' here':used.has(p.id)?'':' off'));
-  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.k.length*12.5+9:10,o=c?20:10;
+  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.h+5:10,o=c?20:10;
   let ok=null;for(const[a,dx,dy]of[['middle',0,o+h-5],['start',m,5],['end',-m,5],['middle',0,-o-5]]){const l=a==='start'?x+dx:a==='end'?x+dx-w:x-w/2,b=[l-2,y+dy-h+4,l+w+2,y+dy+4];if(b[0]<2||b[2]>W-2||hit(b))continue;ok=[a,dx,dy];box.push(b);break}
   if(!ok&&on)ok=['middle',Math.max(w/2+6-x,Math.min(0,W-w/2-6-x)),o+h-5];p.t.style.display=ok?'':'none';if(ok){p.t.setAttribute('text-anchor',ok[0]);p.t.setAttribute('x',ok[1]);p.t.setAttribute('y',ok[2])}});
  for(const r of RG){const x=X(r.x),y=Y(r.y),b=[x-r.w/2,y-r.s,x+r.w/2,y+5],v=b[0]>0&&b[2]<W&&y>r.s&&y<H&&!hit(b);r.t.style.display=v?'':'none';if(v){box.push(b);r.t.setAttribute('x',x);r.t.setAttribute('y',y)}}
@@ -457,7 +495,7 @@ stage.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);zoomAt(...p
 stage.addEventListener('dblclick',e=>{if(!e.target.closest('.zoom'))zoomAt(...rel(e),1.7)});
 $('evt').onclick=e=>{if(e.target.closest('button')){evOff=true;draw()}};$('zin').onclick=()=>zoomAt(W/2,H/2,1.5);$('zout').onclick=()=>zoomAt(W/2,H/2,1/1.5);$('zall').onclick=whole;
 /* ---------- panel ---------- */
-const tok=k=>`<i style="background:${PARTY[saga][k][1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#f-${k}" width="24" height="24"/></svg></i>`;
+const pic=(m,c)=>`<i style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#f-${m}" width="24" height="24"/></svg></i>`;
 const status=k=>{let s=null;for(let i=0;i<=beat;i++){const b=ST[saga][i],w=b[4][k];if(w){const z=w.at(-1);s=typeof z==='string'?P[z][0]:s}if(b[5]?.[k])s=b[5][k];else if(w&&typeof w.at(-1)==='string')s=P[w.at(-1)][0]}return s||'Not in the story yet'};
 function chrome(){const S=ST[saga],b=S[beat];for(const s of['hobbit','lotr'])$('s-'+s).setAttribute('aria-pressed',s===saga);
  $('films').innerHTML=Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<button data-f="${k}" aria-pressed="${k===b[0]}">${f[0]}</button>`).join('');
@@ -467,8 +505,9 @@ function panel(top){const S=ST[saga],b=S[beat],B=$('body');
  if(sel){const p=P[sel],sc=[];for(const s in ST)ST[s].forEach((x,i)=>{if(x[1]===sel||Object.values(x[4]).some(w=>w.at(-1)===sel))sc.push([s,i,x])});
   B.innerHTML=`<button class="link" data-back>Back to the story</button><h2>${p[0]}</h2><p>${p[4]}</p>${p[5]?`<h3>Filmed in New Zealand</h3><p>${p[5]}</p>`:''}${sc.length?`<h3>Scenes here</h3>${sc.map(([s,i,x])=>`<button class="row" data-s="${s}" data-i="${i}"><span><b>${x[2]}</b><small>${FILMS[x[0]][0]}, ${FILMS[x[0]][1]}</small></span></button>`).join('')}`:'<p class="soft">Seen or spoken of in the films, but none of the travellers on this map stop here.</p>'}`}
  else{const f=S.map((x,i)=>[x,i]).filter(([x])=>x[0]===b[0]);
-  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p>${SAY[saga][beat]?`<blockquote>“${SAY[saga][beat][1]}” <b>${SAY[saga][beat][0]}</b></blockquote>`:''}<h3>Where everyone is</h3>${Object.entries(PARTY[saga]).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${tok(k)}<span><b>${p[0]}</b><small>${ACT[saga][beat][k]?ACT[saga][beat][k]+'<br>':''}${status(k)}</small></span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
+  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p>${SAY[saga][beat]?`<blockquote>“${SAY[saga][beat][1]}” <b>${SAY[saga][beat][0]}</b></blockquote>`:''}<h3>Where everyone is</h3>${Object.entries(PARTY[saga]).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${pic(crew(saga,k,beat)[0],p[1])}<span><b>${title(saga,k,beat)}</b><small>${ACT[saga][beat][k]?ACT[saga][beat][k]+'<br>':''}${status(k)}</small>${crew(saga,k,beat).length>1?`<em>${crew(saga,k,beat).slice(1).map(m=>pic(m,p[1])).join('')}</em>`:''}</span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
   <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
+  <h3>Who’s who</h3><div class="who">${Object.entries(CREW[saga]).flatMap(([k,ms])=>ms.map(m=>`<figure>${pic(m,PARTY[saga][k][1])}<figcaption>${NAME[m]}</figcaption></figure>`)).join('')}</div>
   <h3>Bubbles on the map</h3><div class="opts">${[['act','Actions'],['go','Travel'],['ev','Events'],['say','Quotes']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
   <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
   <p class="soft" style="margin-top:18px">Unofficial fan map. Story follows the films, not the books; distances and routes are approximate. Quotes are from memory.</p>`}
