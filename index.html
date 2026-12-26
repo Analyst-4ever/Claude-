@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Middle-earth film map</title>
-<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's journey move across the map, with bubbles for what everyone is doing, how they travel, key events and film quotes, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
+<meta name="claude:search" content="An interactive illustrated map of Middle-earth covering the three Hobbit films and the three Lord of the Rings films. Press play or step through scenes to watch each character's portrait and journey move across the map, with bubbles for what everyone is doing, how they travel, key events and film quotes, pan and zoom, search places, and see what happens at each one and where in New Zealand it was filmed. Teal seas, painted mountains and forests. A fan atlas, story map or journey tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -36,7 +36,6 @@ svg text{font-family:var(--display);fill:var(--lab);stroke:var(--halo);stroke-wi
 .place.off{opacity:.8}.place.off text{font-weight:400}
 .place.here circle{fill:var(--gold);r:7px}.place.here text{font-size:20px}
 .place:focus{outline:none}.place:focus circle{stroke:#c8102e;stroke-width:5}
-.tok text{font:700 13px "Alegreya Sans",sans-serif;stroke:none;text-anchor:middle}
 .route{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .route path{vector-effect:non-scaling-stroke}
 #bubs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -75,7 +74,7 @@ aside{display:flex;flex-direction:column;overflow:hidden}
 #body h3{font:700 20px/1.1 var(--display);margin:24px 0 6px}
 #body p{margin:0 0 10px}.soft{color:var(--soft)}
 .row{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:5px 0;line-height:1.2;border-bottom:1px solid var(--line)}
-.row b{display:block;font-weight:700}.row i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 14px "Alegreya Sans",sans-serif;border:2px solid #fff}
+.row b{display:block;font-weight:700}.row i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #fff}.row i svg{width:38px;height:38px}
 .row small{font-size:15px;color:var(--soft)}
 .row span+span{margin-left:auto;flex:none;font-size:15px}
 .row[aria-pressed]{background:none;color:inherit;font-weight:400}.row[aria-pressed=false]>*{opacity:.5}
@@ -94,7 +93,7 @@ aside{display:flex;flex-direction:column;overflow:hidden}
  <div class="saga" role="group" aria-label="Trilogy"><button id="s-hobbit">The Hobbit</button><button id="s-lotr">Lord of the Rings</button></div>
  <div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div>
 </header>
-<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div><div id="evt" role="status" hidden></div>
+<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div><div id="evt" role="status" hidden></div>
  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Show the whole map"><svg viewBox="0 0 20 20" style="position:static;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div>
 <aside>
@@ -149,9 +148,24 @@ const P={
  doom:['Mount Doom',800,548,1,'Orodruin, where the Ring was made, and the only place it can be unmade.','Mount Ngauruhoe and Mount Ruapehu'],
  baraddur:['Barad-dûr',850,520,1,'The Dark Tower, seat of Sauron, topped by the lidless Eye.']};
 const REG=[['Lindon',-275,-70,19],['The Shire',-30,55,20],['Eriador',170,95,30],['Angmar',310,-215,21],['Misty Mountains',455,40,19],['Mirkwood',632,30,24],['Rhovanion',800,60,28],['Sea of Rhûn',1000,208,18],['Rohan',455,415,28],['Gondor',500,625,30],['Mordor',890,620,32],['Ithilien',668,545,15],['White Mountains',215,585,18],['Enedwaith',170,400,22],['Belegaer',-160,470,32],['Bay of Belfalas',510,800,22],['Harad',800,860,30],['Grey Mountains',600,-265,18],['Rhûn',1090,60,28],['Umbar',650,935,20],['Blue Mountains',-235,-170,16]];
-const PARTY={
- hobbit:{co:['B','Bilbo and Thorin’s company','#c8102e','#fff'],ga:['G','Gandalf','#ffffff','#1c2a22'],le:['L','Legolas and Tauriel','#f4b41a','#1c2a22'],az:['A','Azog the Defiler','#231c2b','#fff']},
- lotr:{fr:['F','Frodo and Sam','#c8102e','#fff'],ar:['A','Aragorn, Legolas and Gimli','#1f49a8','#fff'],ga:['G','Gandalf','#ffffff','#1c2a22'],me:['M','Merry','#f4b41a','#1c2a22'],pi:['P','Pippin','#7b2d91','#fff']}};
+const PARTY={ // key: [name, colour]
+ hobbit:{co:['Bilbo and Thorin’s company','#c8102e'],ga:['Gandalf','#ffffff'],le:['Legolas and Tauriel','#f4b41a'],az:['Azog the Defiler','#231c2b']},
+ lotr:{fr:['Frodo and Sam','#c8102e'],ar:['Aragorn, Legolas and Gimli','#1f49a8'],ga:['Gandalf','#ffffff'],me:['Merry','#f4b41a'],pi:['Pippin','#7b2d91']}};
+// portraits, drawn in a 24-unit circle centred on 0,0
+const face=(skin,y=1)=>`<ellipse cy="${y}" rx="5.2" ry="6" fill="${skin}"/>`,eyes=(c='#2a1a14',y=1)=>`<circle cx="-2.1" cy="${y}" r=".85" fill="${c}"/><circle cx="2.1" cy="${y}" r=".85" fill="${c}"/>`,
+ body=(c,d)=>`<path d="M-11 13C-10 7-5 6 0 6s10 1 11 7z" fill="${c}"/><path d="M-3 6L0 10 3 6z" fill="${d}"/>`,
+ ears=(c,p)=>p?`<path d="M-4.5 0L-9-3.5-5 4zM4.5 0L9-3.5 5 4z" fill="${c}"/>`:`<path d="M-4.5 0L-7.3-1.5-5 3.5zM4.5 0L7.3-1.5 5 3.5z" fill="${c}"/>`,
+ curls=(c,d)=>`<g fill="${c}">${[[-5.4,-.6,2.3],[-5,-3.8,2.7],[-2.3,-6,2.9],[1.3,-6.3,3],[4.5,-4.4,2.8],[5.5,-1,2.3],[-.5,-4.3,2.2]].map(([x,y,q])=>`<circle cx="${x}" cy="${y}" r="${q}"/>`).join('')}</g><path d="M-3.5-6.5q1.5-1.5 3 0M1.5-7q1.7-1 2.8.8M-5.8-3q.3-1.6 1.8-1.6" fill="none" stroke="${d}" stroke-width=".9"/>`,
+ smile='<path d="M-1.8 4q1.8 1.5 3.6 0" fill="none" stroke="#8a3b2c" stroke-width=".9"/>',HOB='#f3c9a4';
+const FACE={
+ fr:body('#3f5b46','#e8dcc0')+ears(HOB)+face(HOB)+eyes('#1f5fa8')+smile+curls('#3a2318','#6b4630')+'<circle cy="9.5" r="1.7" fill="none" stroke="#ffd75e" stroke-width="1"/>',
+ co:body('#7a4a24','#f0e2c2')+ears(HOB)+face(HOB)+eyes()+curls('#a8682f','#d59a57')+'<path d="M1 4.3l4.5 1.7" stroke="#4a2b18" stroke-width="1.1"/><path d="M4.6 3.6h3v2.8q-1.5 1.2-3 0z" fill="#4a2b18"/>',
+ me:body('#2f6b4f','#f0d98a')+ears(HOB)+face(HOB)+eyes()+smile+curls('#8a5a22','#c08a3e'),
+ pi:body('#5a6472','#aeb7c2')+ears(HOB)+face(HOB)+eyes('#2f6b3a')+smile+curls('#8c3a1c','#c4622f')+'<path d="M-5 6.3q5 3 10 0l.5 2.2q-5.5 3-11 0z" fill="#c9ced6"/>',
+ ar:'<path d="M-6.8 7C-8-2-6-9 0-9s8 7 6.8 16z" fill="#33231b"/>'+body('#24352d','#8b8f94')+face('#dcae88')+'<path d="M-5.2 2q.3 6 5.2 6t5.2-6q-1.5 1.5-3 1.2Q0 2.5-2.2 3.2-3.7 3.5-5.2 2z" fill="#4b3427"/><path d="M-1.5 4.7h3" stroke="#a65f4c" stroke-width=".9"/>'+eyes('#2a1a14',.2)+'<path d="M-5.6 1C-6-6-2-7.5.5-6.8 4-7.5 6-5 5.6 1 4.8-2 3-4 .8-4.6-2-4-4.6-2.5-5.6 1z" fill="#33231b"/>',
+ ga:'<path d="M-6 0q-2 7 0 12H6q2-5 0-12z" fill="#aab1b9"/>'+face('#e6bd9b')+eyes('#2a1a14',1.3)+'<path d="M-5.3 3Q-2.5 2.5 0 3.4 2.5 2.5 5.3 3 5.5 9 0 12.5-5.5 9-5.3 3z" fill="#d9dee3"/><path d="M-3.5 3.9Q-1.5 2.9 0 4q1.5-1.1 3.5-.1" fill="none" stroke="#8d969f" stroke-width=".9"/><path d="M-10.5-.5Q-5-2.8-4.3-4.5L1.5-12l1.3 1.2L4.3-4.5Q5-2.8 10.5-.5 0-3 -10.5-.5z" fill="#59636f"/><path d="M-4.5-3.6Q0-5 4.5-3.6l-.3-1.5Q0-6.3-4-5.1z" fill="#343c46"/>',
+ le:'<path d="M-6.5 9C-8-1-6-9 0-9s8 8 6.5 18z" fill="#fff0b8"/>'+body('#3e6b4a','#a9c08e')+ears('#f6d5b5',1)+face('#f6d5b5')+eyes('#1f5fa8')+'<path d="M-1.5 4.3h3" stroke="#a65f4c" stroke-width=".9"/><path d="M-5.7 3C-6.5-5-3-7.5 0-7.5S6.5-5 5.7 3C5.3-1 3.5-4 0-5.5-3.5-4-5.3-1-5.7 3z" fill="#fff0b8"/><path d="M-6 8V1M6 8V1M0-8.5v3" stroke="#c99a3a" stroke-width=".8"/>',
+ az:'<path d="M-11 13q1-7 11-7t11 7z" fill="#8f8a86"/>'+ears('#d9d5cd',1)+'<path d="M-5.8-2C-5.8-7-3-8.8 0-8.8S5.8-7 5.8-2 4 8 0 8-5.8 3-5.8-2z" fill="#e4e0d8"/><path d="M-4.3-1.2L-.8.5M4.3-1.2L.8.5" stroke="#5a5350" stroke-width="1.2"/><circle cx="-2.3" cy="1" r=".95" fill="#2f8fd0"/><circle cx="2.3" cy="1" r=".95" fill="#2f8fd0"/><path d="M-2.8 5.2q2.8-1.7 5.6 0" fill="none" stroke="#4a3030" stroke-width="1.1"/><path d="M-3-8l1 4M3.5-7.5L2-4M-5 3l2 1" stroke="#a88f88" stroke-width=".8"/>'};
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
 const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
 const ST={hobbit:[
@@ -356,6 +370,7 @@ function terrain(){
 /* ---------- overlay ---------- */
 const NS='http://www.w3.org/2000/svg',el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
 let saga='lotr',beat=0,prog=1,sel=null,playing=false,follow=true,hidden=new Set(),timer=0,anim=0;
+$('faces').innerHTML='<clipPath id="disc"><circle r="11.6"/></clipPath>'+Object.entries(FACE).map(([k,d])=>`<symbol id="f-${k}" viewBox="-12 -12 24 24"><g clip-path="url(#disc)">${d}</g></symbol>`).join('');
 const PL=Object.entries(P).map(([id,p])=>{const g=el('g',{class:'place',tabindex:0,role:'button','aria-label':p[0]},$('g-places'));el('circle',{r:4.5},g);const t=el('text',{},g);t.textContent=p[0];g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlace(id)}});return{id,g,t,x:p[1],y:p[2],r:p[3]}});
 const RG=REG.map(([n,x,y,s])=>{const t=el('text',{class:'region','font-size':s,'text-anchor':'middle'},$('g-regions'));t.textContent=n;return{t,x,y,s,n}});
 const mc=document.createElement('canvas').getContext('2d'),wide=(s,f)=>{mc.font=f;return mc.measureText(s).width};
@@ -368,7 +383,7 @@ let RT={},TK={},evOff=false,evKey='';const BB=new Map(),ON={act:true,go:true,ev:
 try{Object.assign(ON,JSON.parse(localStorage.getItem('me-bub')))}catch{}
 const arrived=()=>prog>=1;
 const group=(ks,f)=>{const m=new Map();for(const k of ks){const t=f(k);if(t)m.set(t,[...(m.get(t)||[]),k])}return[...m]};
-const dots=ks=>`<span>${ks.map(q=>`<i style="background:${PARTY[saga][q][2]}"></i>`).join('')}</span>`;
+const dots=ks=>`<span>${ks.map(q=>`<i style="background:${PARTY[saga][q][1]}"></i>`).join('')}</span>`;
 const lines=g=>g.map(([t,k])=>`<p>${dots(k)}${t}</p>`).join('');
 function drawEvent(){const e=$('evt'),v=EV[saga][beat],on=ON.ev&&!evOff&&!sel&&arrived(),key=saga+beat;
  e.hidden=!on;if(!on){evKey='';return null}
@@ -376,17 +391,17 @@ function drawEvent(){const e=$('evt'),v=EV[saga][beat],on=ON.ev&&!evOff&&!sel&&a
  return[0,0,e.offsetLeft+e.offsetWidth+4,e.offsetTop+e.offsetHeight+4]}
 function drawBubbles(cl,box,here){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155]],done=arrived(),ev=drawEvent();
  if(ev){taken.push(ev);box.push(ev)}
- const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.k.length*9.5+4:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
+ const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.k.length*12.5+4:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
  const put=(cls,html,spots)=>{const key=cls+saga+html;let b=BB.get(key);
   if(!b){const e=document.createElement('div');e.className='bub '+cls;e.innerHTML=html;B.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}
-  for(const c of spots){if(!seen(c))continue;const g=c.k?21:14,q=half(c)+9;
+  for(const c of spots){if(!seen(c))continue;const g=c.k?25:14,q=half(c)+9;
    for(const[side,x,y]of[...[.5,.12,.88].flatMap(f=>[['up',c.x-b.w*f,c.y-g-b.h],['down',c.x-b.w*f,c.y+g]]),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]]){
     const v=side==='up'||side==='down',X=v?Math.max(4,Math.min(W-b.w-4,x)):x,R=[X,y,X+b.w,y+b.h];
-    if(X<3||R[2]>W-3||y<3||R[3]>H-3||taken.some(t=>over(R,t))||cl.some(o=>over(R,[o.x-half(o),o.y-13,o.x+half(o),o.y+13])))continue;
+    if(X<3||R[2]>W-3||y<3||R[3]>H-3||taken.some(t=>over(R,t))||cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17])))continue;
     live.add(key);taken.push(R);box.push(R);b.e.className=`bub ${cls} ${side}`;b.e.style.transform=`translate(${X}px,${y}px)`;if(v)b.e.style.setProperty('--tx',Math.max(14,Math.min(b.w-14,c.x-X)));else b.e.style.removeProperty('--tx');return}}
   if(cls!=='say')return;const c=spots[0];let best=null,bd=1e9; // quotes name their speaker, so they may float in the nearest gap
-  for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-13,o.x+half(o),o.y+13]))){bd=d;best=R}}
+  for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-17,o.x+half(o),o.y+17]))){bd=d;best=R}}
   if(best){live.add(key);taken.push(best);box.push(best);b.e.className='bub say free';b.e.style.transform=`translate(${best[0]}px,${best[1]}px)`}};
  const order=[...cl].sort((a,b)=>Math.hypot(a.x-here[0],a.y-here[1])-Math.hypot(b.x-here[0],b.y-here[1]));
  if(!done&&ON.go)for(const c of order){const g=group(c.k,k=>J[k]);if(g.length)put('go',lines(g),[c])}
@@ -396,24 +411,24 @@ function drawBubbles(cl,box,here){const live=new Set(),B=$('bubs'),A=ACT[saga][b
  if(done&&ON.go)for(const[t,ks]of group(Object.keys(J).filter(k=>!hidden.has(k)),k=>J[k])){const p=trips[saga][ks[0]][beat];put('go',lines([[t,ks]]),[.5,.35,.65,.2,.8].map(f=>{const e=cut(p,f).at(-1);return{x:e[0]*V.k+V.x,y:e[1]*V.k+V.y}}))}
  for(const[k,b]of BB)if(!live.has(k)){b.e.remove();BB.delete(k)}}
 function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChildren();RT={};TK={};
- Object.entries(PARTY[saga]).forEach(([k,[l,,c,f]],i,all)=>{const g=el('g',{class:'route'},$('g-routes')),edge=c==='#ffffff'?'#1c2a22':'#ffffff';
+ Object.entries(PARTY[saga]).forEach(([k,[,c]],i,all)=>{const g=el('g',{class:'route'},$('g-routes')),edge=c==='#ffffff'?'#1c2a22':'#ffffff';
   RT[k]={g,o:(i-(all.length-1)/2)*3.2,old:el('path',{stroke:c,'stroke-width':2.5,opacity:.55},g),next:el('path',{stroke:c,'stroke-width':2.5,'stroke-dasharray':'2 7'},g),cas:el('path',{stroke:edge,'stroke-width':6},g),done:el('path',{stroke:c,'stroke-width':3.4},g)};
-  const t=el('g',{class:'tok'},$('g-toks'));el('circle',{r:12,fill:c,stroke:edge,'stroke-width':2},t);const x=el('text',{y:4.5,style:'fill:'+f},t);x.textContent=l;TK[k]=t})}
+  const t=el('g',{class:'tok'},$('g-toks'));el('circle',{r:15,fill:c,stroke:edge,'stroke-width':2.5},t);el('use',{href:'#f-'+k,x:-14,y:-14,width:28,height:28},t);TK[k]=t})}
 function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];r.g.style.display=hidden.has(k)?'none':'';
  t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat)(S[i][0]===film?d:o).push(q);else if(i===beat){d.push(cut(q,prog));if(prog<1)n.push(q)}else if(S[i][0]===film)n.push(q)});
  r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',dstr(n));r.cas.setAttribute('d',dstr(d));r.done.setAttribute('d',dstr(d))}}
 function overlay(){
  const box=[],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
  for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
- const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);TK[k].style.display=w?'':'none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<20);c?c.k.push(k):cl.push({x,y,k:[k]})}
- for(const c of cl){c.k.forEach((k,i)=>TK[k].setAttribute('transform',`translate(${c.x+(i-(c.k.length-1)/2)*19} ${c.y})`));const h=c.k.length*9.5+5;box.push([c.x-h,c.y-14,c.x+h,c.y+14])}
+ const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);TK[k].style.display=w?'':'none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25);c?c.k.push(k):cl.push({x,y,k:[k]})}
+ for(const c of cl){c.k.forEach((k,i)=>TK[k].setAttribute('transform',`translate(${c.x+(i-(c.k.length-1)/2)*25} ${c.y})`));const h=c.k.length*12.5+6;box.push([c.x-h,c.y-17,c.x+h,c.y+17])}
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
  drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
  const score=p=>p.id===here?-2:p.r+(used.has(p.id)?0:1.5);
  [...PL].sort((a,b)=>score(a)-score(b)).forEach(p=>{const x=X(p.x),y=Y(p.y),on=p.id===here,vis=x>-20&&x<W+20&&y>-20&&y<H+20;
   p.g.style.display=vis?'':'none';if(!vis)return;p.g.setAttribute('transform',`translate(${x} ${y})`);p.g.setAttribute('class','place'+(on?' here':used.has(p.id)?'':' off'));
-  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.k.length*9.5+8:10,o=c?17:10;
+  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.k.length*12.5+9:10,o=c?20:10;
   let ok=null;for(const[a,dx,dy]of[['middle',0,o+h-5],['start',m,5],['end',-m,5],['middle',0,-o-5]]){const l=a==='start'?x+dx:a==='end'?x+dx-w:x-w/2,b=[l-2,y+dy-h+4,l+w+2,y+dy+4];if(b[0]<2||b[2]>W-2||hit(b))continue;ok=[a,dx,dy];box.push(b);break}
   if(!ok&&on)ok=['middle',Math.max(w/2+6-x,Math.min(0,W-w/2-6-x)),o+h-5];p.t.style.display=ok?'':'none';if(ok){p.t.setAttribute('text-anchor',ok[0]);p.t.setAttribute('x',ok[1]);p.t.setAttribute('y',ok[2])}});
  for(const r of RG){const x=X(r.x),y=Y(r.y),b=[x-r.w/2,y-r.s,x+r.w/2,y+5],v=b[0]>0&&b[2]<W&&y>r.s&&y<H&&!hit(b);r.t.style.display=v?'':'none';if(v){box.push(b);r.t.setAttribute('x',x);r.t.setAttribute('y',y)}}
@@ -442,7 +457,7 @@ stage.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);zoomAt(...p
 stage.addEventListener('dblclick',e=>{if(!e.target.closest('.zoom'))zoomAt(...rel(e),1.7)});
 $('evt').onclick=e=>{if(e.target.closest('button')){evOff=true;draw()}};$('zin').onclick=()=>zoomAt(W/2,H/2,1.5);$('zout').onclick=()=>zoomAt(W/2,H/2,1/1.5);$('zall').onclick=whole;
 /* ---------- panel ---------- */
-const tok=(k)=>{const[l,,c,f]=PARTY[saga][k];return`<i style="background:${c};color:${f}">${l}</i>`};
+const tok=k=>`<i style="background:${PARTY[saga][k][1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#f-${k}" width="24" height="24"/></svg></i>`;
 const status=k=>{let s=null;for(let i=0;i<=beat;i++){const b=ST[saga][i],w=b[4][k];if(w){const z=w.at(-1);s=typeof z==='string'?P[z][0]:s}if(b[5]?.[k])s=b[5][k];else if(w&&typeof w.at(-1)==='string')s=P[w.at(-1)][0]}return s||'Not in the story yet'};
 function chrome(){const S=ST[saga],b=S[beat];for(const s of['hobbit','lotr'])$('s-'+s).setAttribute('aria-pressed',s===saga);
  $('films').innerHTML=Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<button data-f="${k}" aria-pressed="${k===b[0]}">${f[0]}</button>`).join('');
@@ -452,7 +467,7 @@ function panel(top){const S=ST[saga],b=S[beat],B=$('body');
  if(sel){const p=P[sel],sc=[];for(const s in ST)ST[s].forEach((x,i)=>{if(x[1]===sel||Object.values(x[4]).some(w=>w.at(-1)===sel))sc.push([s,i,x])});
   B.innerHTML=`<button class="link" data-back>Back to the story</button><h2>${p[0]}</h2><p>${p[4]}</p>${p[5]?`<h3>Filmed in New Zealand</h3><p>${p[5]}</p>`:''}${sc.length?`<h3>Scenes here</h3>${sc.map(([s,i,x])=>`<button class="row" data-s="${s}" data-i="${i}"><span><b>${x[2]}</b><small>${FILMS[x[0]][0]}, ${FILMS[x[0]][1]}</small></span></button>`).join('')}`:'<p class="soft">Seen or spoken of in the films, but none of the travellers on this map stop here.</p>'}`}
  else{const f=S.map((x,i)=>[x,i]).filter(([x])=>x[0]===b[0]);
-  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p>${SAY[saga][beat]?`<blockquote>“${SAY[saga][beat][1]}” <b>${SAY[saga][beat][0]}</b></blockquote>`:''}<h3>Where everyone is</h3>${Object.entries(PARTY[saga]).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${tok(k)}<span><b>${p[1]}</b><small>${ACT[saga][beat][k]?ACT[saga][beat][k]+'<br>':''}${status(k)}</small></span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
+  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p>${SAY[saga][beat]?`<blockquote>“${SAY[saga][beat][1]}” <b>${SAY[saga][beat][0]}</b></blockquote>`:''}<h3>Where everyone is</h3>${Object.entries(PARTY[saga]).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${tok(k)}<span><b>${p[0]}</b><small>${ACT[saga][beat][k]?ACT[saga][beat][k]+'<br>':''}${status(k)}</small></span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
   <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
   <h3>Bubbles on the map</h3><div class="opts">${[['act','Actions'],['go','Travel'],['ev','Events'],['say','Quotes']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
   <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
