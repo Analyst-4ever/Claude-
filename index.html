@@ -47,7 +47,7 @@ svg text{font-family:var(--display);fill:var(--lab);stroke:var(--halo);stroke-wi
 .bub.left::after,.bub.right::after{top:calc(50% - 6px)}.bub.left::after{left:auto;right:-5px}.bub.right::after{left:-5px}
 .bub.free::after{display:none}
 .bub.guest{display:flex;align-items:center;gap:8px;max-width:265px;padding-left:7px}.bub.guest i{flex:none;width:42px;height:42px;display:grid;place-items:center;border:2px solid currentColor;box-shadow:none}#stage .bub.guest svg{position:static;width:38px;height:38px}
-.bub.go{background:#0d3b44;color:#fff;border-radius:18px;padding:5px 12px 6px}.bub.go i{box-shadow:0 0 0 1px #fff}
+.bub.go{background:#0d3b44;color:#fff;max-width:215px;padding:6px 12px 8px;line-height:1.2;box-shadow:0 0 0 1.5px #fff9,0 3px 0 #0004}.bub.go b{display:block;color:#ffd75e;font-weight:700}
 .bub.say{background:var(--c,#ffd75e);color:var(--t,#1c2a22);box-shadow:0 0 0 1.5px #1c2a2266,0 3px 0 #0004;max-width:230px;padding:7px 12px 8px;font:italic 400 18px/1.12 var(--display)}
 .bub.say b{display:block;font:700 13px/1.2 "Alegreya Sans",sans-serif;margin-top:3px}
 .chat{display:grid;gap:4px;margin:14px 0 0}
@@ -55,7 +55,7 @@ svg text{font-family:var(--display);fill:var(--lab);stroke:var(--halo);stroke-wi
 .line i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid #fff}.line i svg{width:32px;height:32px}
 .line[aria-current=true]{background:var(--c);color:var(--t)}.line[aria-current=true] b{color:var(--t)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:820px){.bub{font-size:14px;max-width:160px;padding:4px 8px 5px}.bub.say{font-size:16px;max-width:185px;padding:5px 10px 6px}.bub.guest{max-width:210px;padding-left:5px}.bub.guest i{width:34px;height:34px}#stage .bub.guest svg{width:30px;height:30px}}
+@media(max-width:820px){.bub{font-size:14px;max-width:160px;padding:4px 8px 5px}.bub.go{max-width:165px;padding:5px 9px 6px}.bub.say{font-size:16px;max-width:185px;padding:5px 10px 6px}.bub.guest{max-width:210px;padding-left:5px}.bub.guest i{width:34px;height:34px}#stage .bub.guest svg{width:30px;height:30px}}
 .zoom{position:absolute;right:12px;top:12px;display:grid;border-radius:12px;overflow:hidden;background:var(--panel)}
 .zoom button{width:44px;font-size:24px;line-height:1;display:grid;place-items:center}
 .zoom button+button{border-top:1px solid var(--line)}
@@ -83,7 +83,6 @@ aside{display:flex;flex-direction:column;overflow:hidden}
 .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 4px;margin-top:10px}.who figure{margin:0;display:grid;justify-items:center;gap:3px;font-size:15px;line-height:1.1}.who i{width:52px;height:52px}.who i svg{width:48px;height:48px}
 .row small{font-size:15px;color:var(--soft)}
 .row span+span{margin-left:auto;flex:none;font-size:15px}
-.row[aria-pressed]{background:none;color:inherit;font-weight:400}.row[aria-pressed=false]>*{opacity:.5}
 .row[aria-current=true]{color:var(--gold)}
 .link{text-decoration:underline;text-underline-offset:3px;padding:0}
 .follow{display:flex;gap:10px;align-items:center;min-height:44px}.follow input{width:20px;height:20px;accent-color:var(--gold)}
@@ -99,7 +98,7 @@ aside{display:flex;flex-direction:column;overflow:hidden}
  <div class="saga" role="group" aria-label="Trilogy"><button id="s-hobbit">The Hobbit</button><button id="s-lotr">Lord of the Rings</button></div>
  <div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div>
 </header>
-<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><defs id="beasts"></defs><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-wild"></g><g id="g-bits" style="display:none" fill="#8f8a7c" stroke="#23262e" stroke-width="1"><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-4 1L-1-4 4-1 1 3z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-3 1L-1-3 3-1 1 2z"/><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-4 1L-1-4 4-1 1 3z"/></g><g id="g-rock" style="display:none" stroke="#23262e" stroke-width="1.3" stroke-linejoin="round"><path d="M-12 4L-9-8 1-12 10-6 11 5 2 11-7 10z" fill="#8f8a7c"/><path d="M1-12L10-6 11 5 2 11 0 0z" fill="#69655a"/></g><g id="g-rides"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div>
+<div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><defs id="beasts"></defs><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-wild"></g><g id="g-bits" style="display:none" fill="#8f8a7c" stroke="#23262e" stroke-width="1"><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-4 1L-1-4 4-1 1 3z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-3 1L-1-3 3-1 1 2z"/><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-4 1L-1-4 4-1 1 3z"/></g><g id="g-rock" style="display:none" stroke="#23262e" stroke-width="1.3" stroke-linejoin="round"><path d="M-12 4L-9-8 1-12 10-6 11 5 2 11-7 10z" fill="#8f8a7c"/><path d="M1-12L10-6 11 5 2 11 0 0z" fill="#69655a"/></g><g id="g-lead"></g><g id="g-rides"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div>
  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Show the whole map"><svg viewBox="0 0 20 20" style="position:static;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div>
 <aside>
@@ -259,7 +258,6 @@ const cast=(s,i)=>{const o=[];for(const[n,,at]of TALK[s][i]){const w=speaker(n);
 // they too are on the map only for their own lines, taking turns in one kept place per location (villains have their own, in the lower row)
 const saying=n=>prog>=1&&TALK[saga][beat][talk]?.[0]===n;
 const guests=()=>{const m=new Map();for(const g of cast(saga,beat)){const key=g[2]+VILLAIN.has(g[0]);if(!m.has(key)||saying(g[1]))m.set(key,g)}return[...m.values()]};
-const title=(s,k,i)=>{if(k==='co'&&(s!=='hobbit'||i<17))return PARTY[s][k][0];if(k==='az')return PARTY[s][k][0];const n=crew(s,k,i).map(m=>NAME[m]);return n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]};
 // ---------- creatures: side views facing right ----------
 const horse=(c,d,m,o={})=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${o.leg||3}"><path d="M14 20l-4 6 2 ${o.pony?5:8}M32 20l5 5-1 ${o.pony?5:8}" stroke="${d}"/><path d="M16 21l3 6-3 ${o.pony?5:7}M30 21l-1 6 3 ${o.pony?5:7}" stroke="${c}"/></g><path d="M12 14Q3 14 4 27 9 24 13 19z" fill="${m}"/><path d="M11 14Q20 10 30 13 37 15 34 21 30 25 22 23.5 13 26 10 20z" fill="${c}"/><path d="M27 14L35 4l5 2-5 15z" fill="${c}"/><path d="M34.5 4Q38 1 41 4l5.5 5.5Q46.5 13 43 12l-6-2z" fill="${c}"/><path d="M35.5 4.5L36 0l3 3z" fill="${c}"/><path d="M36.5 2Q28 3 ${o.pony?'24 14':'26 13'}l5 0Q32 8 38 4z" fill="${m}"/><circle cx="40.5" cy="6" r=".9" fill="#111"/>${o.x||''}`;
 const wolf=(c,d,e)=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><path d="M12 20l-6 4 1 6M32 20l7 3 1 6" stroke="${d}"/><path d="M14 21l2 5-4 5M30 21l1 5 4 4" stroke="${c}"/></g><path d="M11 13Q3 10 1 17q5 0 9 4z" fill="${d}"/><path d="M9 14l5-4 3 1.5 3-3 3 2.5 4-3.5 3 3L36 8l4 10-6 5Q24 26 12 23z" fill="${c}"/><path d="M33 9l2-6 3 4 4 .5 6 4-1.5 2.5-6 .5 5 1.5-1 2-8 .5z" fill="${c}"/><path d="M41 14l1.5 2 1-1.7 1.2 1.8 .6-2.1z" fill="#fff"/><circle cx="40" cy="9.5" r="1" fill="${e}"/>`;
@@ -413,22 +411,34 @@ lotr:[
  {fr:'Saying goodbye',ga:'Sailing west','me pi':'Waving from the quay',ar:'Ruling Gondor'}]};
 // how each party travelled into a scene, by scene number; every route needs an entry
 const GO={hobbit:{
- 1:{'co ga':'On ponies to the Trollshaws'},2:{'co ga':'Running to Rivendell',az:'By Warg on the trail'},3:{co:'Slipping away without Gandalf','az bl':'By Warg on the trail'},4:{co:'Falling into Goblin-town',ga:'Hurrying after the Dwarves','az bl':'By Warg into the hills'},
- 5:{'co ga':'Running from Goblin-town','az bl':'By Warg over the mountains'},6:{'co ga':'By Eagle to the Carrock'},7:{'co ga':'Running to Beorn’s house','az bl':'By Warg to Beorn’s house'},8:{'az bl':'By Warg to Dol Guldur'},
- 9:{bl:'By Warg around Mirkwood',co:'On foot through Mirkwood',ga:'Riding to the High Fells'},10:{bl:'By Warg along the river',co:'By barrel to Lake-town',le:'On foot, hunting Orcs'},
- 11:{ga:'Heading for Dol Guldur'},12:{bl:'Sneaking into Lake-town',co:'By boat to Erebor'},15:{ga:'Riding to Dale',az:'Marching on Erebor'},14:{bl:'By Warg to Gundabad',le:'Riding to Gundabad',az:'Marching to Erebor'},
- 16:{bl:'Leading the Gundabad army',co:'Charging out of Erebor',le:'Racing back to Dale',az:'Marching to Dale'},13:{bl:'By Warg to the north'},17:{'co ga':'The long road home'}},
+ 1:{'co ga':'Riding east to win back Erebor'},2:{'co ga':'Running to Rivendell to escape the Wargs',az:'Following the trail to catch Thorin'},
+ 3:{co:'Slipping out of Rivendell before the White Council can stop them','az bl':'Tracking the Dwarves into the mountains'},
+ 4:{co:'Falling through a cave floor into Goblin-town',ga:'Hurrying after the Dwarves to rescue them','az bl':'Closing in to catch the Dwarves'},
+ 5:{'co ga':'Running down the mountain to escape the Goblins','az bl':'Crossing the mountains to trap the Dwarves'},6:{'co ga':'Flying to the Carrock, safe from Azog'},
+ 7:{'co ga':'Running to Beorn’s house to hide from the Orcs','az bl':'Hunting the Dwarves to Beorn’s door'},8:{'az bl':'Riding to Dol Guldur, where the Necromancer has called them'},
+ 9:{co:'Crossing Mirkwood, the quickest way to Erebor',ga:'Riding to the High Fells to see if the Nazgûl’s tombs are empty',bl:'Riding around Mirkwood to catch the Dwarves'},
+ 10:{co:'Escaping down the river in barrels',le:'Chasing the Orcs downriver',bl:'Following the river to kill Thorin'},11:{ga:'Going to Dol Guldur to unmask the Necromancer'},
+ 12:{co:'Sailing to Erebor to find the secret door by Durin’s Day',bl:'Sneaking into Lake-town to finish the Dwarves'},13:{bl:'Riding to Gundabad to fetch a second army'},
+ 14:{bl:'Riding on to Gundabad to lead out its army',le:'Riding to Gundabad to see what Bolg is planning',az:'Marching his army north to take Erebor'},
+ 15:{ga:'Riding to Dale to warn them about Azog’s army',az:'Bringing his army to the edge of Dale'},
+ 16:{co:'Charging out of Erebor to join the battle',le:'Racing back to warn Thorin about Bolg',az:'Attacking Dale and Erebor',bl:'Bringing the Gundabad army to finish the battle'},17:{'co ga':'Travelling home to the Shire'}},
 lotr:{
- 1:{ga:'Riding to Minas Tirith'},2:{ga:'Riding back to Bag End'},3:{'fr me pi':'On foot to the ferry',ga:'Riding to Isengard'},4:{'fr me pi':'On foot to Bree'},
- 5:{'fr ar me pi':'On foot to Weathertop'},6:{fr:'On horseback with Arwen','ar me pi':'On foot to Rivendell',ga:'By Eagle to Rivendell'},
- 8:{'fr ar ga me pi bo':'On foot up Caradhras'},9:{'fr ar ga me pi bo':'On foot to Moria'},10:{'fr ar me pi bo':'On foot to Lothlórien'},
- 11:{'fr ar me pi bo':'By boat down the Anduin'},12:{fr:'On foot into Emyn Muil','me pi':'Carried by Uruk-hai',ar:'Chasing the Uruk-hai'},13:{ar:'Running across Rohan','me pi':'Carried by Uruk-hai'},
- 14:{fr:'On foot behind Gollum',ga:'Back from the dead, to Fangorn','me pi':'Carried by Treebeard'},15:{ga:'Riding Shadowfax to Edoras',ar:'Riding to Edoras'},16:{fr:'On foot to the Black Gate',ga:'Riding Shadowfax to find Éomer'},
- 17:{fr:'On foot into Ithilien',ar:'Riding with the refugees'},18:{ar:'Riding to Helm’s Deep',ga:'Riding Shadowfax to battle'},19:{'me pi':'Carried by Treebeard',fr:'Marched through Ithilien'},
- 20:{fr:'Marched to Osgiliath'},21:{'ar ga me pi':'Riding back to Edoras'},22:{'ga pi':'Riding Shadowfax to Minas Tirith',fr:'On foot behind Gollum'},
- 23:{fr:'On foot to Minas Morgul'},24:{'ar me':'Riding to Dunharrow'},25:{fr:'Climbing to Cirith Ungol',ar:'Under the mountain, then south',me:'Riding with the Rohirrim'},
- 26:{me:'Riding with the Rohirrim',ar:'By black ship up the Anduin'},27:{'ar ga me pi':'Marching to the Black Gate',fr:'On foot across Gorgoroth'},
- 28:{fr:'Climbing Mount Doom'},29:{fr:'By Eagle, out of Mordor','ar ga me pi':'Riding back in victory'},30:{'fr ga me pi':'Home, then on to the sea'}}};
+ 1:{ga:'Riding to Minas Tirith to find out what Bilbo’s ring is'},2:{ga:'Hurrying back to test the ring in Frodo’s fire'},
+ 3:{'fr me pi':'Running for the ferry to escape a Black Rider',ga:'Riding to Isengard to ask Saruman for help'},4:{'fr me pi':'Walking to Bree to meet Gandalf'},
+ 5:{'fr ar me pi':'Hiking to Weathertop, off the roads the Nazgûl are watching'},6:{fr:'Racing to Rivendell so Elrond can heal Frodo','ar me pi':'Following Arwen to Rivendell',ga:'Flying to Rivendell, free from Saruman’s tower'},
+ 8:{'fr ar ga me pi bo':'Climbing Caradhras to cross the mountains'},9:{'fr ar ga me pi bo':'Going through Moria because snow blocked the pass'},
+ 10:{'fr ar me pi bo':'Fleeing Moria to find safety in Lothlórien'},11:{'fr ar me pi bo':'Paddling down the Anduin towards Mordor'},
+ 12:{fr:'Crossing Emyn Muil to find a way into Mordor','me pi':'Being carried off to Isengard by Uruk-hai',ar:'Chasing the Uruk-hai to save Merry and Pippin'},
+ 13:{ar:'Following the Orcs’ trail to find Merry and Pippin','me pi':'Escaping into Fangorn while Éomer attacks the Orcs'},
+ 14:{fr:'Crossing the marshes to reach the Black Gate',ga:'Back from the dead, and on his way to find Aragorn','me pi':'Carried by Treebeard, hoping the Ents will help'},
+ 15:{'ar ga':'Riding to Edoras to free King Théoden from Saruman'},16:{fr:'Going to the Black Gate to get into Mordor',ga:'Riding to find Éomer and bring his riders to Helm’s Deep'},
+ 17:{fr:'Heading south to Gollum’s secret way into Mordor',ar:'Leading Rohan’s people to safety at Helm’s Deep'},18:{ar:'Hurrying to Helm’s Deep to defend it from Saruman’s army',ga:'Bringing Éomer’s riders to save Helm’s Deep'},
+ 19:{'me pi':'Marching on Isengard with the Ents to stop Saruman',fr:'Being taken to Osgiliath as Faramir’s prisoners'},20:{fr:'Taken into Osgiliath, because Faramir wants the Ring for Gondor'},
+ 21:{'ar ga me pi':'Riding back to Edoras to celebrate the victory'},22:{'ga pi':'Riding to Minas Tirith to warn of Sauron’s attack',fr:'Going to Minas Morgul, where Gollum knows a way in'},
+ 23:{fr:'Going to the secret stairs, to climb into Mordor'},24:{'ar me':'Riding to Dunharrow, where Rohan is gathering for war'},
+ 25:{fr:'Climbing to the tunnel that leads into Mordor',ar:'Leading the Army of the Dead to capture the black ships',me:'Riding with Éowyn to defend Minas Tirith'},
+ 26:{me:'Charging with Rohan to break the siege',ar:'Sailing to Minas Tirith to join the battle'},27:{'ar ga me pi':'Marching on the Black Gate to draw Sauron’s eye from Frodo',fr:'Crossing Mordor in Orc armour to reach Mount Doom'},
+ 28:{fr:'Climbing Mount Doom to destroy the Ring'},29:{fr:'Flown out of Mordor by the Eagles','ar ga me pi':'Riding back to crown Aragorn King'},30:{'fr ga me pi':'Going home, then to the ships at the Grey Havens'}}};
 for(const s in GO)GO[s]=ST[s].map((_,i)=>Object.fromEntries(Object.entries(GO[s][i]||{}).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
 // what is said in each scene, in order: Speaker|line (or Speaker|line|place, if spoken elsewhere), scenes separated by a dash. Famous lines are from memory, the rest written for the map
 const TALK={hobbit:`Gandalf|I’m looking for a burglar, to share in an adventure.
@@ -549,10 +559,10 @@ Gandalf|Don’t tempt me, Frodo.
 -
 Pippin|Look, mushrooms!
 Frodo|Get off the road!
-Merry|What was that Rider looking for?
-Frodo|I think he was looking for me.
-Saruman|Join me, Gandalf, or stay here as my prisoner.|isengard
-Gandalf|So Saruman the Wise serves Mordor now.
+Merry|That Black Rider was looking for someone. Frodo?
+Frodo|I have to leave the Shire. Sam and I must get to Bree.
+Saruman|We must join with Sauron, Gandalf. It would be wise.|isengard
+Gandalf|When did Saruman the Wise abandon reason for madness?
 -
 Frodo|We’re supposed to meet Gandalf here.
 Strider|Are you frightened?
@@ -561,24 +571,24 @@ Strider|Not nearly enough. I know what hunts you.
 -
 Frodo|What are you doing with that fire?
 Merry|Tomatoes, sausages, nice crispy bacon.
-Frodo|Put it out! They’ll see us!
-Strider|Get back! Leave him alone!
-Sam|Strider! Frodo’s been stabbed!
+Frodo|Put it out, you fools! Put it out!
+Sam|Strider! Help him, Strider!
+Strider|He’s been stabbed by a Morgul blade.
 Sam|He’s going cold, Strider!
 Arwen|I’m the faster rider. I’ll take him.
 -
 Arwen|If you want him, come and claim him!
-Arwen|The river has them. Hold on, Frodo.
-Gandalf|You’re safe now, Frodo. You’re in Rivendell.
+Arwen|What grace is given me, let it pass to him.
+Gandalf|You are in the house of Elrond, Frodo.
 -
-Elrond|One of you must carry it to Mount Doom.
+Elrond|The Ring must be taken into Mordor. One of you must do this.
 Boromir|One does not simply walk into Mordor.
 Frodo|I will take it. But I don’t know the way.
 Aragorn|You have my sword.
 Legolas|And you have my bow.
 Gimli|And my axe!
 -
-Boromir|This snow will kill the hobbits!
+Boromir|This will be the death of the hobbits!
 Gimli|Let’s go under the mountain, through Moria.
 Gandalf|Let the Ring-bearer decide.
 Frodo|We will go through the Mines.
@@ -586,12 +596,13 @@ Frodo|We will go through the Mines.
 Gimli|My cousin Balin will give us a royal welcome!
 Boromir|This is no mine. It’s a tomb.
 Gandalf|You shall not pass!
+Gandalf|Fly, you fools!
 Frodo|Gandalf!
 -
 Haldir|The Dwarf breathes so loudly, we could have shot him in the dark.
-Frodo|I’ll give you the Ring, if you ask for it.
-Galadriel|I am tempted. But no. I will stay as I am.
-Frodo|I don’t think I can do this alone.
+Frodo|If you ask it of me, I will give you the One Ring.
+Galadriel|I pass the test. I will diminish, and go into the West.
+Frodo|I cannot do this alone.
 Galadriel|Even the smallest person can change the course of the future.
 -
 Boromir|I tried to take the Ring. Forgive me.
@@ -601,107 +612,109 @@ Frodo|Go back, Sam! I’m going to Mordor alone.
 Sam|Of course you are. And I’m coming with you!
 -
 Sam|We’ve been here before. We’re going in circles!
+Sam|Let’s tie him up and leave him.
+Frodo|No. Now that I see him, I do pity him.
 Gollum|We swears to serve the master of the Precious.
-Sam|I don’t trust him, Mr. Frodo.
-Frodo|Nor do I. But I pity him.
 Legolas|They’re taking the hobbits to Isengard!
-Gimli|Go on, lad. I’m right behind you!
+Gimli|I’m wasted on cross-country! We Dwarves are natural sprinters.
 -
-Éomer|We burned the Orcs. We saw no hobbits.
-Aragorn|They got away. Into Fangorn!
-Merry|Pippin, did that tree just talk?
-Treebeard|Tree? I am an Ent.
+Éomer|We left none alive. We piled the bodies and burned them.
+Aragorn|Their tracks lead away from the battle. Into Fangorn!
+Pippin|It’s talking, Merry. The tree is talking!
+Treebeard|Tree? I am no tree! I am an Ent.
 -
-Frodo|There are dead faces in the water.
+Sam|There are dead things! Dead faces in the water!
 Gollum|Don’t follow the lights.
-Sam|Get down! It’s a Black Rider, on wings!
-Gimli|Gandalf! We thought you were dead.
-Gandalf|I have been sent back to finish my task.
+Gollum|Wraiths! Wraiths on wings!
+Aragorn|It cannot be. You fell.
+Gandalf|I’ve been sent back until my task is done.
 -
-Wormtongue|Why should we welcome you, Gandalf Stormcrow?
+Théoden|Why should I welcome you, Gandalf Stormcrow?
+Wormtongue|Late is the hour in which this conjurer chooses to appear.
+Gandalf|Breathe the free air again, my friend.
 Théoden|Dark have been my dreams of late.
-Gandalf|Then wake, my friend, and take up your sword.
 -
-Sam|Well, that’s that. We’ll never get past.
-Frodo|I have to try, Sam.
+Sam|That’s it, then. We can’t get past that.
+Frodo|I do not ask you to come with me, Sam.
 Gollum|There’s another way. More secret. A dark way.
 -
 Gollum|What’s taters, precious?
 Sam|Boil ’em, mash ’em, stick ’em in a stew.
-Faramir|So this is what you carry. The Ring of Power.
-Frodo|Please. It has to be destroyed.
+Faramir|The Ring of Power, within my grasp.
+Sam|We’ve got to destroy it! That’s where we’re going.
 -
 Treebeard|The Ents will not go to war.|fangorn
-Pippin|But you’re part of this world, aren’t you?
+Merry|But you’re part of this world, aren’t you?
 Haldir|Elves and Men were allies once. We come to honour that.
-Gimli|What’s happening? I can’t see over this wall!
-Legolas|Shall I find you a box?
+Gimli|What’s happening out there?
+Legolas|Shall I describe it to you? Or find you a box?
 Théoden|So it begins.
-Aragorn|Look to the east. Gandalf has come!
+Gandalf|Théoden King stands alone.
+Éomer|Not alone. Rohirrim!
 -
-Treebeard|My trees! Many of them were my friends.
+Treebeard|Many of these trees were my friends.
 Treebeard|A wizard should know better!
-Merry|Look at that! All of Isengard is under water.
+Treebeard|Break the dam! Release the river!
 Pippin|The salted pork is particularly good.
 -
 Frodo|I can’t do this, Sam.
 Sam|There’s some good in this world, Mr. Frodo, and it’s worth fighting for.
-Faramir|I think we understand each other now, Frodo.
-Faramir|You are free to go.
+Faramir|I think at last we understand one another, Frodo Baggins.
 -
-Gandalf|What did you see in that stone, Pippin?
-Pippin|A white tree, on fire. And he saw me!
-Aragorn|Then Minas Tirith will be attacked next.
+Gandalf|What did you see, Pippin?
+Pippin|A white tree, in a courtyard of stone. It was dead.
+Pippin|I saw him! He asked me my name.
+Gandalf|Then Sauron will strike at Minas Tirith.
 -
 Denethor|The rule of Gondor is mine, and no one else’s.
-Gandalf|Climb up there, Pippin. Light that beacon!
-Pippin|It’s lit! They’ll see it for miles!
-Aragorn|Gondor calls for aid!
+Pippin|I’m to climb up there and light the beacon?
+Gandalf|Hope is kindled.
+Aragorn|The beacons are lit! Gondor calls for aid.
 Théoden|And Rohan will answer.|edoras
 -
-Gollum|The fat hobbit ate all the bread, master.
-Sam|He’s lying! He wants to split us up!
-Frodo|Go home.
+Gollum|He took the bread! He’s always stuffing his face.
+Sam|That’s a filthy lie!
+Frodo|You can’t help me any more, Sam. Go home.
 -
-Elrond|This is Andúril. The broken sword is whole again.
-Elrond|Become who you were born to be.
-Aragorn|Then I will call on the Dead to fight for us.
+Elrond|Andúril, forged from the shards of Narsil.
+Elrond|Put aside the Ranger. Become who you were born to be.
 King of the Dead|The way is shut. It was made by those who are dead.
+Aragorn|I summon you to fulfil your oath.
 Éowyn|Ride with me, Merry.
 Merry|My lady!
 -
 Frodo|Sméagol? Where have you gone?
 Sam|Let him go, you filth!
-Sam|Wake up, Mr. Frodo. Please wake up.
-Sam|The Orcs have taken him. He’s still alive!
+Sam|Don’t go where I can’t follow.
+Sam|He’s alive! The Orcs have taken him.
 -
-Witch-king|No man can kill me.
+Théoden|Ride to ruin, and the world’s ending!
+Witch-king|You fool. No man can kill me.
 Éowyn|I am no man!
-Legolas|Did you see me bring down that Mûmak?
-Gimli|That still only counts as one!
-Pippin|Merry! I knew I’d find you.
+Gimli|One Mûmak? That still only counts as one!
+Merry|I knew you’d find me, Pip.
 -
-Gimli|I never thought I’d die next to an Elf.
-Legolas|How about next to a friend?
+Aragorn|A day may come when the courage of Men fails. But it is not this day!
+Gimli|Never thought I’d die fighting side by side with an Elf.
+Legolas|What about side by side with a friend?
 Gimli|Aye. I could do that.
-Aragorn|But it is not this day!
-Gandalf|His whole army is coming out. Now, Frodo, go!
+Aragorn|For Frodo.
 -
-Frodo|I can’t go any further, Sam.
+Sam|Do you remember the Shire, Mr. Frodo?
+Frodo|No, Sam. I can’t recall the taste of food.
 Sam|I can’t carry it for you, but I can carry you!
 Frodo|The Ring is mine.
 Gollum|Precious!
 Sam|Give me your hand, Mr. Frodo!
 Frodo|It’s gone. The Ring is gone, Sam.
 -
-Frodo|Gandalf! And everyone’s here!
-Gandalf|You did it, Frodo. It is over.
+Gandalf|Now come the days of the King.
+Aragorn|This day does not belong to one man, but to all.
 Aragorn|My friends, you bow to no one.
-Merry|Pip, the whole city is kneeling!
 -
-Sam|You can’t leave, Mr. Frodo.
-Frodo|We saved the Shire, Sam. But not for me.
 Gandalf|I will not say, do not weep, for not all tears are an evil.
+Frodo|We set out to save the Shire, Sam. But not for me.
+Sam|You can’t leave.
 Frodo|The last pages are for you, Sam.`};
 for(const s in TALK)TALK[s]=TALK[s].split('\n-\n').map(x=>x.split('\n').map(l=>l.split('|')));
 for(const s in ACT)ACT[s]=ACT[s].map(o=>Object.fromEntries(Object.entries(o).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
@@ -785,7 +798,7 @@ function terrain(){
 }
 /* ---------- overlay ---------- */
 const NS='http://www.w3.org/2000/svg',el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
-let saga='lotr',beat=0,prog=1,sel=null,playing=false,follow=true,speed=1,talk=0,talkT=0,hidden=new Set(),timer=0,anim=0;
+let saga='lotr',beat=0,prog=1,sel=null,playing=false,follow=true,speed=1,talk=0,talkT=0,timer=0,anim=0;
 $('faces').innerHTML='<clipPath id="disc"><circle r="11.6"/></clipPath><clipPath id="tile"><rect x="-11.6" y="-11.6" width="23.2" height="23.2" rx="3"/></clipPath>'+Object.entries(FACE).map(([k,d])=>`<symbol id="f-${k}" viewBox="-12 -12 24 24"><g clip-path="url(#${VILLAIN.has(k)?'tile':'disc'})">${d}</g></symbol>`).join('');
 $('beasts').innerHTML=Object.entries(BEASTS).map(([k,[w,h,d]])=>`<symbol id="b-${k}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" overflow="visible">${d}</symbol>`).join('');
 const beast=(e,k,x,y,w,h,left)=>{if(e.getAttribute('href')!=='#b-'+k)e.setAttribute('href','#b-'+k);e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('transform',left?`translate(${x+w} ${y}) scale(-1 1)`:`translate(${x} ${y})`)};
@@ -799,19 +812,19 @@ const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+
 const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,0);
 // the dead (and Gandalf, for a while) leave the map, and Azog only turns up at Weathertop once the company is past it; see where()
 // Bilbo sets out late: on the way to the Trollshaws he runs along behind the others and closes the gap at the end
-const chasing=()=>saga==='hobbit'&&beat===1&&prog<1&&!hidden.has('co');
+const chasing=()=>saga==='hobbit'&&beat===1&&prog<1;
 const chaser=()=>{const q=trips.hobbit.co[1],far=Math.max(100,Math.min(170,W*.19)),gap=prog<.8?far:far-(far-52*Z)*(prog-.8)/.2;return cut(q,Math.max(0,prog-gap/V.k/span(q))).at(-1)};
 const where=(k,pr=prog)=>{if(saga==='lotr'?(k==='bo'&&beat>11)||(k==='ga'&&beat>9&&beat<14):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&pr<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
 let RT={},TK={},TC={}; // routes, party faces, guest faces
 const BB=new Map(),ON={act:true,go:true,say:true,cr:true};
-try{Object.assign(ON,JSON.parse(localStorage.getItem('me-bub')))}catch{}
+try{Object.assign(ON,JSON.parse(localStorage.getItem('me-show')))}catch{}
 const arrived=()=>prog>=1;
 let Z=1; // size of characters and creatures: grows and shrinks with the zoom, more gently than the map itself
 // Faces never cover each other: heroes stand in rows, villains in rows below them, and groups that would touch step apart
 const STEP=34;
 function gather(X,Y,z,pr){const cl=[],add=(x,y,k,g)=>{const c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25*z)||(cl.push({x,y,x0:x,y0:y,k:[],g:[]}),cl.at(-1));k&&c.k.push(k);g&&c.g.push(g)};
- for(const k in TK){const w=hidden.has(k)?null:where(k,pr);if(w)add(X(w[0]),Y(w[1]),k)}
+ for(const k in TK){const w=where(k,pr);if(w)add(X(w[0]),Y(w[1]),k)}
  for(const g of guests()){const p=P[g[2]];add(X(p[1]),Y(p[2]),null,g)}return cl}
 function layout(c,z,ride){const all=c.only?c.only.map(m=>['co',m,null,NAME[m]]):[...c.k.flatMap(k=>{const b=ride(k);return onMap(saga,k,beat).filter(m=>!(m==='co'&&chasing())&&!(b&&DW.includes(m))).map(m=>[k,m,b,NAME[m]])}),...c.g.map(([m,n])=>['',m,null,n])],max=W<600?5:6;
  const split=l=>{const n=Math.ceil(l.length/max),o=[];for(let i=0;i<n;i++)o.push(l.slice(Math.ceil(i*l.length/n),Math.ceil((i+1)*l.length/n)));return o};
@@ -827,24 +840,43 @@ function stepApart(cl,z){for(let n=0;n<12;n++){let hit=false;for(const c of cl)i
 const group=(ks,f)=>{const m=new Map();for(const k of ks){const t=f(k);if(t)m.set(t,[...(m.get(t)||[]),k])}return[...m]};
 const dots=ks=>`<span>${ks.map(q=>`<i style="background:${PARTY[saga][q][1]}"></i>`).join('')}</span>`;
 const lines=g=>g.map(([t,k])=>`<p>${dots(k)}${t}</p>`).join('');
-// set either to true to bring those bubbles and their switch back: travel ("By Eagle to the Carrock"), actions ("Dodging boulders")
-const TRAVEL=false,ACTIONS=false;
-function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155],...beasts],done=arrived();
+// set to true to bring the action bubbles ("Dodging boulders") and their switch back
+const ACTIONS=false;
+// who a journey bubble is about: "Gandalf", "Merry and Pippin", "The Fellowship"
+const folk=ks=>{const n=ks.flatMap(k=>k==='co'?[...(chasing()?[]:['Bilbo']),...(beat===17?[]:['the Dwarves'])]:crew(saga,k,beat).map(m=>NAME[m]));if(ks.includes('bo'))return'The Fellowship';const t=n.length>4?n[0]+' and the others':n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0];return t[0].toUpperCase()+t.slice(1)};
+let going=false; // with reduced motion nobody is seen moving, so the journey bubbles get a moment of their own before the talking starts
+const make=(cls,html,style='')=>{const key=cls+saga+html;let b=BB.get(key);if(!b){const e=document.createElement('div');e.className='bub '+cls;e.style.cssText=style;e.innerHTML=html;$('bubs').append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}return[key,b]};
+// Journey bubbles stay still while people move: each gets one clear spot by its route for the whole trip, and a dotted line to whoever it is about
+let trail={key:''};
+function trails(){const J=GO[saga][beat],key=[saga,beat,chasing(),W,H,aim.k,aim.x,aim.y].join();if(trail.key===key&&trail.list.every(t=>BB.has(t.key)))return trail.list;
+ const v=aim,z=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,busy=[],own={},list=[],here=P[ST[saga][beat][1]];
+ for(let n=0;n<=12;n++){const cl=gather(X,Y,z,n/12);for(const c of cl)layout(c,z,k=>ON.cr&&trips[saga][k][beat]?.length>1?RIDE[saga][beat][k]:null);stepApart(cl,z);
+  for(const c of cl)busy.push([c.x-c.h-4,c.y-17*z-c.up-4,c.x+c.h+4,c.y+c.low+(c.up?34:19)*z,45]);for(const k in J){const p=where(k,n/12),c=cl.find(c=>c.k.includes(k));if(c||p)(own[k]??=[]).push(c?[c.x,c.y]:[X(p[0]),Y(p[1])])}}
+ {const x=X(here[1]),y=Y(here[2]);busy.push([x-60,y+17*z,x+60,y+17*z+30,20])}
+ if(ON.cr)for(const o of lairs().spots){const x=X(o.p[1])+o.l*z,y=Y(o.p[2])+o.t*z;busy.push([x,y,x+o.w*z,y+o.h*z,25])}
+ for(const[t,ks]of group(Object.keys(J),k=>J[k])){const[key,b]=make('go',`<b>${folk(ks)}</b>${t}`),me=own[ks[0]]||[[W/2,H/2]];let best=null,bc=1e9;
+  for(let y=6;y<=H-b.h-6;y+=10)for(let x=6;x<=W-b.w-6;x+=10){const R=[x,y,x+b.w,y+b.h];if((R[2]>W-68&&y<160)||list.some(o=>x<o.R[2]+8&&R[2]>o.R[0]-8&&y<o.R[3]+8&&R[3]>o.R[1]-8))continue;
+   let c=0;for(const p of me)c+=Math.hypot(Math.max(x-p[0],0,p[0]-R[2]),Math.max(y-p[1],0,p[1]-R[3]))/me.length;for(const q of busy)if(x<q[2]&&R[2]>q[0]&&y<q[3]&&R[3]>q[1])c+=q[4]*12;if(c<bc){bc=c;best=R}}
+  if(best)list.push({key,ks,R:best})}
+ return(trail={key,list}).list}
+function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155],...beasts],done=arrived()&&!going;
  const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.h:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
- const put=(cls,html,spots,style='')=>{const key=cls+saga+html;let b=BB.get(key);
-  if(!b){const e=document.createElement('div');e.className='bub '+cls;e.style.cssText=style;e.innerHTML=html;B.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}
+ const put=(cls,html,spots,style='')=>{const[key,b]=make(cls,html,style);
   for(const c of spots){if(!seen(c))continue;const g=c.k?17*Z+8:14,q=half(c)+9,tx=c.tx??c.x;
-   for(const[side,x,y]of[...[.5,.12,.88].flatMap(f=>{const u=['up',tx-b.w*f,c.y-g-b.h-(c.up||0)],d=['down',tx-b.w*f,c.y+g+(c.dn||0)];return c.flip?[d,['down',d[1],d[2]+22],u]:[u,d]}),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]]){
+   const at=[...[.5,.12,.88].flatMap(f=>{const u=['up',tx-b.w*f,c.y-g-b.h-(c.up||0)],d=['down',tx-b.w*f,c.y+g+(c.dn||0)];return c.flip?[d,['down',d[1],d[2]+22],u]:[u,d]}),['right',c.x+q,c.y-b.h/2],['left',c.x-q-b.w,c.y-b.h/2]];
+   for(const[side,x,y]of at){
     const v=side==='up'||side==='down',X=v?Math.max(4,Math.min(W-b.w-4,x)):x,R=[X,y,X+b.w,y+b.h];
     if(X<3||R[2]>W-3||y<3||R[3]>H-3||taken.some(t=>over(R,t))||cl.some(o=>over(R,[o.x-half(o),o.y-17*Z-(o.up||0),o.x+half(o),o.y+17*Z+(o.dn||0)])))continue;
     live.add(key);taken.push(R);box.push(R);b.e.className=`bub ${cls} ${side}`;b.e.style.transform=`translate(${X}px,${y}px)`;if(v)b.e.style.setProperty('--tx',Math.max(14,Math.min(b.w-14,tx-X)));else b.e.style.removeProperty('--tx');return[key,R]}}
   if(!cls.startsWith('say'))return;const c=spots[0];let best=null,bd=1e9; // quotes name their speaker, so they may float in the nearest gap
   for(let y=6;y<=H-b.h-6;y+=12)for(let x=6;x<=W-b.w-6;x+=12){const d=Math.hypot(x+b.w/2-c.x,y+b.h/2-c.y),R=[x,y,x+b.w,y+b.h];if(d<bd&&!taken.some(t=>over(R,t))&&!cl.some(o=>over(R,[o.x-half(o),o.y-17*Z-(o.up||0),o.x+half(o),o.y+17*Z+(o.dn||0)]))){bd=d;best=R}}
   if(!best)return;{live.add(key);taken.push(best);box.push(best);b.e.className=`bub ${cls} free`;b.e.style.transform=`translate(${best[0]}px,${best[1]}px)`}return[key,best]};
+ const lead=$('g-lead');lead.replaceChildren();
+ if(!done&&ON.go)for(const{key,ks,R}of trails()){const b=BB.get(key),c=cl.find(c=>c.k.includes(ks[0])&&!c.line),m=c?.items.find(q=>ks.includes(q.k)),w=c?0:where(ks[0]),x=c?c.x+(m?.x||0):w[0]*V.k+V.x,y=c?c.y+(m?.y||0):w[1]*V.k+V.y;live.add(key);taken.push(R);box.push(R);b.e.className='bub go free';b.e.style.transform=`translate(${R[0]}px,${R[1]}px)`;
+  const d=`M${Math.max(R[0]+12,Math.min(R[2]-12,x))} ${Math.max(R[1]+12,Math.min(R[3]-12,y))}L${x} ${y}`;el('path',{d,stroke:'#fff','stroke-width':5,opacity:.8},lead);el('path',{d,stroke:'#0d3b44','stroke-width':2.6,'stroke-dasharray':'1 6'},lead)}
  const order=[...cl].sort((a,b)=>Math.hypot(a.x-here[0],a.y-here[1])-Math.hypot(b.x-here[0],b.y-here[1]));
  if(!done&&ON.say)for(const c of order)if(c.line)put('say',`“${c.line}”<b>Bilbo</b>`,[c],voice('Bilbo'));
- if(TRAVEL&&!done&&ON.go)for(const c of order){const g=group(c.k,k=>c.line?null:J[k]);if(g.length)put('go',lines(g),[c])}
  const acts=[],shoo=()=>{if(!beasts.length)return false;for(const R of beasts.splice(0)){taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}return true}; // when space runs out, words may lie over a creature, but it stays put
  let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n);return n}; // room for the current place's name
  if(ACTIONS&&ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();let a=g.length&&put('act',lines(g),[c]);if(!a&&g.length&&Math.hypot(c.x-here[0],c.y-here[1])<=24&&shoo())a=put('act',lines(g),[c]);
@@ -855,7 +887,6 @@ function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),B=$('bubs'),A
  const q=TALK[saga][beat][talk],who=q&&speaker(q[0]);
  if(done&&ON.say&&q&&!sel){const c=cl.find(c=>c.at[who]!==undefined),at=q[2]&&P[q[2]],h=at?{x:at[1]*V.k+V.x,y:at[2]*V.k+V.y}:{x:here[0],y:here[1]};const dw=DW.find(m=>NAME[m]===who),guest=c?null:dw?[dw,PARTY.hobbit.co[1]]:!Object.values(CREW[saga]).flat().some(m=>NAME[m]===who)&&GUEST[q[0]],words=`“${q[1]}”<b>${q[0]}</b>`,say=()=>put(guest?'say guest':'say',guest?`${pic(guest[0],hue(q[0]))}<div>${words}</div>`:words,[c?{...c,tx:c.at[who],flip:c.below.has(who)}:cl.find(c=>Math.hypot(c.x-h.x,c.y-h.y)<20)||h],voice(q[0]));
   if(!say()&&!(shoo()&&say()))while(!say()&&acts.length){const[k,R]=acts.pop();live.delete(k);taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}} // speech wins when space is short
- if(TRAVEL&&done&&ON.go)for(const[t,ks]of group(Object.keys(J).filter(k=>!hidden.has(k)),k=>J[k])){const p=trips[saga][ks[0]][beat];put('go',lines([[t,ks]]),[.5,.35,.65,.2,.8].map(f=>{const e=cut(p,f).at(-1);return{x:e[0]*V.k+V.x,y:e[1]*V.k+V.y}}))}
  for(const[k,b]of BB)if(!live.has(k)){b.e.remove();BB.delete(k)}}
 function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChildren();RT={};TK={};
  Object.entries(PARTY[saga]).forEach(([k,[,c]],i,all)=>{const g=el('g',{class:'route'},$('g-routes')),edge=c==='#ffffff'?'#1c2a22':'#ffffff';
@@ -863,14 +894,14 @@ function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChild
 TK[k]={};for(const m of new Set([...CREW[saga][k],...(k==='ar'?['sam']:k==='le'?STAY:[])]))TK[k][m]=token(m,COL[m])});
  TC={};ST[saga].forEach((_,i)=>cast(saga,i).forEach(([m,n])=>TC[n]??=token(m,GUEST[n][1])))}
 function token(m,c){const t=el('g',{class:'tok'},$('g-toks')),edge=VILLAIN.has(m)?GREY:c==='#ffffff'?'#1c2a22':'#ffffff';VILLAIN.has(m)?el('rect',{x:-14.5,y:-14.5,width:29,height:29,rx:5,fill:c,stroke:edge,'stroke-width':2.5},t):el('circle',{r:15,fill:c,stroke:edge,'stroke-width':2.5},t);el('use',{href:'#f-'+m,x:-14,y:-14,width:28,height:28},t);return t}
-function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];r.g.style.display=hidden.has(k)?'none':'';
+function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];
  t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat)(S[i][0]===film?d:o).push(q);else if(i===beat){d.push(cut(q,prog));if(prog<1)n.push(q)}else if(S[i][0]===film)n.push(q)});
  r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',dstr(n));r.cas.setAttribute('d',dstr(d));r.done.setAttribute('d',dstr(d))}}
 // Each creature gets one fixed spot per scene, worked out for the view the scene settles in. It never depends on speech bubbles, so nothing hops about
 const size4=k=>Math.max(.75,Math.min(2.2,Math.sqrt(k/1.5)));
 const RING=[];for(let y=-320;y<=320;y+=8)for(let x=-320;x<=320;x+=8)RING.push([x,y,Math.hypot(x,y)]);RING.sort((a,b)=>a[2]-b[2]);
 let aim=null,lair={key:''};
-function lairs(){const key=[saga,beat,W,H,aim.k,aim.x,aim.y,[...hidden]].join();if(lair.key===key)return lair;
+function lairs(){const key=[saga,beat,W,H,aim.k,aim.x,aim.y].join();if(lair.key===key)return lair;
  const v=aim,z0=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,here=P[ST[saga][beat][1]],busy=[[W-62,0,W,155]],spots=[];
  const cl=gather(X,Y,z0,1);
  for(const c of cl)layout(c,z0,()=>null);stepApart(cl,z0);for(const c of cl)busy.push([c.x-c.f,c.y-17*z0,c.x+c.f,c.y+c.low+17*z0]);
@@ -955,7 +986,6 @@ const hue=n=>{const w=speaker(n),ks=Object.keys(CREW[saga]),has=l=>l.some(m=>NAM
 const ink=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),l=.2126*r+.7152*g+.0722*b;return 1.05/(l+.05)>(l+.05)/.055?'#ffffff':'#0d1512'};
 const voice=n=>`--c:${hue(n)};--t:${ink(hue(n))}`;
 const pic=(m,c)=>`<i ${VILLAIN.has(m)?'class="sq" ':''}style="background:${COL[m]||c}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#f-${m}" width="24" height="24"/></svg></i>`;
-const status=k=>{let s=null;for(let i=0;i<=beat;i++){const b=ST[saga][i],w=b[4][k];if(w){const z=w.at(-1);s=typeof z==='string'?P[z][0]:s}if(b[5]?.[k])s=b[5][k];else if(w&&typeof w.at(-1)==='string')s=P[w.at(-1)][0]}return s||'Not in the story yet'};
 function chrome(){const S=ST[saga],b=S[beat];for(const s of['hobbit','lotr'])$('s-'+s).setAttribute('aria-pressed',s===saga);
  $('films').innerHTML=Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<button data-f="${k}" aria-pressed="${k===b[0]}">${f[0]}</button>`).join('');
  $('scrub').max=S.length-1;$('scrub').value=beat;$('scrub').setAttribute('aria-valuetext',b[2]);$('prev').disabled=!beat;$('next').disabled=beat===S.length-1;for(const i of['prev','next'])$(i).style.opacity=$(i).disabled?.35:1;
@@ -964,28 +994,28 @@ function panel(top){const S=ST[saga],b=S[beat],B=$('body');
  if(sel){const p=P[sel],sc=[];for(const s in ST)ST[s].forEach((x,i)=>{if(x[1]===sel||Object.values(x[4]).some(w=>w.includes(sel)))sc.push([s,i,x])});
   B.innerHTML=`<button class="link" data-back>Back to the story</button><h2>${p[0]}</h2><p>${p[4]}</p>${p[5]?`<h3>Filmed in New Zealand</h3><p>${p[5]}</p>`:''}${sc.length?`<h3>Scenes here</h3>${sc.map(([s,i,x])=>`<button class="row" data-s="${s}" data-i="${i}"><span><b>${x[2]}</b><small>${FILMS[x[0]][0]}, ${FILMS[x[0]][1]}</small></span></button>`).join('')}`:'<p class="soft">Seen or spoken of in the films, but none of the travellers on this map stop here.</p>'}`}
  else{const f=S.map((x,i)=>[x,i]).filter(([x])=>x[0]===b[0]);
-  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p><div class="chat">${TALK[saga][beat].map(([n,t],i)=>{const k=Object.keys(CREW[saga]).find(k=>CREW[saga][k].some(m=>NAME[m]===speaker(n))),m=k&&CREW[saga][k].find(m=>NAME[m]===speaker(n));return`<button class="line" style="${voice(n)}" data-t="${i}" ${i===talk?'aria-current="true"':''}>${pic(m||GUEST[n][0],hue(n))}<span><b>${n}</b>${t}</span></button>`}).join('')}</div><h3>Where everyone is</h3>${Object.entries(PARTY[saga]).filter(([k])=>where(k,1)).map(([k,p])=>`<button class="row" id="party-${k}" data-p="${k}" aria-pressed="${!hidden.has(k)}">${pic(crew(saga,k,beat)[0],p[1])}<span><b>${title(saga,k,beat)}</b><small>${ACT[saga][beat][k]?ACT[saga][beat][k]+'<br>':''}${status(k)}</small>${crew(saga,k,beat).length>1?`<em>${crew(saga,k,beat).slice(1).map(m=>pic(m,p[1])).join('')}</em>`:''}</span><span>${hidden.has(k)?'Show':'Hide'}</span></button>`).join('')}
+  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p><div class="chat">${TALK[saga][beat].map(([n,t],i)=>{const k=Object.keys(CREW[saga]).find(k=>CREW[saga][k].some(m=>NAME[m]===speaker(n))),m=k&&CREW[saga][k].find(m=>NAME[m]===speaker(n));return`<button class="line" style="${voice(n)}" data-t="${i}" ${i===talk?'aria-current="true"':''}>${pic(m||GUEST[n][0],hue(n))}<span><b>${n}</b>${t}</span></button>`}).join('')}</div>
   <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
   ${WILD[saga][beat]?`<h3>Creatures in this scene</h3><div class="zoo">${WILD[saga][beat].map(([k,n])=>`<figure><svg viewBox="0 0 ${BEASTS[k][0]} ${BEASTS[k][1]}" aria-hidden="true"><use href="#b-${k}" width="${BEASTS[k][0]}" height="${BEASTS[k][1]}"/></svg><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
   <h3>Who’s who</h3><div class="who">${Object.entries(CREW[saga]).flatMap(([k,ms])=>ms.map(m=>`<figure>${pic(m,PARTY[saga][k][1])}<figcaption>${NAME[m]}</figcaption></figure>`)).join('')}${[...new Set(TALK[saga].flat().map(l=>speaker(l[0])))].filter(n=>GUEST[n]&&!Object.values(CREW[saga]).flat().some(m=>NAME[m]===n)).map(n=>`<figure>${pic(...GUEST[n])}<figcaption>${n}</figcaption></figure>`).join('')}</div>
-  <h3>Show on the map</h3><div class="opts">${[...(ACTIONS?[['act','Actions']]:[]),...(TRAVEL?[['go','Travel']]:[]),['say','Conversations'],['cr','Creatures']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
+  <h3>Show on the map</h3><div class="opts">${[...(ACTIONS?[['act','Actions']]:[]),['go','Journeys'],['say','Conversations'],['cr','Creatures']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
   <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
   <p class="soft" style="margin-top:18px">Unofficial fan map. Story follows the films, not the books; distances and routes are approximate. Conversations mix famous lines, quoted from memory, with lines written for this map.</p>`}
  if(top)B.scrollTop=0}
 function openPlace(id){stop();sel=id;chrome();panel(1);const p=P[id];const k=Math.max(V.k,1.5);flyTo({k,x:W/2-p[1]*k,y:H/2-p[2]*k},800)}
 function stop(){playing=false;clearTimeout(timer);chrome()}
 // speak the lines one after another, then let autoplay move on
-function sayFrom(i){clearTimeout(talkT);clearTimeout(timer);const T=TALK[saga][beat];talk=i;document.querySelectorAll('.line').forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));draw();
+function sayFrom(i){going=false;clearTimeout(talkT);clearTimeout(timer);const T=TALK[saga][beat];talk=i;document.querySelectorAll('.line').forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));draw();
  const on=ON.say,ms=(on?1500+T[i][1].length*48:2800+ST[saga][beat][3].length*32)/speed;
  if(on&&i<T.length-1)talkT=setTimeout(()=>sayFrom(i+1),ms);
  else if(playing)timer=setTimeout(()=>{if(!playing)return;beat>=ST[saga].length-1?stop():show(beat+1)},ms+(on?900/speed:0))}
 function show(i,o={}){clearTimeout(talkT);talk=0;const S=ST[saga];beat=Math.max(0,Math.min(S.length-1,i));sel=null;clearTimeout(timer);cancelAnimationFrame(anim);chrome();panel(1);
  try{localStorage.setItem('me-map',JSON.stringify([saga,beat]))}catch{}
  const done=()=>sayFrom(0);
- if(follow&&!o.still){const q=[pt(S[beat][1])];for(const k in trips[saga])if(!hidden.has(k)&&trips[saga][k][beat]&&!S[beat][6]?.includes(k))q.push(...trips[saga][k][beat]);for(const g of cast(saga,beat))q.push(pt(g[2]));for(const w of WILD[saga][beat]||[])if(Array.isArray(w[3])){const[a,b]=warp(w[3]);q.push([a-20,b],[a+40,b])}const x=q.map(p=>p[0]),y=q.map(p=>p[1]);const v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),W<600?2.7:3.2);if(W<600&&q[0][0]*v.k+v.x>W-110)v.x-=28;v.k=Math.max(kmin,v.k);aim={...v};flyTo(v)}else aim={...V};
- if(calm.matches||o.jump){prog=1;routes();draw();done();return}
- const far=Math.max(0,...Object.entries(trips[saga]).map(([k,t])=>t[beat]&&!S[beat][6]?.includes(k)?span(t[beat]):0)),t0=performance.now(),ms=far?Math.min(11000,5000+far*8):1200;prog=0;let t=0,last=t0;const f=n=>{t=Math.min(1,t+Math.max(0,n-last)*speed/ms);last=n;prog=t<.5?2*t*t:1-2*(1-t)*(1-t);routes();draw();t<1?anim=requestAnimationFrame(f):done()};f(t0)}
-const setSaga=(s,i=0,o)=>{if(s!==saga){saga=s;hidden.clear();buildParties()}show(i,o)};
+ if(follow&&!o.still){const q=[pt(S[beat][1])];for(const k in trips[saga])if(trips[saga][k][beat]&&!S[beat][6]?.includes(k))q.push(...trips[saga][k][beat]);for(const g of cast(saga,beat))q.push(pt(g[2]));for(const w of WILD[saga][beat]||[])if(Array.isArray(w[3])){const[a,b]=warp(w[3]);q.push([a-20,b],[a+40,b])}const x=q.map(p=>p[0]),y=q.map(p=>p[1]);const v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),W<600?2.7:3.2);if(W<600&&q[0][0]*v.k+v.x>W-110)v.x-=28;v.k=Math.max(kmin,v.k);aim={...v};flyTo(v)}else aim={...V};
+ if(calm.matches||o.jump){prog=1;going=ON.go&&!o.jump&&Object.keys(GO[saga][beat]).length>0;routes();draw();if(going)talkT=setTimeout(done,3500/speed);else done();return}going=false;
+ const far=Math.max(0,...Object.entries(trips[saga]).map(([k,t])=>t[beat]&&!S[beat][6]?.includes(k)?span(t[beat]):0)),t0=performance.now(),ms=far?Math.min(11000,Math.max(5000+far*8,2500+[...new Set(Object.values(GO[saga][beat]))].join('').length*45)):1200;prog=0;let t=0,last=t0;const f=n=>{t=Math.min(1,t+Math.max(0,n-last)*speed/ms);last=n;prog=t<.5?2*t*t:1-2*(1-t)*(1-t);routes();draw();t<1?anim=requestAnimationFrame(f):done()};f(t0)}
+const setSaga=(s,i=0,o)=>{if(s!==saga){saga=s;buildParties()}show(i,o)};
 $('s-hobbit').onclick=()=>{stop();setSaga('hobbit')};$('s-lotr').onclick=()=>{stop();setSaga('lotr')};
 $('films').onclick=e=>{const b=e.target.closest('button');if(b){stop();show(ST[saga].findIndex(x=>x[0]===b.dataset.f))}};
 $('prev').onclick=()=>{stop();show(beat-1)};$('next').onclick=()=>{stop();show(beat+1)};
@@ -993,10 +1023,10 @@ $('go').onclick=()=>{if(playing)return stop();playing=true;show(beat>=ST[saga].l
 const SPEEDS=[1,1.5,2,.5],setSpeed=v=>{speed=SPEEDS.includes(v)?v:1;const n=speed===.5?'½':speed;$('speed').textContent=n+'×';$('speed').setAttribute('aria-label',`Speed ${speed} times. Change speed`);$('speed').title='Change speed'};
 let saved=1;try{saved=+localStorage.getItem('me-speed')||1}catch{}
 setSpeed(saved);$('speed').onclick=()=>{setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]);try{localStorage.setItem('me-speed',speed)}catch{}};
-$('scrub').oninput=e=>{stop();show(+e.target.value,{jump:1})};
+$('scrub').oninput=e=>{const i=+e.target.value;stop();show(i,{jump:1})};
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('t'in d){sayFrom(+d.t)}else if('back'in d){sel=null;panel(1);draw()}else if(d.i){stop();setSaga(d.s,+d.i)}else if(d.p){hidden.has(d.p)?hidden.delete(d.p):hidden.add(d.p);panel();routes();draw();$('party-'+d.p).focus()}};
-$('body').onchange=e=>{if(e.target.id==='follow')follow=e.target.checked;const k=e.target.id.slice(3);if(e.target.id.startsWith('on-')){ON[k]=e.target.checked;try{localStorage.setItem('me-bub',JSON.stringify(ON))}catch{}draw()}};
+ if('t'in d){sayFrom(+d.t)}else if('back'in d){sel=null;panel(1);draw()}else if(d.i){stop();setSaga(d.s,+d.i)}};
+$('body').onchange=e=>{if(e.target.id==='follow')follow=e.target.checked;const k=e.target.id.slice(3);if(e.target.id.startsWith('on-')){ON[k]=e.target.checked;try{localStorage.setItem('me-show',JSON.stringify(ON))}catch{}draw()}};
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').toLowerCase(),q=$('q'),hits=$('hits');
 const seek=()=>{const v=fold(q.value.trim()),m=Object.entries(P).filter(([,p])=>fold(p[0]).includes(v)).sort((a,b)=>a[1][0].localeCompare(b[1][0]));hits.hidden=false;hits.innerHTML=m.length?m.map(([k,p])=>`<li><button data-k="${k}">${p[0]}</button></li>`).join(''):'<li><p>No place by that name.</p></li>'};
 q.oninput=seek;q.onfocus=seek;q.onkeydown=e=>{if(e.key==='Enter')hits.querySelector('button')?.click();if(e.key==='Escape')hits.hidden=true};
