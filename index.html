@@ -152,7 +152,7 @@ const P={
 const REG=[['Lindon',-275,-70,19],['The Shire',-30,55,20],['Eriador',170,95,30],['Angmar',310,-215,21],['Misty Mountains',455,40,19],['Mirkwood',632,30,24],['Rhovanion',800,60,28],['Sea of Rhûn',1000,208,18],['Rohan',455,415,28],['Gondor',500,625,30],['Mordor',890,620,32],['Ithilien',668,545,15],['White Mountains',215,585,18],['Enedwaith',170,400,22],['Belegaer',-160,470,32],['Bay of Belfalas',510,800,22],['Harad',800,860,30],['Grey Mountains',600,-265,18],['Rhûn',1090,60,28],['Umbar',650,935,20],['Blue Mountains',-235,-170,16]];
 const PARTY={ // key: [name, colour]
  hobbit:{co:['Bilbo and Thorin’s company','#c8102e'],ga:['Gandalf','#ffffff'],le:['Legolas and Tauriel','#f4b41a'],az:['Azog the Defiler','#231c2b']},
- lotr:{fr:['Frodo and Sam','#c8102e'],ar:['Aragorn, Legolas and Gimli','#1f49a8'],ga:['Gandalf','#ffffff'],me:['Merry','#f4b41a'],pi:['Pippin','#7b2d91']}};
+ lotr:{fr:['Frodo and Sam','#c8102e'],ar:['Aragorn, Legolas and Gimli','#1f49a8'],ga:['Gandalf','#ffffff'],me:['Merry','#f4b41a'],pi:['Pippin','#7b2d91'],bo:['Boromir','#1e7a46']}};
 // portraits, drawn in a 24-unit circle centred on 0,0
 const face=(skin,y=1)=>`<ellipse cy="${y}" rx="5.2" ry="6" fill="${skin}"/>`,eyes=(c='#2a1a14',y=1)=>`<circle cx="-2.1" cy="${y}" r=".85" fill="${c}"/><circle cx="2.1" cy="${y}" r=".85" fill="${c}"/>`,
  body=(c,d)=>`<path d="M-11 13C-10 7-5 6 0 6s10 1 11 7z" fill="${c}"/><path d="M-3 6L0 10 3 6z" fill="${d}"/>`,
@@ -176,6 +176,7 @@ const dwarf=(o)=>`<path d="M-7.5 9C-9-2-7-9 0-9S9-2 7.5 9z" fill="${o.back||o.ha
  +(o.top===''?'':`<path d="${o.top||'M-6.2 2C-7.5-6-3.5-8.8 0-8.8S7.5-6 6.2 2C5.5-2 4-4.2 0-4.4-4-4.2-5.5-2-6.2 2z'}" fill="${o.hair}"/>`)+(o.x||'');
 const tie=(x,y,c='#d9b24a')=>`<path d="M${x-1} ${y}h2" stroke="${c}" stroke-width="1.3"/>`;
 Object.assign(FACE,{
+ bo:'<path d="M-6.8 7C-8-2-6-9 0-9s8 7 6.8 16z" fill="#7d5228"/>'+body('#5b2230','#8b8f94')+'<path d="M-9.5 8Q-5 5-2.5 8.500L-4 11zM9.500 8Q5 5 2.500 8.500L4 11z" fill="#4a3a2e"/>'+face('#e8bd98')+'<path d="M-5.200 2q.3 6 5.200 6t5.200-6Q3 3.400 0 2.900-3 3.400-5.200 2z" fill="#a06c38"/><path d="M-1.500 4.700h3" stroke="#a65f4c" stroke-width=".9"/>'+eyes('#4a6b7a',.2)+'<path d="M-5.700 2C-6.500-5-3-7.500 0-7.500S6.500-5 5.700 2C5-1.500 3.500-4 .5-5-3-4-5-1.500-5.700 2z" fill="#94632f"/><path d="M3 9.500q3.500 2.500 6-2" stroke="#f1ead8" stroke-width="2" fill="none"/>',
  sam:body('#8a6a3a','#e8dcc0')+ears(HOB)+`<ellipse cy="1.3" rx="5.9" ry="6.1" fill="${HOB}"/>`+eyes('#3b5a2a')+smile+curls('#b98a45','#e0b872')+'<path d="M-8 13L-4.5 6.5M8 13L4.5 6.5" stroke="#4a2f1a" stroke-width="1.6"/>',
  gimli:dwarf({hair:'#8f3d1b',beard:'fork',coat:'#5a3a2a',mo:'#a84c22',top:'',x:'<path d="M-6.6-1.5C-7-7-4-9.5 0-9.5S7-7 6.6-1.5L5-2.8H-5z" fill="#7d838b"/><path d="M-6.6-3h13.2M0-9.5v7" stroke="#d9b24a" stroke-width="1.3"/>'+tie(-4.5,10)+tie(4.5,10)}),
  tauriel:'<path d="M-6.8 11C-8.5-1-6-9 0-9s8.5 8 6.8 20z" fill="#b5441c"/>'+body('#3e6b4a','#6f8f5e')+ears('#f6d5b5',1)+face('#f6d5b5')+eyes('#3b6b2f')+'<path d="M-1.6 4.3q1.6 1 3.2 0" fill="none" stroke="#b04a44" stroke-width="1"/><path d="M-5.7 3C-6.5-5-3-7.5 0-7.5S6.5-5 5.7 3C5.3-1 3.5-4 0-5.5-3.5-4-5.3-1-5.7 3z" fill="#c9551f"/><path d="M-6 10V1M6 10V1" stroke="#e58246" stroke-width=".8"/>',
@@ -192,11 +193,11 @@ Object.assign(FACE,{
  bifur:dwarf({hair:'#1f1c1e',beard:'full',coat:'#6a5a34',bc:'#3a3638',back:'#5a565a',x:'<path d="M-1.3-8.5h2.6l1.7 4.3q-3 1.5-6 0z" fill="#aab1b9" stroke="#59636f" stroke-width=".5"/><path d="M-3 6v5M3 6v5" stroke="#d5d8da" stroke-width="1"/>'}),
  bofur:dwarf({hair:'#3f2a1e',beard:'short',coat:'#7a5a3a',top:'M-5.8-2.5C-6-8-3-9.8 0-9.8S6-8 5.8-2.5L11-4.5 9 1.5 5.8-.5Q0-4-5.8-.5L-9 1.5-11-4.5z',x:'<path d="M-5.8-2.2Q0-5 5.8-2.2" stroke="#d8c3a0" stroke-width="1.5" fill="none"/><path d="M-3.8 4.3l-2.5 1.5M3.8 4.3l2.5 1.5" stroke="#3f2a1e" stroke-width="1.2"/>'}).replace('fill="#3f2a1e"/><path d="M-5.8','fill="#7d5a3c"/><path d="M-5.8'),
  bombur:dwarf({hair:'#b34d1d',beard:'none',coat:'#4f6b3f',wide:7.3,x:'<path d="M-6.5 3C-9 13 9 13 6.5 3" fill="none" stroke="#c96227" stroke-width="2.6"/><path d="M-4 4Q-2 2.4 0 3.5 2 2.4 4 4 2 5 0 4.5-2 5-4 4z" fill="#c96227"/>'+tie(-5.5,8)+tie(5.5,8)})});
-const NAME={fr:'Frodo',sam:'Sam',ar:'Aragorn',legolas:'Legolas',gimli:'Gimli',ga:'Gandalf',me:'Merry',pi:'Pippin',co:'Bilbo',thorin:'Thorin',balin:'Balin',dwalin:'Dwalin',fili:'Fíli',kili:'Kíli',dori:'Dori',nori:'Nori',ori:'Ori',oin:'Óin',gloin:'Glóin',bifur:'Bifur',bofur:'Bofur',bombur:'Bombur',le:'Legolas',tauriel:'Tauriel',az:'Azog'};
+const NAME={fr:'Frodo',sam:'Sam',ar:'Aragorn',legolas:'Legolas',gimli:'Gimli',ga:'Gandalf',me:'Merry',pi:'Pippin',bo:'Boromir',co:'Bilbo',thorin:'Thorin',balin:'Balin',dwalin:'Dwalin',fili:'Fíli',kili:'Kíli',dori:'Dori',nori:'Nori',ori:'Ori',oin:'Óin',gloin:'Glóin',bifur:'Bifur',bofur:'Bofur',bombur:'Bombur',le:'Legolas',tauriel:'Tauriel',az:'Azog'};
 FACE.legolas=FACE.le;
 const DW=['balin','dwalin','fili','kili','dori','nori','ori','oin','gloin','bifur','bofur','bombur'],STAY=['kili','fili','oin','bofur'];
 // full membership; the first is the leader. The twelve in DW show in the panel only, to keep the map readable
-const CREW={hobbit:{co:['co','thorin',...DW],ga:['ga'],le:['le','tauriel'],az:['az']},lotr:{fr:['fr','sam'],ar:['ar','legolas','gimli'],ga:['ga'],me:['me'],pi:['pi']}};
+const CREW={hobbit:{co:['co','thorin',...DW],ga:['ga'],le:['le','tauriel'],az:['az']},lotr:{fr:['fr','sam'],ar:['ar','legolas','gimli'],ga:['ga'],me:['me'],pi:['pi'],bo:['bo']}};
 // who is really with each party in a given scene
 const crew=(s,k,i)=>{const all=CREW[s][k];
  if(s==='lotr'){if(k==='ar'&&i<6)return i===5?['ar','sam']:['ar'];if(k==='fr'&&i===5)return['fr']}
@@ -229,12 +230,12 @@ const ST={hobbit:[
  ['fotr','bree','The Prancing Pony','Gandalf is not there. The Ring slips onto Frodo’s finger in the crowded inn, and the Nazgûl feel it. A Ranger called Strider hides the hobbits and leads them into the wild.',{fr:['bree'],me:['bree'],pi:['bree'],ar:['bree']}],
  ['fotr','weathertop','A knife in the dark','Five Ringwraiths climb the ruined watchtower. Frodo puts on the Ring and the Witch-king stabs him with a Morgul blade. Strider drives them off with fire.',{fr:['weathertop'],me:['weathertop'],pi:['weathertop'],ar:['weathertop']}],
  ['fotr','rivendell','Flight to the ford','Arwen rides for Rivendell with the dying Frodo, all nine Riders behind her, and calls up the river to sweep them away. Gandalf escapes from Orthanc on the back of an Eagle.',{fr:['trolls','rivendell'],me:['trolls','rivendell'],pi:['trolls','rivendell'],ar:['trolls','rivendell'],ga:[[360,180],'rivendell']}],
- ['fotr','rivendell','The Council of Elrond','The Ring can only be destroyed in Mount Doom. As everyone argues, Frodo says he will take it. Eight others join him: Sam, Merry, Pippin, Gandalf, Aragorn, Legolas, Gimli and Boromir.',{}],
- ['fotr','caradhras','The pass of Caradhras','Saruman’s crows are watching the south, so the Fellowship tries the mountain. His voice on the wind brings the snow down on them. Frodo chooses the other road: the Mines.',Object.fromEntries(['fr','ar','ga','me','pi'].map(k=>[k,[[365,50],'caradhras']]))],
- ['fotr','moria','The bridge of Khazad-dûm','Moria is a tomb. The Fellowship fights Goblins and a cave troll beside Balin’s grave, then runs for the bridge. Gandalf breaks it under the Balrog, and is pulled down after it.',Object.fromEntries(['fr','ar','ga','me','pi'].map(k=>[k,['moria']])),{ga:'Fallen with the Balrog'}],
- ['fotr','lorien','The mirror of Galadriel','The survivors rest in the golden wood. Frodo sees the Shire burning in Galadriel’s mirror and offers her the Ring. She refuses it, and sends them down the river with gifts.',{fr:['lorien'],ar:['lorien'],me:['lorien'],pi:['lorien']}],
- ['fotr','amonhen','The breaking of the Fellowship','Boromir tries to take the Ring, then dies defending Merry and Pippin from the Uruk-hai. The two hobbits are carried off. Frodo leaves for Mordor alone, except that Sam will not let him.',Object.fromEntries(['fr','ar','me','pi'].map(k=>[k,[[545,220],[590,335],'amonhen']]))],
- ['ttt','emynmuil','The taming of Sméagol','Frodo and Sam are walking in circles. They catch Gollum creeping down a cliff after them. Frodo pities him, takes his oath, and makes him their guide.',{fr:['emynmuil']}],
+ ['fotr','rivendell','The Council of Elrond','The Ring can only be destroyed in Mount Doom. As everyone argues, Frodo says he will take it. Eight others join him: Sam, Merry, Pippin, Gandalf, Aragorn, Legolas, Gimli and Boromir.',{bo:['rivendell']}],
+ ['fotr','caradhras','The pass of Caradhras','Saruman’s crows are watching the south, so the Fellowship tries the mountain. His voice on the wind brings the snow down on them. Frodo chooses the other road: the Mines.',Object.fromEntries(['fr','ar','ga','me','pi','bo'].map(k=>[k,[[365,50],'caradhras']]))],
+ ['fotr','moria','The bridge of Khazad-dûm','Moria is a tomb. The Fellowship fights Goblins and a cave troll beside Balin’s grave, then runs for the bridge. Gandalf breaks it under the Balrog, and is pulled down after it.',Object.fromEntries(['fr','ar','ga','me','pi','bo'].map(k=>[k,['moria']])),{ga:'Fallen with the Balrog'}],
+ ['fotr','lorien','The mirror of Galadriel','The survivors rest in the golden wood. Frodo sees the Shire burning in Galadriel’s mirror and offers her the Ring. She refuses it, and sends them down the river with gifts.',{fr:['lorien'],ar:['lorien'],me:['lorien'],pi:['lorien'],bo:['lorien']}],
+ ['fotr','amonhen','The breaking of the Fellowship','Boromir tries to take the Ring, then dies defending Merry and Pippin from the Uruk-hai. The two hobbits are carried off. Frodo leaves for Mordor alone, except that Sam will not let him.',Object.fromEntries(['fr','ar','me','pi','bo'].map(k=>[k,[[545,220],[590,335],'amonhen']]))],
+ ['ttt','emynmuil','The taming of Sméagol','Frodo and Sam are walking in circles. They catch Gollum creeping down a cliff after them. Frodo pities him, takes his oath, and makes him their guide.',{fr:['emynmuil']},{bo:'Died defending Merry and Pippin'}],
  ['ttt','fangorn','The Three Hunters','Aragorn, Legolas and Gimli chase the Uruk-hai across Rohan and find Éomer’s riders beside a pile of burning Orcs. But Merry and Pippin got away, into Fangorn and the arms of Treebeard.',{ar:[[500,400],[420,375],'fangorn'],me:[[500,400],[420,375],'fangorn'],pi:[[500,400],[420,375],'fangorn']}],
  ['ttt','marshes','The passage of the marshes','Gollum leads the hobbits through a bog full of dead faces and small lights. Frodo falls in, and Gollum pulls him out. A Nazgûl passes overhead on a winged beast.',{fr:['marshes']}],
  ['ttt','edoras','The king of the Golden Hall','Gandalf, sent back as the White, meets the hunters in Fangorn and rides with them to Edoras. He breaks Saruman’s hold on King Théoden, and Wormtongue is thrown out.',{ga:['lorien',[450,280],'fangorn','edoras'],ar:['edoras']}],
@@ -278,11 +279,11 @@ lotr:[
  {'fr me pi':'Hiding from the Nazgûl',ar:'Guarding the hobbits',ga:'Held prisoner by Saruman'},
  {fr:'Stabbed by the Witch-king','me pi':'Trying to shield Frodo',ar:'Fighting Ringwraiths with fire',ga:'Held prisoner by Saruman'},
  {fr:'Racing Arwen’s horse to the ford','ar me pi':'Following to Rivendell',ga:'Escaping on an Eagle'},
- {fr:'Volunteering to take the Ring','ar ga me pi':'Joining the Fellowship'},
- {'fr ar ga me pi':'Struggling through the snow'},
- {'fr ar me pi':'Running for the bridge',ga:'Holding off the Balrog'},
- {fr:'Looking into Galadriel’s mirror','ar me pi':'Mourning Gandalf'},
- {fr:'Slipping away by boat',ar:'Fighting the Uruk-hai','me pi':'Captured by Uruk-hai'},
+ {fr:'Volunteering to take the Ring','ar ga me pi':'Joining the Fellowship',bo:'Warning them about Mordor'},
+ {'fr ar ga me pi bo':'Struggling through the snow'},
+ {'fr ar me pi bo':'Running for the bridge',ga:'Holding off the Balrog'},
+ {fr:'Looking into Galadriel’s mirror','ar me pi bo':'Mourning Gandalf'},
+ {fr:'Slipping away by boat',ar:'Fighting the Uruk-hai','me pi':'Captured by Uruk-hai',bo:'Defending Merry and Pippin'},
  {fr:'Catching Gollum',ar:'Tracking the Uruk-hai','me pi':'Carried off by Uruk-hai'},
  {fr:'Following Gollum',ar:'Searching for the hobbits','me pi':'Meeting Treebeard'},
  {fr:'Crossing the marshes',ar:'Searching Fangorn','me pi':'Riding on Treebeard'},
@@ -312,8 +313,8 @@ const GO={hobbit:{
 lotr:{
  1:{ga:'Riding to Minas Tirith and back'},2:{'fr me pi':'On foot to the ferry',ga:'Riding to Isengard'},3:{'fr me pi':'On foot to Bree'},
  4:{'fr ar me pi':'On foot to Weathertop'},5:{fr:'On horseback with Arwen','ar me pi':'On foot to Rivendell',ga:'By Eagle to Rivendell'},
- 7:{'fr ar ga me pi':'On foot up Caradhras'},8:{'fr ar ga me pi':'On foot to Moria'},9:{'fr ar me pi':'On foot to Lothlórien'},
- 10:{'fr ar me pi':'By boat down the Anduin'},11:{fr:'On foot into Emyn Muil'},12:{ar:'Running across Rohan','me pi':'Carried by Uruk-hai'},
+ 7:{'fr ar ga me pi bo':'On foot up Caradhras'},8:{'fr ar ga me pi bo':'On foot to Moria'},9:{'fr ar me pi bo':'On foot to Lothlórien'},
+ 10:{'fr ar me pi bo':'By boat down the Anduin'},11:{fr:'On foot into Emyn Muil'},12:{ar:'Running across Rohan','me pi':'Carried by Uruk-hai'},
  13:{fr:'On foot behind Gollum'},14:{ga:'Riding Shadowfax to Edoras',ar:'Riding to Edoras'},15:{fr:'On foot to the Black Gate'},
  16:{fr:'On foot into Ithilien'},17:{ar:'Riding to Helm’s Deep',ga:'Riding Shadowfax to battle'},18:{'me pi':'Carried by Treebeard'},
  19:{fr:'Marched to Osgiliath'},20:{'ar ga me pi':'Riding back to Edoras'},21:{'ga pi':'Riding Shadowfax to Minas Tirith'},
@@ -327,7 +328,7 @@ lotr:[['Turning point','Frodo inherits the Ring'],['Discovery','It is the One Ri
 const ICON={Meeting:'M7 11a3 3 0 100-6 3 3 0 000 6zm10 0a3 3 0 100-6 3 3 0 000 6zM1 20c0-5 3-7 6-7s4 1 5 3c1-2 2-3 5-3s6 2 6 7z',Discovery:'M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z',Escape:'M2 9c4-3 7-2 10 2 3-4 6-5 10-2-4 0-6 2-7 5l-3 5-3-5C8 11 6 9 2 9z',Danger:'M12 2l11 20H1zm-1.3 7l.5 7h1.6l.5-7zm1.3 8.3a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z',Victory:'M2 7l5 4 5-8 5 8 5-4-2 13H4z','Turning point':'M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a5 5 0 110 10 5 5 0 010-10z',Farewell:'M11 2v13H4zM13 5l7 10h-7zM2 17h20l-4 5H6z'};
 // a short line from each scene: [speaker, line, party key if the speaker has a token]
 const SAY={hobbit:[['Bilbo','I’m going on an adventure!','co'],['Gandalf','The dawn will take you all!','ga'],['Gandalf','Small acts of kindness and love.','ga'],['Bilbo','What have I got in my pocket?','co'],['Thorin','I have never been so wrong in all my life.','co'],['Beorn','I don’t like Dwarves.'],['Bilbo','That’s a good name. Sting.','co'],null,['Sauron','There is no light, wizard, that can defeat darkness.'],['Smaug','I am fire. I am death.'],['Bilbo','What have we done?','co'],['Saruman','Leave Sauron to me.'],['Thorin','I will not part with a single coin.'],['Thorin','If more people valued home above gold, this world would be a merrier place.','co'],['Bilbo','He was my friend.','co']],
-lotr:[['Bilbo','I don’t know half of you half as well as I should like.'],['Gandalf','Is it secret? Is it safe?','ga'],['Frodo','Get off the road!','fr'],['Strider','Are you frightened?','ar'],['Merry','Tomatoes, sausages, nice crispy bacon.','me'],['Arwen','If you want him, come and claim him!'],['Boromir','One does not simply walk into Mordor.'],['Frodo','We will go through the Mines.','fr'],['Gandalf','You shall not pass!','ga'],['Galadriel','Even the smallest person can change the course of the future.'],['Boromir','I would have followed you, my brother, my captain, my king.'],['Gollum','We swears to serve the master of the Precious.'],['Legolas','They’re taking the hobbits to Isengard!','ar'],['Gollum','Don’t follow the lights.'],['Théoden','Dark have been my dreams of late.'],['Gollum','There’s another way. More secret. A dark way.'],['Sam','Boil ’em, mash ’em, stick ’em in a stew.','fr'],['Théoden','So it begins.'],['Treebeard','A wizard should know better!'],['Sam','There’s some good in this world, Mr. Frodo, and it’s worth fighting for.','fr'],['Pippin','The salted pork is particularly good.','pi'],['Aragorn','Gondor calls for aid!','ar'],['Frodo','Go home.','fr'],['Elrond','Become who you were born to be.'],['Sam','Let him go, you filth!','fr'],['Éowyn','I am no man!'],['Aragorn','But it is not this day!','ar'],['Sam','I can’t carry it for you, but I can carry you!','fr'],['Aragorn','My friends, you bow to no one.','ar'],['Gandalf','I will not say, do not weep, for not all tears are an evil.','ga']]};
+lotr:[['Bilbo','I don’t know half of you half as well as I should like.'],['Gandalf','Is it secret? Is it safe?','ga'],['Frodo','Get off the road!','fr'],['Strider','Are you frightened?','ar'],['Merry','Tomatoes, sausages, nice crispy bacon.','me'],['Arwen','If you want him, come and claim him!'],['Boromir','One does not simply walk into Mordor.','bo'],['Frodo','We will go through the Mines.','fr'],['Gandalf','You shall not pass!','ga'],['Galadriel','Even the smallest person can change the course of the future.'],['Boromir','I would have followed you, my brother, my captain, my king.','bo'],['Gollum','We swears to serve the master of the Precious.'],['Legolas','They’re taking the hobbits to Isengard!','ar'],['Gollum','Don’t follow the lights.'],['Théoden','Dark have been my dreams of late.'],['Gollum','There’s another way. More secret. A dark way.'],['Sam','Boil ’em, mash ’em, stick ’em in a stew.','fr'],['Théoden','So it begins.'],['Treebeard','A wizard should know better!'],['Sam','There’s some good in this world, Mr. Frodo, and it’s worth fighting for.','fr'],['Pippin','The salted pork is particularly good.','pi'],['Aragorn','Gondor calls for aid!','ar'],['Frodo','Go home.','fr'],['Elrond','Become who you were born to be.'],['Sam','Let him go, you filth!','fr'],['Éowyn','I am no man!'],['Aragorn','But it is not this day!','ar'],['Sam','I can’t carry it for you, but I can carry you!','fr'],['Aragorn','My friends, you bow to no one.','ar'],['Gandalf','I will not say, do not weep, for not all tears are an evil.','ga']]};
 for(const s in ACT)ACT[s]=ACT[s].map(o=>Object.fromEntries(Object.entries(o).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i),pt=w=>typeof w==='string'?[P[w][1],P[w][2]]:w;
@@ -415,7 +416,7 @@ const mc=document.createElement('canvas').getContext('2d'),wide=(s,f)=>{mc.font=
 function widths(){PL.forEach(p=>p.w=wide(P[p.id][0],'700 16px Almendra,Georgia,serif'));RG.forEach(r=>r.w=wide(r.n,`italic ${r.s}px Almendra,Georgia,serif`))}
 const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=null;trips[s][k]=ST[s].map(b=>{const w=b[4][k];if(!w)return null;const q=smooth((last?[last]:[]).concat(w.map(pt)));last=q.at(-1);return q})}}
 const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+=Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0),g=L*t,i=Math.max(1,d.findIndex(v=>v>=g)),f=(g-d[i-1])/((d[i]-d[i-1])||1),a=q[i-1],b=q[i];return[...q.slice(0,i),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]]};
-const where=k=>{const t=trips[saga][k];if(t[beat])return cut(t[beat],prog).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
+const where=k=>{if(k==='bo'&&beat>10)return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],prog).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
 let RT={},TK={},evOff=false,evKey='';const BB=new Map(),ON={act:true,go:true,ev:true,say:true};
 try{Object.assign(ON,JSON.parse(localStorage.getItem('me-bub')))}catch{}
@@ -427,7 +428,7 @@ function drawEvent(){const e=$('evt'),v=EV[saga][beat],on=ON.ev&&!evOff&&!sel&&a
  e.hidden=!on;if(!on){evKey='';return null}
  if(evKey!==key){evKey=key;e.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[v[0]]}"/></svg><p><small>${v[0]}</small>${v[1]}</p><button id="evx" aria-label="Close pop-up">×</button>`;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
  return[0,0,e.offsetLeft+e.offsetWidth+4,e.offsetTop+e.offsetHeight+4]}
-function drawBubbles(cl,box,here){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155]],done=arrived(),ev=drawEvent();
+function drawBubbles(cl,box,here,hold){const live=new Set(),B=$('bubs'),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155]],done=arrived(),ev=drawEvent();
  if(ev){taken.push(ev);box.push(ev)}
  const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.h:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
@@ -443,7 +444,9 @@ function drawBubbles(cl,box,here){const live=new Set(),B=$('bubs'),A=ACT[saga][b
   if(best){live.add(key);taken.push(best);box.push(best);b.e.className='bub say free';b.e.style.transform=`translate(${best[0]}px,${best[1]}px)`}};
  const order=[...cl].sort((a,b)=>Math.hypot(a.x-here[0],a.y-here[1])-Math.hypot(b.x-here[0],b.y-here[1]));
  if(!done&&ON.go)for(const c of order){const g=group(c.k,k=>J[k]);if(g.length)put('go',lines(g),[c])}
- if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(g.length)put('act',lines(g),[c])}
+ let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n)}; // room for the current place's name
+ if(ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();if(g.length)put('act',lines(g),[c]);keep()}
+ keep();
  const q=SAY[saga][beat];
  if(done&&ON.say&&q&&!sel){const c=q[2]&&cl.find(c=>c.k.includes(q[2])),h={x:here[0],y:here[1]};put('say',`“${q[1]}”<b>${q[0]}</b>`,[c?{...c,tx:c.at[q[0]]??c.at[q[2]]}:cl.find(c=>Math.hypot(c.x-h.x,c.y-h.y)<20)||h])}
  if(done&&ON.go)for(const[t,ks]of group(Object.keys(J).filter(k=>!hidden.has(k)),k=>J[k])){const p=trips[saga][ks[0]][beat];put('go',lines([[t,ks]]),[.5,.35,.65,.2,.8].map(f=>{const e=cut(p,f).at(-1);return{x:e[0]*V.k+V.x,y:e[1]*V.k+V.y}}))}
@@ -461,13 +464,17 @@ function overlay(){
  const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);for(const m in TK[k])TK[k][m].style.display='none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25);c?c.k.push(k):cl.push({x,y,k:[k]})}
  for(const c of cl){let x=0;const f=c.k.flatMap((k,i)=>onMap(saga,k,beat).map((m,j)=>{x+=j?20:i?26:0;return[TK[k][m],x,m,k]}));c.h=x/2+17;c.at={};for(const[t,q,m,k]of f){c.at[k]??=c.x+q-x/2;c.at[NAME[m]]=c.x+q-x/2;t.style.display='';t.setAttribute('transform',`translate(${c.x+q-x/2} ${c.y})`)}box.push([c.x-c.h-1,c.y-17,c.x+c.h+1,c.y+17])}
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
- drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
  const score=p=>p.id===here?-2:p.r+(used.has(p.id)?0:1.5);
+ const spot=(p,x,y,on)=>{
+  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.h+5:10,o=c?20:10;
+  let ok=null;for(const[a,dx,dy]of[['middle',0,o+h-5],['start',m,5],['end',-m,5],['middle',0,-o-5],...(on&&c?[['start',-m,o+h-5],['end',m,o+h-5],['start',-m,-o-5],['end',m,-o-5]]:[])]){const l=a==='start'?x+dx:a==='end'?x+dx-w:x-w/2,b=[l-2,y+dy-h+4,l+w+2,y+dy+4];if(b[0]<2||b[2]>W-2||hit(b))continue;ok=[a,dx,dy];box.push(b);break}
+  return ok};
+ let held;const hold=()=>{const p=PL.find(p=>p.id===here),n=box.length;held=spot(p,X(p.x),Y(p.y),true);return box.length>n?box.at(-1):null};
+ drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)),hold);
  [...PL].sort((a,b)=>score(a)-score(b)).forEach(p=>{const x=X(p.x),y=Y(p.y),on=p.id===here,vis=x>-20&&x<W+20&&y>-20&&y<H+20;
   p.g.style.display=vis?'':'none';if(!vis)return;p.g.setAttribute('transform',`translate(${x} ${y})`);p.g.setAttribute('class','place'+(on?' here':used.has(p.id)?'':' off'));
-  const w=p.w*(on?1.25:1),h=on?22:18,c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<16),m=c?c.h+5:10,o=c?20:10;
-  let ok=null;for(const[a,dx,dy]of[['middle',0,o+h-5],['start',m,5],['end',-m,5],['middle',0,-o-5]]){const l=a==='start'?x+dx:a==='end'?x+dx-w:x-w/2,b=[l-2,y+dy-h+4,l+w+2,y+dy+4];if(b[0]<2||b[2]>W-2||hit(b))continue;ok=[a,dx,dy];box.push(b);break}
+  let ok=on&&held!==undefined?held:spot(p,x,y,on);const w=p.w*(on?1.25:1),h=on?22:18,o=cl.some(c=>Math.hypot(c.x-x,c.y-y)<16)?20:10;
   if(!ok&&on)ok=['middle',Math.max(w/2+6-x,Math.min(0,W-w/2-6-x)),o+h-5];p.t.style.display=ok?'':'none';if(ok){p.t.setAttribute('text-anchor',ok[0]);p.t.setAttribute('x',ok[1]);p.t.setAttribute('y',ok[2])}});
  for(const r of RG){const x=X(r.x),y=Y(r.y),b=[x-r.w/2,y-r.s,x+r.w/2,y+5],v=b[0]>0&&b[2]<W&&y>r.s&&y<H&&!hit(b);r.t.style.display=v?'':'none';if(v){box.push(b);r.t.setAttribute('x',x);r.t.setAttribute('y',y)}}
 }
