@@ -286,7 +286,7 @@ const BEASTS={
 const RIDE={hobbit:{1:{co:'pony',ga:'horse'},5:{'co ga':'eagle',az:'whitewarg'},6:{az:'whitewarg'},7:{bl:'warg',ga:'horse'},8:{bl:'warg',co:'barrel'},10:{co:'boat'},12:{bl:'warg',le:'horse',az:'whitewarg'},13:{ga:'horse'},14:{bl:'warg',le:'horse',az:'whitewarg'},11:{bl:'warg'},15:{co:'pony',ga:'horse'}},
 lotr:{1:{ga:'horse'},2:{ga:'horse'},5:{fr:'grey',ga:'eagle'},10:{'fr ar me pi bo':'boat'},14:{ga:'shadowfax',ar:'horse'},15:{ga:'shadowfax'},17:{ar:'horse',ga:'shadowfax'},18:{'me pi':'ent'},20:{'ar me pi':'horse',ga:'shadowfax'},21:{'ga pi':'shadowfax'},23:{me:'pony'},25:{me:'horse',ar:'ship'},26:{'ar me pi':'horse',ga:'shadowfax'},28:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},29:{'fr me pi':'pony',ga:'shadowfax'}}};
 // creatures standing in a scene: [kind, name, side of the place (-1 left, 1 right, 0 right above it), place if not the scene's own, 1 if they turn up only on arrival, 1 to stand close by]
-const WILD={hobbit:{0:[['pony','Ponies',-1]],1:[['trolls','Bert, Tom and William',1],['whitewarg','Azog’s white Warg',-1,'weathertop',1]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls'],['warg','Wargs',1]],3:[['giant','Stone giant',-1],['giant','Stone giant',1]],4:[['goblinking','The Great Goblin',0]],5:[['eagle','Great Eagles',1],['warg','Wargs',-1]],6:[['bear','Beorn as a bear',-1,0,0,1]],7:[['spider','Giant spiders',-1]],9:[['warg','Wargs',1]],10:[['smaug','Smaug',1]],11:[['smaug','Smaug',-1]],13:[['elk','Thranduil’s elk',1]],14:[['eagle','Great Eagles',1],['worm','A were-worm',-1]],15:[['pony','Bilbo’s pony',-1]]},
+const WILD={hobbit:{0:[['pony','Ponies',-1]],1:[['trolls','Bert, Tom and William',0],['whitewarg','Azog’s white Warg',-1,'weathertop',1]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls'],['warg','Wargs',1]],3:[['giant','Stone giant',-1],['giant','Stone giant',1]],4:[['goblinking','The Great Goblin',0]],5:[['eagle','Great Eagles',1],['warg','Wargs',-1]],6:[['bear','Beorn as a bear',-1,0,0,1]],7:[['spider','Giant spiders',-1]],9:[['warg','Wargs',1]],10:[['smaug','Smaug',1]],11:[['smaug','Smaug',-1]],13:[['elk','Thranduil’s elk',1]],14:[['eagle','Great Eagles',1],['worm','A were-worm',-1]],15:[['pony','Bilbo’s pony',-1]]},
 lotr:{0:[['pony','Ponies',-1]],2:[['rider','A Black Rider',1]],3:[['rider','The Black Riders',1]],4:[['rider','The Black Riders',1]],5:[['rider','The Black Riders',-1]],6:[['eagle','Gwaihir the Eagle',-1]],7:[['pony','Bill the pony',1],['crows','Crebain, Saruman’s spies',-1]],8:[['balrog','The Balrog',0],['watcher','The Watcher in the Water',-1],['troll','A cave troll',0]],12:[['ent','Treebeard',-1]],13:[['fellbeast','A fell beast',1]],14:[['shadowfax','Shadowfax',1]],15:[['troll','A Mordor troll',1]],16:[['mumak','A Mûmak',1]],17:[['horse','Horses of the Rohirrim',1]],18:[['ent','The Ents',-1]],19:[['fellbeast','A fell beast',1]],20:[['horse','Horses of Rohan',1]],21:[['shadowfax','Shadowfax',-1]],22:[['fellbeast','The Witch-king’s fell beast',1]],23:[['dead','The Army of the Dead',1],['horse','Horses of Rohan',-1]],24:[['shelob','Shelob',1]],25:[['mumak','Mûmakil',1],['fellbeast','The Witch-king’s fell beast',-1]],26:[['troll','A Mordor troll',1]],27:[['eagle','Great Eagles',1]],28:[['shadowfax','Shadowfax',-1]],29:[['pony','Ponies',1]]}};
 
 const speaker=n=>n==='Strider'?'Aragorn':n;
@@ -753,7 +753,7 @@ let saga='lotr',beat=0,prog=1,sel=null,playing=false,follow=true,speed=1,talk=0,
 $('faces').innerHTML='<clipPath id="disc"><circle r="11.6"/></clipPath><clipPath id="tile"><rect x="-11.6" y="-11.6" width="23.2" height="23.2" rx="3"/></clipPath>'+Object.entries(FACE).map(([k,d])=>`<symbol id="f-${k}" viewBox="-12 -12 24 24"><g clip-path="url(#${VILLAIN.has(k)?'tile':'disc'})">${d}</g></symbol>`).join('');
 $('beasts').innerHTML=Object.entries(BEASTS).map(([k,[w,h,d]])=>`<symbol id="b-${k}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" overflow="visible">${d}</symbol>`).join('');
 const beast=(e,k,x,y,w,h,left)=>{if(e.getAttribute('href')!=='#b-'+k)e.setAttribute('href','#b-'+k);e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('transform',left?`translate(${x+w} ${y}) scale(-1 1)`:`translate(${x} ${y})`)};
-const moved0=new Map(),pool=id=>{const L=[];let n=0;return{next(){return L[n]?(L[n].style.display='',L[n++]):(L[n++]=el('use',{},$(id)))},reset(){n=0},trim(){for(let i=n;i<L.length;i++)L[i].style.display='none'}}},rides=pool('g-rides'),wild=pool('g-wild');
+const pool=id=>{const L=[];let n=0;return{next(){return L[n]?(L[n].style.display='',L[n++]):(L[n++]=el('use',{},$(id)))},reset(){n=0},trim(){for(let i=n;i<L.length;i++)L[i].style.display='none'}}},rides=pool('g-rides'),wild=pool('g-wild');
 const PL=Object.entries(P).map(([id,p])=>{const g=el('g',{class:'place',tabindex:0,role:'button','aria-label':p[0]},$('g-places'));el('circle',{r:4.5},g);const t=el('text',{},g);t.textContent=p[0];g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlace(id)}});return{id,g,t,x:p[1],y:p[2],r:p[3]}});
 const RG=REG.map(([n,x,y,s])=>{const t=el('text',{class:'region','font-size':s,'text-anchor':'middle'},$('g-regions'));t.textContent=n;return{t,x,y,s,n}});
 const mc=document.createElement('canvas').getContext('2d'),wide=(s,f)=>{mc.font=f;return mc.measureText(s).width};
@@ -793,7 +793,7 @@ function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),B=$('bubs'),A
  const order=[...cl].sort((a,b)=>Math.hypot(a.x-here[0],a.y-here[1])-Math.hypot(b.x-here[0],b.y-here[1]));
  if(!done&&ON.say)for(const c of order)if(c.line)put('say',`“${c.line}”<b>Bilbo</b>`,[c],voice('Bilbo'));
  if(TRAVEL&&!done&&ON.go)for(const c of order){const g=group(c.k,k=>c.line?null:J[k]);if(g.length)put('go',lines(g),[c])}
- const acts=[],shoo=()=>{if(!beasts.length)return false;for(const R of beasts.splice(0)){taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}wild.reset();wild.trim();return true}; // when space runs out, words win over creatures
+ const acts=[],shoo=()=>{if(!beasts.length)return false;for(const R of beasts.splice(0)){taken.splice(taken.indexOf(R),1);box.splice(box.indexOf(R),1)}return true}; // when space runs out, words may lie over a creature, but it stays put
  let kept=false;const keep=()=>{if(kept)return;kept=true;const n=hold();if(n)taken.push(n);return n}; // room for the current place's name
  if(ACTIONS&&ON.act)for(const c of order){const g=group(c.k,k=>!done&&J[k]?null:A[k]);if(Math.hypot(c.x-here[0],c.y-here[1])>24)keep();let a=g.length&&put('act',lines(g),[c]);if(!a&&g.length&&Math.hypot(c.x-here[0],c.y-here[1])<=24&&shoo())a=put('act',lines(g),[c]);
   const drop=()=>{live.delete(a[0]);taken.splice(taken.indexOf(a[1]),1);box.splice(box.indexOf(a[1]),1)};
@@ -812,8 +812,24 @@ TK[k]={};for(const m of new Set([...CREW[saga][k],...(k==='ar'?['sam']:[])]))if(
 function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];r.g.style.display=hidden.has(k)?'none':'';
  t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat)(S[i][0]===film?d:o).push(q);else if(i===beat){d.push(cut(q,prog));if(prog<1)n.push(q)}else if(S[i][0]===film)n.push(q)});
  r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',dstr(n));r.cas.setAttribute('d',dstr(d));r.done.setAttribute('d',dstr(d))}}
+// Each creature gets one fixed spot per scene, worked out for the view the scene settles in. It never depends on speech bubbles, so nothing hops about
+const size4=k=>Math.max(.75,Math.min(2.2,Math.sqrt(k/1.5)));
+const RING=[];for(let y=-320;y<=320;y+=8)for(let x=-320;x<=320;x+=8)RING.push([x,y,Math.hypot(x,y)]);RING.sort((a,b)=>a[2]-b[2]);
+let aim=null,lair={key:''};
+function lairs(){const key=[saga,beat,W,H,aim.k,aim.x,aim.y,[...hidden]].join();if(lair.key===key)return lair;
+ const v=aim,z0=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,here=P[ST[saga][beat][1]],busy=[[W-62,0,W,155]],spots=[];
+ const width=ks=>ks.reduce((t,q,i)=>t+(i?26:0)+(onMap(saga,q,beat).length-1)*20,0)*z0;
+ const at=Object.keys(TK).filter(k=>!hidden.has(k)).map(k=>[k,where(k,1)]).filter(q=>q[1]).map(([k,w])=>[k,X(w[0]),Y(w[1])]);
+ for(const[k,x,y]of at){const n=width([k])/2+17*z0;busy.push([x-n,y-17*z0,x+n,y+17*z0])}
+ {const x=X(here[1]),y=Y(here[2]),e=at.filter(q=>Math.hypot(q[1]-x,q[2]-y)<25*z0).map(q=>q[0]),foes=e.filter(k=>k==='az'||k==='bl'),low=foes.length&&foes.length<e.length?34*z0:0,n=width(e)/2+17*z0,w=PL.find(p=>p.id===ST[saga][beat][1]).w*.625+3; // the group, its villains' row and the place name below
+  busy.push([x-n,y-17*z0,x+n,y+17*z0+low],[x-w,y+17*z0+low,x+w,y+20*z0+low+24])}
+ for(const[k,,side,at0,late,close]of WILD[saga][beat]||[]){const p=P[at0||ST[saga][beat][1]],x=X(p[1]),y=Y(p[2]),e=at.filter(q=>Math.hypot(q[1]-x,q[2]-y)<25*z0).map(q=>q[0]),half=Math.max(e.length?width(e)/2+20*z0:12,W<600||at0||close?0:104),[w,h,,px]=BEASTS[k];
+  let done=null;const put=(d,dx,dy,f)=>{const z=px*z0*(W<600?.85:1)*f,hh=z*h/w,l=(d?d<0?x-half-z:x+half:x-z/2)+dx,b=(d?y+14*z0:y-19*z0)+dy,R=[l,b-hh,l+z,b];if(R[0]<3||R[1]<3||R[2]>W-3||R[3]>H-3||busy.some(t=>R[0]<t[2]&&R[2]>t[0]&&R[1]<t[3]&&R[3]>t[1]))return false;done=R;return true};
+  put(side,0,0,1)||(side&&put(-side,0,0,1))||[1,.75,.55].some(f=>RING.some(([a,b])=>put(side,a,b,f)));
+  if(done){busy.push(done);spots.push({k,late,p,l:(done[0]-x)/z0,t:(done[1]-y)/z0,w:(done[2]-done[0])/z0,h:(done[3]-done[1])/z0})}}
+ return lair={key,spots}}
 function overlay(){
- Z=Math.max(.75,Math.min(2.2,Math.sqrt(V.k/1.5)));
+ Z=size4(V.k);aim??={...V};
  const box=[[W-62,0,W,155]],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
  for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
  const cl=[];for(const k in TK){const w=hidden.has(k)?null:where(k);for(const m in TK[k])TK[k][m].style.display='none';if(!w)continue;const x=X(w[0]),y=Y(w[1]),c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<25*Z);c?c.k.push(k):cl.push({x,y,k:[k]})}
@@ -828,10 +844,7 @@ function overlay(){
    for(const v of n){const[w,h,,p0,ax,ay]=BEASTS[v.b],px=p0*Z,q=trips[saga][v.k][beat],A=cut(q,Math.max(0,prog-.01)).at(-1),B=cut(q,Math.min(1,prog+.01)).at(-1),left=B[0]<A[0]-.01,z=v.b==='boat'?px+v.r-v.l:Math.max(px,v.r-v.l+px*.75),hh=v.b==='boat'?px*h/w:z*h/w,mid=(v.l+v.r)/2,top=y0-up+8*Z-hh*ay;c.up=Math.max(c.up,-top-17*Z);c.dn=Math.max(c.dn,top+hh-17*Z);beast(rides.next(),v.b,mid-z*(left?1-ax:ax),c.y+top+(['boat','barrel','ship'].includes(v.b)?0:bob),z,hh,left)}});
   box.push([c.x-c.h-1,c.y-17*Z-c.up,c.x+c.h+1,c.y+17*Z+c.dn])}
  rides.trim();
- // creatures of the scene stand beside where everyone will end up, so they never jump
- wild.reset();const beasts=[],want=[];if(ON.cr)for(const[k,,side,at0,late,close]of WILD[saga][beat]||[]){if(late&&prog<1)continue;const p=P[at0||ST[saga][beat][1]],x=X(p[1]),y=Y(p[2]),e=Object.keys(TK).filter(q=>!hidden.has(q)).filter(q=>{const w=where(q,1);return w&&Math.hypot(X(w[0])-x,Y(w[1])-y)<25*Z}),n=Z*e.reduce((t,q,i)=>t+(i?26:0)+(onMap(saga,q,beat).length-1)*20,0),half=Math.max(e.length?n/2+20*Z:12,W<600||at0||close?0:104),[w,h,,px]=BEASTS[k],z=px*Z*(W<600?.85:1),hh=z*h/w,o={k,x,y,z,hh};want.push(o);
-  const others=Object.keys(TK).filter(q=>!hidden.has(q)&&!e.includes(q)).map(q=>[where(q,1),Z*(17+(onMap(saga,q,beat).length-1)*10)]).filter(q=>q[0]).map(([w,n])=>[X(w[0])-n,Y(w[1])-17*Z,X(w[0])+n,Y(w[1])+17*Z]); // where everyone else will be standing
-  const at=d=>{const l=d?d<0?x-half-z:x+half:x-z/2,b=d?y+14*Z:y-19*Z,R=[l,b-hh,l+z,b];return l<3||R[2]>W-3||R[1]<3||R[3]>H-3||(R[2]>W-62&&R[1]<155)||beasts.some(b=>R[0]<b[2]&&R[2]>b[0])||others.some(b=>R[0]<b[2]&&R[2]>b[0]&&R[1]<b[3]&&R[3]>b[1])?null:R},R=at(side)||at(-side);if(!R)continue;o.R=R;beasts.push(R);box.push(R);if(Object.keys(TK).some(q=>ride(q)===k))continue;beast(wild.next(),k,R[0],R[1],z,hh,R[0]>x)}
+ wild.reset();const beasts=[];if(ON.cr)for(const o of lairs().spots){if(o.late&&prog<1)continue;const x=X(o.p[1]),y=Y(o.p[2]),R=[x+o.l*Z,y+o.t*Z,x+(o.l+o.w)*Z,y+(o.t+o.h)*Z];beasts.push(R);box.push(R);if(Object.keys(TK).some(q=>ride(q)===o.k))continue;beast(wild.next(),o.k,R[0],R[1],o.w*Z,o.h*Z,o.l+o.w/2>1)}
  wild.trim();
  const S=ST[saga],here=sel||S[beat][1],used=new Set(S.filter(b=>b[0]===S[beat][0]).flatMap(b=>[b[1],...Object.values(b[4]).flat().filter(w=>typeof w==='string')]));
  for(const p of PL){const x=X(p.x),y=Y(p.y);if(x>0&&x<W&&y>0&&y<H)box.push([x-5,y-5,x+5,y+5])}
@@ -842,13 +855,6 @@ function overlay(){
   return ok};
  let held;const hold=()=>{const p=PL.find(p=>p.id===here),n=box.length;held=spot(p,X(p.x),Y(p.y),true);return box.length>n?box.at(-1):null};
  drawBubbles(cl,box,pt(S[beat][1]).map((v,i)=>i?Y(v):X(v)),hold,beasts);
- // a creature that had to make way for words moves to the nearest free spot, a little smaller if need be
- if(prog>=1)want.forEach((o,i)=>{if(beasts.includes(o.R))return;const id=saga+beat+i;let best=null,bd=300;
-  const tryAt=(l,t,f)=>{const R=[l,t,l+o.z*f,t+o.hh*f];return R[0]<3||R[1]<3||R[2]>W-3||R[3]>H-3||hit(R)?null:R},m=moved0.get(id);
-  if(m)best=tryAt(o.x+m[0],o.y+m[1],m[2]);
-  for(const f of[1,.75,.55]){if(best)break;for(let t=4;t<H-o.hh*f;t+=9)for(let l=4;l<W-o.z*f;l+=9){const d=Math.hypot(l+o.z*f/2-o.x,t+o.hh*f/2-o.y);if(d<bd){const R=tryAt(l,t,f);if(R){bd=d;best=R}}}if(best)moved0.set(id,[best[0]-o.x,best[1]-o.y,f])}
-  if(best){box.push(best);beast(wild.next(),o.k,best[0],best[1],best[2]-best[0],best[3]-best[1],best[0]+(best[2]-best[0])/2>o.x)}});
- wild.trim();
  [...PL].sort((a,b)=>score(a)-score(b)).forEach(p=>{const x=X(p.x),y=Y(p.y),on=p.id===here,vis=x>-20&&x<W+20&&y>-20&&y<H+20;
   p.g.style.display=vis?'':'none';if(!vis)return;p.g.setAttribute('transform',`translate(${x} ${y})`);p.g.setAttribute('class','place'+(on?' here':used.has(p.id)?'':' off'));
   let ok=on&&held!==undefined?held:spot(p,x,y,on);const w=p.w*(on?1.25:1),h=on?22:18,o=cl.some(c=>Math.hypot(c.x-x,c.y-y)<16)?20*Z:10;
@@ -864,7 +870,7 @@ let fly=0;function flyTo(t,ms=1100){cancelAnimationFrame(fly);t.k=Math.max(kmin,
  const f=n=>{const p=ms?Math.min(1,Math.max(0,(n-s)/ms)):1,e=p<.5?2*p*p:1-2*(1-p)*(1-p);V.k=k0*(t.k/k0)**e;V.x=W/2-(a[0]+(b[0]-a[0])*e)*V.k;V.y=H/2-(a[1]+(b[1]-a[1])*e)*V.k;clamp();draw();if(p<1)fly=requestAnimationFrame(f)};f(s)}
 const zoomAt=(x,y,f)=>{cancelAnimationFrame(fly);const k=Math.min(7,Math.max(kmin,V.k*f));V.x=x-(x-V.x)*k/V.k;V.y=y-(y-V.y)*k/V.k;V.k=k;clamp();draw()};
 const whole=()=>flyTo(fit(FULL,14,2));
-let first=true;const size=()=>{const c=[(W/2-V.x)/V.k,(H/2-V.y)/V.k];W=stage.clientWidth||1;H=stage.clientHeight||1;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const f=fit(FULL,14,2);kmin=f.k*.75;if(first){Object.assign(V,f);first=false}else{V.x=W/2-c[0]*V.k;V.y=H/2-c[1]*V.k;clamp()}draw()};
+let first=true;const size=()=>{const c=[(W/2-V.x)/V.k,(H/2-V.y)/V.k];W=stage.clientWidth||1;H=stage.clientHeight||1;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const f=fit(FULL,14,2);kmin=f.k*.75;if(first){Object.assign(V,f);first=false}else{V.x=W/2-c[0]*V.k;V.y=H/2-c[1]*V.k;clamp()}aim={...V};draw()};
 const sizeRO=new ResizeObserver(size);
 const pts=new Map();let moved=0;const rel=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;stage.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,rel(e));cancelAnimationFrame(fly);stage.classList.add('drag')});
@@ -911,7 +917,7 @@ function sayFrom(i){clearTimeout(talkT);clearTimeout(timer);const T=TALK[saga][b
 function show(i,o={}){clearTimeout(talkT);talk=0;const S=ST[saga];beat=Math.max(0,Math.min(S.length-1,i));sel=null;clearTimeout(timer);cancelAnimationFrame(anim);chrome();panel(1);
  try{localStorage.setItem('me-map',JSON.stringify([saga,beat]))}catch{}
  const done=()=>sayFrom(0);
- if(follow&&!o.still){const q=[pt(S[beat][1])];for(const k in trips[saga])if(!hidden.has(k)&&trips[saga][k][beat])q.push(...trips[saga][k][beat]);const x=q.map(p=>p[0]),y=q.map(p=>p[1]);const v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),2.4);if(W<600&&q[0][0]*v.k+v.x>W-110)v.x-=28;flyTo(v)}
+ if(follow&&!o.still){const q=[pt(S[beat][1])];for(const k in trips[saga])if(!hidden.has(k)&&trips[saga][k][beat])q.push(...trips[saga][k][beat]);const x=q.map(p=>p[0]),y=q.map(p=>p[1]);const v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),2.4);if(W<600&&q[0][0]*v.k+v.x>W-110)v.x-=28;v.k=Math.max(kmin,v.k);aim={...v};flyTo(v)}else aim={...V};
  if(calm.matches||o.jump){prog=1;routes();draw();done();return}
  const far=Math.max(0,...Object.values(trips[saga]).map(t=>t[beat]?span(t[beat]):0)),t0=performance.now(),ms=far?Math.min(11000,5000+far*8):1200;prog=0;let t=0,last=t0;const f=n=>{t=Math.min(1,t+Math.max(0,n-last)*speed/ms);last=n;prog=t<.5?2*t*t:1-2*(1-t)*(1-t);routes();draw();t<1?anim=requestAnimationFrame(f):done()};f(t0)}
 const setSaga=(s,i=0,o)=>{if(s!==saga){saga=s;hidden.clear();buildParties()}show(i,o)};
