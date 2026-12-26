@@ -248,7 +248,7 @@ const DW=['balin','dwalin','fili','kili','dori','nori','ori','oin','gloin','bifu
 const CREW={hobbit:{co:['co','thorin',...DW],ga:['ga'],le:['le','tauriel'],az:['az'],bl:['bolg'],gg:['greatgoblin'],go:['gollum']},lotr:{fr:['fr','sam','gollum','arwen'],ar:['ar','legolas','gimli'],ga:['ga'],me:['me'],pi:['pi'],bo:['bo']}};
 // who is really with each party in a given scene
 const crew=(s,k,i)=>{const all=CREW[s][k];
- if(s==='lotr'){if(k==='ar'&&i<6)return i===5?['ar','sam']:['ar'];if(k==='fr')return i===5?['fr','arwen']:(i>10&&i<25)||i===27?['fr','sam','gollum']:['fr','sam']}
+ if(s==='lotr'){if(k==='ar'&&i<7)return i===6?['ar','sam']:['ar'];if(k==='fr')return i===6?['fr','arwen']:(i>11&&i<26)||i===28?['fr','sam','gollum']:['fr','sam']}
  else{if(k==='co'&&i===17)return['co'];if(k==='le'&&i===17)return['le'];if(i===12||i===13){if(k==='co')return all.filter(m=>!STAY.includes(m));if(k==='le')return[...all,...STAY]}}
  return all};
 // Besides Bilbo and Thorin, a Dwarf is on the map only while saying a line. The one place kept for the speaker stays empty in between, so nobody else has to move
@@ -270,6 +270,7 @@ const brute=(c,d,x=0)=>`<g transform="translate(${x} 0)"><path d="M7 38V26h5v12z
 const BEASTS={
  pony:[48,36,horse('#9a6a3c','#74492a','#4a2d18',{pony:1,leg:3.8}),52,.46,.12,40],
  horse:[48,36,horse('#7a4426','#5a2f19','#21140d'),58,.46,.06,42],
+ white:[48,36,horse('#fbfaf5','#cfccc2','#e4dfd0'),58,.46,.06,42],
  grey:[48,36,horse('#c9cdd0','#9aa1a8','#f4f6f6'),62,.46,.06,42,1],
  shadowfax:[48,36,horse('#ffffff','#cdd5dc','#dfe6ea'),62,.46,.06,42,1],
  rider:[48,40,`<g transform="translate(0 4)">${horse('#1d1a22','#0c0a10','#000')}</g><path d="M13 22Q14 4 24 0q8 3 6 13l-2 11z" fill="#09080c"/><path d="M24 3q5 1 4.5 7-4 0-5-3z" fill="#2c2833"/><path d="M27 14l9-2" stroke="#09080c" stroke-width="3"/>`,60,.46,.1,42],
@@ -297,11 +298,11 @@ const BEASTS={
  watcher:[56,34,'<g fill="none" stroke="#5c4a63" stroke-width="4" stroke-linecap="round"><path d="M12 30Q4 16 12 10t2-7M22 30Q18 14 26 9t0-7M34 30Q42 18 35 11t6-8M44 30Q54 22 48 14t4-8"/></g><path d="M17 30Q18 19 28 19t11 11z" fill="#46384c"/><circle cx="24" cy="25" r="1.5" fill="#ffd042"/><circle cx="32" cy="25" r="1.5" fill="#ffd042"/><path d="M0 29q4.7-4 9.3 0t9.4 0 9.3 0 9.3 0 9.4 0 9.3 0v5H0z" fill="#2f838b"/>',60],
  mumak:[60,46,'<path d="M9 26v18h8V28zM35 26v18h8V26z" fill="#4c4a4c"/><path d="M5 22Q6 10 22 10q18-2 22 8l-2 14Q24 38 8 33z" fill="#6f6b6b"/><path d="M15 30v15h8V30zM29 30v15h8V30z" fill="#6f6b6b"/><path d="M38 12q10-4 14 4 3 8 1 18 0 6 5 7-8 3-9-6l-2-9-8 1z" fill="#7d7979"/><path d="M39 13q-6 6 0 15 6-4 5-12z" fill="#5c5859"/><path d="M47 25q9 3 12 12M46 28q7 6 7 14" stroke="#f1ead8" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="48" cy="17" r="1" fill="#111"/><path d="M14 11V2h16v9z" fill="#8f3b22"/><path d="M12 3h20M22 2v-2" stroke="#d9b24a" stroke-width="1.6"/><path d="M12 11q10 4 20 0v6q-10 4-20 0z" fill="#b5542c"/>',82]};
 // what carries each party while it travels; anyone not listed is on foot
-const RIDE={hobbit:{1:{co:'pony',ga:'horse'},2:{az:'whitewarg'},3:{az:'whitewarg',bl:'warg'},4:{az:'whitewarg',bl:'warg'},5:{az:'whitewarg',bl:'warg'},6:{'co ga':'eagle'},7:{az:'whitewarg',bl:'warg'},8:{az:'whitewarg',bl:'warg'},9:{bl:'warg',ga:'horse'},10:{bl:'warg',co:'barrel'},12:{co:'boat'},14:{bl:'warg',le:'horse',az:'whitewarg'},15:{ga:'horse',az:'whitewarg'},16:{bl:'warg',le:'horse',az:'whitewarg'},13:{bl:'warg'},17:{co:'pony',ga:'horse'}},
-lotr:{1:{ga:'horse'},2:{ga:'horse'},5:{fr:'grey',ga:'eagle'},10:{'fr ar me pi bo':'boat'},13:{'me pi':'ent'},14:{ga:'shadowfax',ar:'horse'},15:{ga:'shadowfax'},16:{ar:'horse'},17:{ar:'horse',ga:'shadowfax'},18:{'me pi':'ent'},20:{'ar me pi':'horse',ga:'shadowfax'},21:{'ga pi':'shadowfax'},23:{me:'pony',ar:'horse'},24:{me:'horse'},25:{me:'horse',ar:'ship'},26:{'ar me pi':'horse',ga:'shadowfax'},28:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},29:{'fr me pi':'pony',ga:'shadowfax'}}};
+const RIDE={hobbit:{1:{co:'pony',ga:'white'},2:{az:'whitewarg'},3:{az:'whitewarg',bl:'warg'},4:{az:'whitewarg',bl:'warg'},5:{az:'whitewarg',bl:'warg'},6:{'co ga':'eagle'},7:{az:'whitewarg',bl:'warg'},8:{az:'whitewarg',bl:'warg'},9:{bl:'warg',ga:'white'},10:{bl:'warg',co:'barrel'},12:{co:'boat'},14:{bl:'warg',le:'horse',az:'whitewarg'},15:{ga:'white',az:'whitewarg'},16:{bl:'warg',le:'horse',az:'whitewarg'},13:{bl:'warg'},17:{co:'pony',ga:'white'}},
+lotr:{1:{ga:'horse'},2:{ga:'horse'},3:{ga:'horse'},6:{fr:'grey',ga:'eagle'},11:{'fr ar me pi bo':'boat'},14:{'me pi':'ent'},15:{ga:'shadowfax',ar:'horse'},16:{ga:'shadowfax'},17:{ar:'horse'},18:{ar:'horse',ga:'shadowfax'},19:{'me pi':'ent'},21:{'ar me pi':'horse',ga:'shadowfax'},22:{'ga pi':'shadowfax'},24:{me:'pony',ar:'horse'},25:{me:'horse'},26:{me:'horse',ar:'ship'},27:{'ar me pi':'horse',ga:'shadowfax'},29:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},30:{'fr me pi':'pony',ga:'shadowfax'}}};
 // creatures standing in a scene: [kind, name, side of the place (-1 left, 1 right, 0 right above it), place if not the scene's own, 1 if they turn up only on arrival, 1 to stand close by]
-const WILD={hobbit:{0:[['pony','Ponies',-1]],1:[['trolls','Bert, Tom and William',0],['whitewarg','Azog’s white Warg',-1,'weathertop',1]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls'],['warg','Wargs',1,'trolls']],3:[['giant','Stone giant',1,[441,-45]],['giant','Stone giant',1,[437,13]]],5:[['eagle','Great Eagles',1,0,1],['warg','Wargs',-1]],6:[['eagle','Great Eagles',1]],7:[['bear','Beorn as a bear',1,0,0,1]],8:[['warg','Wargs',1]],9:[['spider','Giant spiders',-1]],11:[['warg','Wargs',1]],12:[['smaug','Smaug',1]],13:[['smaug','Smaug',-1]],15:[['elk','Thranduil’s elk',1]],16:[['eagle','Great Eagles',1],['worm','A were-worm',-1]],17:[['pony','Bilbo’s pony',-1]]},
-lotr:{0:[['pony','Ponies',-1]],2:[['rider','A Black Rider',1]],3:[['rider','The Black Riders',1]],4:[['rider','The Black Riders',1]],5:[['rider','The Black Riders',-1]],6:[['eagle','Gwaihir the Eagle',-1]],7:[['pony','Bill the pony',1],['crows','Crebain, Saruman’s spies',-1]],8:[['balrog','The Balrog',0],['watcher','The Watcher in the Water',-1],['troll','A cave troll',0]],12:[['ent','Treebeard',-1]],13:[['fellbeast','A fell beast',1]],14:[['shadowfax','Shadowfax',1]],15:[['troll','A Mordor troll',1]],16:[['mumak','A Mûmak',1]],17:[['horse','Horses of the Rohirrim',1]],18:[['ent','The Ents',-1]],19:[['fellbeast','A fell beast',1]],20:[['horse','Horses of Rohan',1]],21:[['shadowfax','Shadowfax',-1]],22:[['fellbeast','The Witch-king’s fell beast',1]],23:[['dead','The Army of the Dead',1],['horse','Horses of Rohan',-1]],24:[['shelob','Shelob',1]],25:[['mumak','Mûmakil',1],['fellbeast','The Witch-king’s fell beast',-1]],26:[['troll','A Mordor troll',1]],27:[['eagle','Great Eagles',1]],28:[['shadowfax','Shadowfax',-1]],29:[['pony','Ponies',1]]}};
+const WILD={hobbit:{0:[['pony','Ponies',-1],['white','Gandalf’s white horse',1]],1:[['trolls','Bert, Tom and William',0],['whitewarg','Azog’s white Warg',-1,'weathertop',1]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls'],['warg','Wargs',1,'trolls']],3:[['giant','Stone giant',1,[441,-45]],['giant','Stone giant',1,[437,13]]],5:[['eagle','Great Eagles',1,0,1],['warg','Wargs',-1]],6:[['eagle','Great Eagles',1]],7:[['bear','Beorn as a bear',1,0,0,1]],8:[['warg','Wargs',1]],9:[['spider','Giant spiders',-1],['white','Gandalf’s white horse',1,'fells']],11:[['warg','Wargs',1]],12:[['smaug','Smaug',1]],13:[['smaug','Smaug',-1]],15:[['elk','Thranduil’s elk',1],['white','Gandalf’s white horse',-1]],16:[['eagle','Great Eagles',1],['worm','A were-worm',-1]],17:[['pony','Bilbo’s pony',-1],['white','Gandalf’s white horse',1,'buckland']]},
+lotr:{0:[['pony','Ponies',-1]],3:[['rider','A Black Rider',1]],4:[['rider','The Black Riders',1]],5:[['rider','The Black Riders',1]],6:[['rider','The Black Riders',-1]],7:[['eagle','Gwaihir the Eagle',-1]],8:[['pony','Bill the pony',1],['crows','Crebain, Saruman’s spies',-1]],9:[['balrog','The Balrog',0],['watcher','The Watcher in the Water',-1],['troll','A cave troll',0]],13:[['ent','Treebeard',-1]],14:[['fellbeast','A fell beast',1]],15:[['shadowfax','Shadowfax',1]],16:[['troll','A Mordor troll',1]],17:[['mumak','A Mûmak',1]],18:[['horse','Horses of the Rohirrim',1]],19:[['ent','The Ents',-1]],20:[['fellbeast','A fell beast',1]],21:[['horse','Horses of Rohan',1]],22:[['shadowfax','Shadowfax',-1]],23:[['fellbeast','The Witch-king’s fell beast',1]],24:[['dead','The Army of the Dead',1],['horse','Horses of Rohan',-1]],25:[['shelob','Shelob',1]],26:[['mumak','Mûmakil',1],['fellbeast','The Witch-king’s fell beast',-1]],27:[['troll','A Mordor troll',1]],28:[['eagle','Great Eagles',1]],29:[['shadowfax','Shadowfax',-1]],30:[['pony','Ponies',1]]}};
 
 const speaker=n=>n==='Strider'?'Aragorn':n;
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
@@ -327,7 +328,8 @@ const ST={hobbit:[
  ['bfa','hobbiton','There and back again','Bilbo rides home with a chest of memories to find his furniture being auctioned. He still has the ring. Sixty years later, there is a knock at the door.',{co:[[640,-190],'beorn','rivendell','weathertop','bree','hobbiton'],ga:[[640,-190],'beorn','rivendell','weathertop','bree','buckland']},{ga:'Parts from Bilbo at the Shire’s edge',az:'Dead',bl:'Dead',le:'Legolas rides north to find Strider'}]
 ],lotr:[
  ['fotr','hobbiton','A long-expected party','Bilbo turns 111, makes a rude speech and vanishes. With some pushing from Gandalf he leaves his magic ring to Frodo and sets off for Rivendell.',{fr:['hobbiton'],ga:['hobbiton']}],
- ['fotr','hobbiton','The scroll of Isildur','Uneasy about the ring, Gandalf rides to Minas Tirith and reads Isildur’s own account. Back at Bag End he throws the ring in the fire, and the letters appear. It is the One Ring.',{ga:['bree',[190,190],[280,395],'edoras',[530,500],'minas',[530,500],'edoras',[280,395],[190,190],'bree','hobbiton']}],
+ ['fotr','minas','The scroll of Isildur','Uneasy about Bilbo’s ring, Gandalf rides to Minas Tirith. Deep in the archives he finds Isildur’s own account of the One Ring, and learns that fire will show its hidden writing.',{ga:['bree',[190,190],[280,395],'edoras',[530,500],'minas']}],
+ ['fotr','hobbiton','The shadow of the past','Gandalf hurries back to Bag End and throws the ring in the fire. The letters appear. It is the One Ring, and Sauron is looking for it, so Frodo has to leave the Shire.',{ga:[[530,500],'edoras',[280,395],[190,190],'bree','hobbiton']}],
  ['fotr','buckland','A shortcut to mushrooms','Frodo and Sam run into Merry and Pippin in Farmer Maggot’s crop. A Black Rider hunts them to the ferry. Gandalf asks Saruman for help and ends up a prisoner on top of Orthanc.',{fr:['buckland'],me:[[30,18],'buckland'],pi:[[30,18],'buckland'],ga:['bree',...GAP,'isengard']},{ga:'Prisoner in Orthanc'}],
  ['fotr','bree','The Prancing Pony','Gandalf is not there. The Ring slips onto Frodo’s finger in the crowded inn, and the Nazgûl feel it. A Ranger called Strider hides the hobbits and leads them into the wild.',{fr:['bree'],me:['bree'],pi:['bree'],ar:['bree']}],
  ['fotr','weathertop','A knife in the dark','Five Ringwraiths climb the ruined watchtower. Frodo puts on the Ring and the Witch-king stabs him with a Morgul blade. Strider drives them off with fire.',{fr:['weathertop'],me:['weathertop'],pi:['weathertop'],ar:['weathertop']}],
@@ -379,7 +381,8 @@ const ACT={hobbit:[
  {co:'Riding home at last',ga:'Seeing Bilbo home'}],
 lotr:[
  {fr:'Celebrating Bilbo’s birthday',ga:'Setting off fireworks'},
- {fr:'Keeping the Ring safe',ga:'Researching the One Ring'},
+ {fr:'Keeping the Ring safe',ga:'Reading Isildur’s scroll'},
+ {fr:'Learning what the Ring is',ga:'Testing the Ring in the fire'},
  {'fr me pi':'Running from a Black Rider',ga:'Held prisoner by Saruman'},
  {'fr me pi':'Hiding from the Nazgûl',ar:'Guarding the hobbits',ga:'Held prisoner by Saruman'},
  {fr:'Stabbed by the Witch-king','me pi':'Trying to shield Frodo',ar:'Fighting Ringwraiths with fire',ga:'Held prisoner by Saruman'},
@@ -416,16 +419,16 @@ const GO={hobbit:{
  11:{ga:'Heading for Dol Guldur'},12:{bl:'Sneaking into Lake-town',co:'By boat to Erebor'},15:{ga:'Riding to Dale',az:'Marching on Erebor'},14:{bl:'By Warg to Gundabad',le:'Riding to Gundabad',az:'Marching to Erebor'},
  16:{bl:'Leading the Gundabad army',co:'Charging out of Erebor',le:'Racing back to Dale',az:'Marching to Dale'},13:{bl:'By Warg to the north'},17:{'co ga':'The long road home'}},
 lotr:{
- 1:{ga:'Riding to Minas Tirith and back'},2:{'fr me pi':'On foot to the ferry',ga:'Riding to Isengard'},3:{'fr me pi':'On foot to Bree'},
- 4:{'fr ar me pi':'On foot to Weathertop'},5:{fr:'On horseback with Arwen','ar me pi':'On foot to Rivendell',ga:'By Eagle to Rivendell'},
- 7:{'fr ar ga me pi bo':'On foot up Caradhras'},8:{'fr ar ga me pi bo':'On foot to Moria'},9:{'fr ar me pi bo':'On foot to Lothlórien'},
- 10:{'fr ar me pi bo':'By boat down the Anduin'},11:{fr:'On foot into Emyn Muil','me pi':'Carried by Uruk-hai',ar:'Chasing the Uruk-hai'},12:{ar:'Running across Rohan','me pi':'Carried by Uruk-hai'},
- 13:{fr:'On foot behind Gollum',ga:'Back from the dead, to Fangorn','me pi':'Carried by Treebeard'},14:{ga:'Riding Shadowfax to Edoras',ar:'Riding to Edoras'},15:{fr:'On foot to the Black Gate',ga:'Riding Shadowfax to find Éomer'},
- 16:{fr:'On foot into Ithilien',ar:'Riding with the refugees'},17:{ar:'Riding to Helm’s Deep',ga:'Riding Shadowfax to battle'},18:{'me pi':'Carried by Treebeard',fr:'Marched through Ithilien'},
- 19:{fr:'Marched to Osgiliath'},20:{'ar ga me pi':'Riding back to Edoras'},21:{'ga pi':'Riding Shadowfax to Minas Tirith',fr:'On foot behind Gollum'},
- 22:{fr:'On foot to Minas Morgul'},23:{'ar me':'Riding to Dunharrow'},24:{fr:'Climbing to Cirith Ungol',ar:'Under the mountain, then south',me:'Riding with the Rohirrim'},
- 25:{me:'Riding with the Rohirrim',ar:'By black ship up the Anduin'},26:{'ar ga me pi':'Marching to the Black Gate',fr:'On foot across Gorgoroth'},
- 27:{fr:'Climbing Mount Doom'},28:{fr:'By Eagle, out of Mordor','ar ga me pi':'Riding back in victory'},29:{'fr ga me pi':'Home, then on to the sea'}}};
+ 1:{ga:'Riding to Minas Tirith'},2:{ga:'Riding back to Bag End'},3:{'fr me pi':'On foot to the ferry',ga:'Riding to Isengard'},4:{'fr me pi':'On foot to Bree'},
+ 5:{'fr ar me pi':'On foot to Weathertop'},6:{fr:'On horseback with Arwen','ar me pi':'On foot to Rivendell',ga:'By Eagle to Rivendell'},
+ 8:{'fr ar ga me pi bo':'On foot up Caradhras'},9:{'fr ar ga me pi bo':'On foot to Moria'},10:{'fr ar me pi bo':'On foot to Lothlórien'},
+ 11:{'fr ar me pi bo':'By boat down the Anduin'},12:{fr:'On foot into Emyn Muil','me pi':'Carried by Uruk-hai',ar:'Chasing the Uruk-hai'},13:{ar:'Running across Rohan','me pi':'Carried by Uruk-hai'},
+ 14:{fr:'On foot behind Gollum',ga:'Back from the dead, to Fangorn','me pi':'Carried by Treebeard'},15:{ga:'Riding Shadowfax to Edoras',ar:'Riding to Edoras'},16:{fr:'On foot to the Black Gate',ga:'Riding Shadowfax to find Éomer'},
+ 17:{fr:'On foot into Ithilien',ar:'Riding with the refugees'},18:{ar:'Riding to Helm’s Deep',ga:'Riding Shadowfax to battle'},19:{'me pi':'Carried by Treebeard',fr:'Marched through Ithilien'},
+ 20:{fr:'Marched to Osgiliath'},21:{'ar ga me pi':'Riding back to Edoras'},22:{'ga pi':'Riding Shadowfax to Minas Tirith',fr:'On foot behind Gollum'},
+ 23:{fr:'On foot to Minas Morgul'},24:{'ar me':'Riding to Dunharrow'},25:{fr:'Climbing to Cirith Ungol',ar:'Under the mountain, then south',me:'Riding with the Rohirrim'},
+ 26:{me:'Riding with the Rohirrim',ar:'By black ship up the Anduin'},27:{'ar ga me pi':'Marching to the Black Gate',fr:'On foot across Gorgoroth'},
+ 28:{fr:'Climbing Mount Doom'},29:{fr:'By Eagle, out of Mordor','ar ga me pi':'Riding back in victory'},30:{'fr ga me pi':'Home, then on to the sea'}}};
 for(const s in GO)GO[s]=ST[s].map((_,i)=>Object.fromEntries(Object.entries(GO[s][i]||{}).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
 // what is said in each scene, in order: Speaker|line (or Speaker|line|place, if spoken elsewhere), scenes separated by a dash. Famous lines are from memory, the rest written for the map
 const TALK={hobbit:`Gandalf|I’m looking for a burglar, to share in an adventure.
@@ -443,7 +446,7 @@ Azog|The Dwarves came this way. I can smell them.
 Radagast|I’ll draw the Wargs off. These are Rhosgobel rabbits!|trolls
 Elrond|There is a hidden message here, written in moonlight.
 Thorin|Then read it. We have little time.
-Elrond|There is a secret door. It can only be found on Durin’s Day.
+Elrond|The last light of Durin’s Day will shine upon the keyhole.
 Galadriel|Why did you choose the Halfling, Gandalf?
 Gandalf|Small acts of kindness and love.
 -
@@ -454,27 +457,29 @@ Bofur|The legends are true. Stone giants!
 Thorin|Take cover! Hold on!
 -
 Great Goblin|Who dares come armed into my kingdom?
-Gandalf|Take up your arms. Fight!
 Bilbo|What’s this on the ground? A gold ring?
-Gollum|If it loses the game, we eats it whole!
-Bilbo|And if I win, you show me the way out.
+Bilbo|If I win, you show me the way out.
+Gollum|And if it loses, we eats it whole!
 Bilbo|What have I got in my pocket?
 Gollum|Not fair! That’s not a riddle, precious!
+Gandalf|Take up your arms. Fight!
 -
+Thorin|Out of the frying pan…
+Gandalf|…and into the fire! Run!
 Gandalf|Into the trees, all of you! Climb!
 Azog|Bring me the Dwarf king’s head.
 Gandalf|The Eagles are here! Hold on!
 -
-Bilbo|I’m no hero. I just couldn’t leave you there.
 Thorin|I have never been so wrong in all my life.
+Bilbo|I would have doubted me too. I’m no hero.
+Gandalf|Look. Erebor, the Lonely Mountain.
 Bilbo|I do believe the worst is behind us.
 -
-Gandalf|We are only a few travellers in need of shelter.
-Beorn|A few? I count thirteen Dwarves. I don’t like Dwarves.
-Thorin|We don’t much like Orcs.
-Beorn|Then take my ponies, and hurry.
+Gandalf|Our host is a skin-changer. Do not make him angry.
 Azog|A beast guards them. We’ll kill them on the road.
 Bolg|You are summoned to Dol Guldur, father.
+Beorn|I don’t like Dwarves. But I hate Orcs more.
+Beorn|Take my ponies, and hurry.
 -
 Azog|I must lead the armies now, Bolg.
 Azog|Do you still thirst for Dwarf blood?
@@ -486,13 +491,13 @@ Bilbo|That’s a good name. Sting.
 Legolas|Search the Dwarves. Take everything they have.
 Thranduil|A hundred years is nothing to an Elf. I can wait.
 Bilbo|Everyone into the barrels, quickly!
-Thorin|Have you lost your mind?
+Dwalin|Are you mad? They’ll find us!
+Bilbo|No, they won’t. You must trust me.
 -
 Bolg|They’re on the river! Kill them all!
-Tauriel|One of the Dwarves is hurt. That was a Morgul arrow.
-Tauriel|I’m going after them. He needs help.
 Bard|Why should I smuggle thirteen Dwarves into Lake-town?
-Thorin|Because we can pay you.
+Balin|Because we can pay you.
+Tauriel|One of them was hit by a Morgul arrow. He needs help.
 -
 Gandalf|Show yourself, Necromancer!
 Sauron|There is no light, wizard, that can defeat darkness.
@@ -504,25 +509,25 @@ Smaug|And do you think flattery will keep you alive?
 Smaug|I am fire. I am death.
 -
 Bilbo|What have we done?
+Smaug|Who are you, that would stand against me?
 Bard|Look at me, son. Not at the dragon.
-Bard|One arrow left. Make it count.
-Thorin|The dragon is dead. The Mountain is ours.
+Balin|The dragon is dead! Soon everyone will know.
 -
-Galadriel|You will not touch him again.
+Galadriel|I have come for Mithrandir, and I will have him.
 Saruman|Leave Sauron to me.
 Gandalf|I must get to Dale. War is coming.
 Legolas|A second army! We have to warn them.
 -
 Bard|You promised my people a share of that gold.
 Thorin|I will not part with a single coin.
+Gandalf|Forget the gold! An army of Orcs is coming.
 Bilbo|If he won’t share, I’ll give them the Arkenstone.
-Gandalf|Bilbo Baggins, you are full of surprises.
 -
 Dáin|Good morning! How are we all?
 Thorin|Will you follow me, one last time?
 Azog|Your line ends here.
-Bilbo|Stay with me, Thorin. Look, the Eagles are here!
 Thorin|If more people valued home above gold, this world would be a merrier place.
+Bilbo|Stay with me, Thorin. Look, the Eagles are here!
 -
 Gandalf|Magic rings should not be used lightly, Bilbo.
 Bilbo|Stop! That’s my furniture you’re selling!
@@ -531,6 +536,10 @@ Bilbo|He was my friend.`,lotr:`Gandalf|A wizard is never late, Frodo Baggins.
 Frodo|It’s wonderful to see you, Gandalf!
 Bilbo|I don’t know half of you half as well as I should like.
 Gandalf|Leave the ring to Frodo, Bilbo. Let it go.
+-
+Gandalf|Here follows the account of Isildur, High King of Gondor.
+Gandalf|It is precious to me, though I buy it with great pain.
+Gandalf|The writing has faded. A secret now that only fire can tell.
 -
 Gandalf|Is it secret? Is it safe?
 Frodo|It’s only Bilbo’s old ring. Isn’t it?
@@ -792,7 +801,7 @@ const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,
 // Bilbo sets out late: on the way to the Trollshaws he runs along behind the others and closes the gap at the end
 const chasing=()=>saga==='hobbit'&&beat===1&&prog<1&&!hidden.has('co');
 const chaser=()=>{const q=trips.hobbit.co[1],far=Math.max(100,Math.min(170,W*.19)),gap=prog<.8?far:far-(far-52*Z)*(prog-.8)/.2;return cut(q,Math.max(0,prog-gap/V.k/span(q))).at(-1)};
-const where=(k,pr=prog)=>{if(saga==='lotr'?(k==='bo'&&beat>10)||(k==='ga'&&beat>8&&beat<13):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&pr<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
+const where=(k,pr=prog)=>{if(saga==='lotr'?(k==='bo'&&beat>11)||(k==='ga'&&beat>9&&beat<14):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&pr<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
 let RT={},TK={},TC={}; // routes, party faces, guest faces
 const BB=new Map(),ON={act:true,go:true,say:true,cr:true};
