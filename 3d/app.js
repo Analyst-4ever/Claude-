@@ -28,7 +28,7 @@ const ppu=()=>H/(2*Math.tan(FOV/2)*cam0.d); // screen pixels to a mile, at the p
 /* ---------- figures ---------- */
 const TOK=new Map(),EXTRA=new Map(),faceE=m=>{const e=document.createElement('div');e.className='face'+(VILLAIN.has(m)?' sq':'');e.style.background=COL[m]||'';e.innerHTML=`<svg viewBox="0 0 24 24"><use href="#f-${m}" width="24" height="24"/></svg>`;over.append(e);return e};
 const drop=(map,k)=>{const t=map.get(k);if(!t)return;if(t.o)scene.remove(t.o);if(t.ride)scene.remove(t.ride);t.e?.remove();map.delete(k)};
-const SHARE=new Set(['sled','boat','ship','swan','uruks','ent']),ALT={black:5.4,fellbeast:3,sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,swan:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
+const SHARE=new Set(['sled','boat','ship','swan','uruks','ent','flock']),ALT={flock:13,black:5.4,fellbeast:3,sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,swan:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
 const chaserAt=()=>{const g=prog<.8?.13:.13*(1-(prog-.8)/.2);return cut(trips.hobbit.co[1],Math.max(0,along(prog,'co')-g)).at(-1)};
 let S=1,floor=null; // floor: the underground stage, when there is one
 function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32,44)*(cam0.d>900?.8:1);S=(px+5)/(9.4*ppu());roadW.value=clip(S*.62,.3,5);
