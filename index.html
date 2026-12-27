@@ -482,7 +482,7 @@ lotr:{
  12:{fr:'Crossing Emyn Muil to find a way into Mordor','me pi':'Being carried off to Isengard by Uruk-hai',ar:'Chasing the Uruk-hai to save Merry and Pippin'},
  13:{ar:'Following the Orcs’ trail to find Merry and Pippin','me pi':'Escaping into Fangorn while Éomer attacks the Orcs'},
  14:{fr:'Crossing the marshes to reach the Black Gate',ga:'Back from the dead, and on his way to find Aragorn'},
- 15:{'ar ga':'Riding to Edoras to free King Théoden from Saruman'},16:{fr:'Going to the Black Gate to get into Mordor',ga:'Riding to find Éomer and bring his riders to Helm’s Deep',ar:'Leading Rohan’s people to safety at Helm’s Deep'},
+ 15:{'ar ga':'Riding to Edoras to free the king from Saruman'},16:{fr:'Going to the Black Gate to get into Mordor',ga:'Riding to find Éomer and bring his riders to Helm’s Deep',ar:'Leading Rohan’s people to safety at Helm’s Deep'},
  17:{fr:'Heading south to Gollum’s secret way into Mordor'},18:{ar:'Hurrying to Helm’s Deep to defend it from Saruman’s army',ga:'Bringing Éomer’s riders to save Helm’s Deep'},
  19:{'me pi':'Marching on Isengard with the Ents to stop Saruman'},20:{fr:'Being taken to Osgiliath, because Faramir wants the Ring for Gondor'},
  21:{'ar ga me pi':'Riding back to Edoras to celebrate the victory'},22:{'ga pi':'Riding to Minas Tirith to warn of Sauron’s attack',fr:'Going to Minas Morgul, where Gollum knows a way in'},
@@ -1114,8 +1114,8 @@ const setTo=n=>{PR=before(n)};
 // where line i is spoken
 function spokenAt(i){const[n,,at]=TALK[saga][beat][i],me=speaker(n),k=Object.keys(CREW[saga]).find(k=>!ONCE.includes(k)&&crew(saga,k,beat).some(m=>NAME[m]===me)),done=STEPS.findIndex(s=>s.say===i);return(k&&where(k,before(done)[k]??1))||pt(at||ST[saga][beat][1])}
 // point the camera at some places; false if it is already there
-function look(q,max,force,lift=0){if(!follow||sel||still){aim={...V};legend(aim);return false}
- const x=q.map(p=>p[0]),y=q.map(p=>p[1]),v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),max,W>=600&&legShown()?legBox[2]-20:0);if(W<600&&q.length>1&&q[0][0]*v.k+v.x>W-110)v.x-=Math.max(0,Math.min(28,Math.min(...x)*v.k+v.x-60));
+function look(q,max,force,lift=0,roomy=false){if(!follow||sel||still){aim={...V};legend(aim);return false}
+ const x=q.map(p=>p[0]),y=q.map(p=>p[1]),see=max=>fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),max,W>=600&&legShown()?legBox[2]-20:0);let v=see(max);if(roomy)v=see(v.k*.8);if(W<600&&q.length>1&&q[0][0]*v.k+v.x>W-110)v.x-=Math.max(0,Math.min(28,Math.min(...x)*v.k+v.x-60));
  v.y-=lift;v.k=Math.max(kmin,v.k);const now={...V};Object.assign(V,v);clamp();const to={...V};Object.assign(V,now);const same=!force&&aim&&Math.abs(to.x-aim.x)+Math.abs(to.y-aim.y)<30&&Math.abs(to.k/aim.k-1)<.04;if(same)return false;aim=to;legend(aim);flyTo({...aim});return true}
 // a close-up of the place where line i is spoken. Speakers near each other share one view, so the map does not swing to and fro
 function closeUp(i,force){const T=TALK[saga][beat],all=T.map((_,j)=>spokenAt(j)),max=W<600?3.5:5,near=Math.min(W,H*1.3)*.42/max,set=new Set([i]);
@@ -1129,7 +1129,8 @@ const mark=i=>document.querySelectorAll('.line').forEach((e,j)=>j===i?e.setAttri
 // play step n, then the next one, and at the end of the scene let autoplay move on
 function step(n,force){clearTimeout(talkT);clearTimeout(timer);cancelAnimationFrame(anim);const s=STEPS[n],T=TALK[saga][beat];setTo(n);
  const next=ms=>{if(n<STEPS.length-1)talkT=setTimeout(()=>step(n+1),ms/speed);else if(playing)timer=setTimeout(()=>{if(!playing)return;beat>=ST[saga].length-1?stop():show(beat+1)},(ms+900)/speed)};
- if(s.ks){leg=s;prog=0;mark(-1);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(q,W<600?2.7:3.2,force);
+ if(s.ks){leg=s;prog=0;mark(-1);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];{const down=W<600&&saga==='lotr'&&beat===15;look(q,W<600?2.7:3.2,force,down?56:0,down)} // four riders straight down a phone screen: leave room for the bubble below them
+ 
   // the journey bubble stays a while after arriving, so there is time to read it
   const said=ON.go?Math.max(...s.ks.map(k=>goText(k)?.length||0)):0,ms=Math.min(9500,4300+Math.max(...s.ks.map(k=>span(trips[saga][k][beat])))*8*(s.to-s.from)),move=p=>{prog=p;for(const k of s.ks)PR[k]=along(p);routes();draw()},end=shown=>next(said?Math.max(2500,1800+said*70-shown):500);
   if(calm.matches){move(1);end(0);return}
