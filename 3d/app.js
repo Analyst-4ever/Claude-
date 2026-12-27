@@ -28,7 +28,7 @@ const ppu=()=>H/(2*Math.tan(FOV/2)*cam0.d); // screen pixels to a mile, at the p
 /* ---------- figures ---------- */
 const TOK=new Map(),EXTRA=new Map(),faceE=m=>{const e=document.createElement('div');e.className='face'+(VILLAIN.has(m)?' sq':'');e.style.background=COL[m]||'';e.innerHTML=`<svg viewBox="0 0 24 24"><use href="#f-${m}" width="24" height="24"/></svg>`;over.append(e);return e};
 const drop=(map,k)=>{const t=map.get(k);if(!t)return;if(t.o)scene.remove(t.o);if(t.ride)scene.remove(t.ride);t.e?.remove();map.delete(k)};
-const SHARE=new Set(['sled','boat','ship','uruks','ent']),ALT={sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
+const SHARE=new Set(['sled','boat','ship','swan','uruks','ent']),ALT={black:5.4,fellbeast:3,sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,swan:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
 const chaserAt=()=>{const g=prog<.8?.13:.13*(1-(prog-.8)/.2);return cut(trips.hobbit.co[1],Math.max(0,along(prog,'co')-g)).at(-1)};
 let S=1,floor=null; // floor: the underground stage, when there is one
 function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32,44)*(cam0.d>900?.8:1);S=(px+5)/(9.4*ppu());roadW.value=clip(S*.62,.3,5);
@@ -109,7 +109,8 @@ function closeUp(i){const T=TALK[saga][beat],all=T.map((_,j)=>spokenAt(j)),near=
  look(q.concat(q.map(p=>[p[0],p[1]-14])),W<600?185:185,.74,me)}
 function step(n,force){clearTimeout(talkT);clearTimeout(timer);anim=null;const s=STEPS[n],T=TALK[saga][beat];setTo(n);if(force)held=true;
  const next=ms=>{if(n<STEPS.length-1)talkT=setTimeout(()=>step(n+1),ms/speed);else if(playing)timer=setTimeout(()=>{if(!playing)return;beat>=ST[saga].length-1?stop():show(beat+1)},(ms+900)/speed)};
- if(s.ks){leg=s;prog=0;for(const k of s.ks)PR[k]=along(0,k);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12,k)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(q,W<600?230:260,.84);
+ if(s.ks){leg=s;prog=0;for(const k of s.ks)PR[k]=along(0,k);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12,k)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(W<600?q.concat([0,12].flatMap(n=>[-36,36].map(d=>[q[n][0]+d,q[n][1]]))):q,W<600?230:260,.84); // on a phone, leave room at both ends for the row of people there
+ 
   const said=Math.max(...s.ks.map(k=>goText(k)?.length||0)),ms=Math.min(10500,4600+Math.max(...s.ks.map(k=>span(trips[saga][k][beat])))*9*(s.to-s.from)),move=p=>{prog=p;for(const k of s.ks)PR[k]=along(p,k);drawRoads();if(ride&&!held&&follow)travel(aim)};if(calm.matches){move(1);next(1800+said*70);return}
   let t=0;move(0);anim=dt=>{t=Math.min(1,t+dt*1000*speed/ms);move(t<.5?2*t*t:1-2*(1-t)*(1-t));if(t>=1){anim=null;next(Math.max(2300,1800+said*70-ms))}};return}
  leg=null;prog=1;talk=s.say;closeUp(talk);drawRoads();next(Math.max(1800+T[talk][1].length*50,(WILD[saga][beat]||[]).some(w=>w[1]&&w[4][0]===talk)?4600:0)+700)}
