@@ -14,7 +14,7 @@ function fit(pts,min,el,yaw){const r=right(yaw),f=near2(yaw),u=pts.map(p=>p[0]*r
  const d=Math.max(min,(b-a)/(t*W/H*side)+(e-c)*.5,(e-c)*Math.sin(el)/(t*free*.62)+(e-c)*.3);return{x:mu*r[0]+mv*f[0],z:mu*r[1]+mv*f[1],d,el,yaw}}
 const sway=()=>Math.sin(beat*2.399+(saga==='lotr'?1:0))*.32;
 let ride=false; // on a phone a long journey does not fit the screen, so the camera travels along
-function look(pts,min,el=.86,me){ride=false;if(!follow||sel)return;let n=fit(pts,min,el,sway()+turn);const cap=W<600?1050:1900;if(!me&&n.d>cap){ride=true;n.d=cap*.8}
+function look(pts,min,el=.86,me){ride=false;if(!follow||sel)return;let n=fit(pts,min,el,sway()+turn);const cap=W<600?560:1900;if(!me&&n.d>cap){ride=true;n.d=clip(n.d*.7,470,840)}
  if(me){const r=right(n.yaw),f=near2(n.yaw),h=Math.tan(FOV/2)*n.d,dx=me[0]-n.x,dz=me[1]-n.z,u=dx*r[0]+dz*r[1],v=dx*f[0]+dz*f[1],mu=h*W/H*(W<600?.12:.42),mv=h*.28,a=u-clip(u,-mu,mu),b=v-clip(v,-mv,mv);n.x+=r[0]*a+f[0]*b;n.z+=r[1]*a+f[1]*b}
  limit(n);if(ride){travel(n);if(held)aim=n;else aim={...n};held=false;return}if(!held&&Math.hypot(n.x-aim.x,n.z-aim.z)<n.d*.05&&Math.abs(n.d/aim.d-1)<.08)return;held=false;aim=n}
 const travel=a=>{const at=leg.ks.map(k=>cut(trips[saga][k][beat],along(prog)).at(-1));a.x=at.reduce((s,p)=>s+p[0],0)/at.length;a.z=at.reduce((s,p)=>s+p[1],0)/at.length;limit(a)};
@@ -88,7 +88,9 @@ function words(){const hit=(a,L)=>L.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3
  for(const t of TOK.values()){const h=t.px,on=!leg&&TALK[saga][beat][talk]&&speaker(TALK[saga][beat][talk][0])===t.name;t.e.style.display=t.ok&&t.foot>topH*.8?'':'none';t.e.style.width=t.e.style.height=h+'px';t.e.style.transform=`translate(${t.sx-h/2}px,${t.sy-h/2}px)`;t.e.classList.toggle('on',on);t.e.style.zIndex=on?3:2;t.on=on;faces.push([t.sx-h/2,t.sy-h/2,t.sx+h/2,Math.max(t.sy+h/2,t.foot)])}
  const place=(b,x,y,low)=>{let L=clip(x-b.w/2,8,W-b.w-8),T=y-b.h-10,under=false;if(T<308&&L+b.w>W-70)L=Math.max(8,W-70-b.w);const all=[...taken,...faces],ok=(l,t)=>t>4&&t+b.h<H-dockH-4&&!hit([l,t,l+b.w,t+b.h],all); // above the speaker, or slid sideways or up a little, or else below the group
   find:{for(const up of[0,14,30,48])for(const s of[0,-.3,.3,-.42,.42]){const l=clip(x-b.w/2+s*b.w,8,W-b.w-8);if(ok(l,T-up)){L=l;T-=up;break find}}
-   under=true;for(const dn of[12,28,44])for(const s of[0,-.3,.3]){const l=clip(x-b.w/2+s*b.w,8,W-b.w-8);if(ok(l,low+dn)){L=l;T=low+dn;break find}}T=Math.min(low+12,H-dockH-b.h-8)}
+   under=true;for(const dn of[12,28,44])for(const s of[0,-.3,.3]){const l=clip(x-b.w/2+s*b.w,8,W-b.w-8);if(ok(l,low+dn)){L=l;T=low+dn;break find}}
+   // still nothing: the spot that covers least, preferring to stay near the speaker
+   const lap=(l,t)=>all.reduce((n,q)=>n+Math.max(0,Math.min(l+b.w,q[2])-Math.max(l,q[0]))*Math.max(0,Math.min(t+b.h,q[3])-Math.max(t,q[1])),0);let best=1e9;for(let t=topH;t<H-dockH-b.h-6;t+=8)for(let l=8;l<=W-b.w-8;l+=12){const s=lap(l,t)*4+Math.hypot(l+b.w/2-x,t+b.h/2-(t+b.h/2<y?y-b.h/2:low+b.h/2))+(clip(x-l,16,b.w-16)!==x-l?60:0);if(s<best){best=s;L=l;T=t}}under=T+b.h/2>y}
   b.e.classList.toggle('under',under);b.e.style.setProperty('--tx',clip(x-L,16,b.w-16));b.e.style.transform=`translate(${L}px,${T}px)`;b.e.style.zIndex=5;taken.push([L-4,T-4,L+b.w+4,T+b.h+8])};
  const rowTop=t=>Math.min(...[...TOK.values()].filter(q=>Math.abs(q.sx-t.sx)<120&&Math.abs(q.sy-t.sy)<t.px*.8).map(q=>q.sy-q.px/2)),rowLow=t=>Math.max(...[...TOK.values()].filter(q=>q.c===t.c).map(q=>q.foot));
  if(!leg&&ON.say){const q=TALK[saga][beat][talk],t=[...TOK.values()].find(t=>t.on&&inside2(t));if(q&&t)place(bub('say',`“${q[1]}”<b>${q[0]}</b>`,voice(q[0])),t.sx,t.sy-t.px/2-3,rowLow(t))}
@@ -161,7 +163,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)st
 function size(){stage.style.bottom=$('dock').offsetHeight+'px';W=stage.clientWidth||1;H=stage.clientHeight||1;topH=document.querySelector('header').getBoundingClientRect().bottom+6;const r=Math.min(devicePixelRatio||1,small?1.6:2);if(gl.getPixelRatio()!==r)gl.setPixelRatio(r);const c=gl.domElement;if(c.width!==Math.floor(W*r)||c.height!==Math.floor(H*r)){gl.setSize(W,H,false);cam.aspect=W/H;if(frameN){camera(0);gl.render(scene,cam)}}}
 const sizeRO=new ResizeObserver(size);const isNight=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
 let clock=0,last=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!calm.matches)clock+=dt;frameN++;anim?.(dt);camera(dt);const cl=people(dt);creatures(cl);for(const f of TICK)f(clock);for(const k in FIRE)if(FIRE[k].visible)FIRE[k].userData.tick(clock);
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!calm.matches)clock+=dt;frameN++;anim?.(dt);camera(dt);const cl=people(dt);creatures(cl);for(const f of TICK)f(clock);if(FIRE.pines)FIRE.pines.visible=saga==='hobbit'&&beat===5&&talk>=3;for(const k in FIRE)if(FIRE[k].visible)FIRE[k].userData.tick(clock);
  // the Dark Tower falls with the Ring
  const fall=saga==='lotr'&&(beat>29||beat===29&&!leg&&talk===TALK.lotr[29].length-1);MARK.baraddur.userData.y??=MARK.baraddur.position.y;const y0=MARK.baraddur.userData.y;MARK.baraddur.position.y+=((fall?y0-92:y0)-MARK.baraddur.position.y)*Math.min(1,dt*(fall?1.1:9));MARK.baraddur.rotation.z=fall?Math.sin(clock*30)*.012:0;
  gl.render(scene,cam);words()}
