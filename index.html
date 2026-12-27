@@ -10,22 +10,21 @@
 :root[data-theme=dark]{--panel:#0a262d;--deep:#061a20;--line:#24474f;--lab:#f0f3dc;--halo:#13272a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--panel);color:var(--ink);font:17px/1.45 "Alegreya Sans","Gill Sans",Calibri,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 370px;overflow:hidden}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 16px;background:var(--deep)}
-h1{font:700 28px/1.05 var(--display);margin:0 auto 0 0}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;min-height:44px}
+body{margin:0;overflow:hidden;background:var(--panel);color:var(--ink);font:17px/1.4 "Alegreya Sans","Gill Sans",Calibri,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;min-height:44px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.saga{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
-.saga button{padding:0 16px}.saga button:focus-visible{outline-offset:-4px}
-[aria-pressed=true]{background:var(--ink);color:#0d3b44;font-weight:700}
-.find{position:relative;width:210px}
+[hidden]{display:none!important}
+header{position:absolute;left:16px;top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;pointer-events:none;max-width:calc(100% - 90px)}
+h1{font:700 34px/1.05 var(--display);margin:0;color:#fdfbe9;text-shadow:0 1px 4px #0b2027,0 0 14px #0b2027aa}
+.saga{display:flex;border-radius:22px;overflow:hidden;background:var(--panel);pointer-events:auto}.saga button{padding:0 15px}.saga button:focus-visible{outline-offset:-4px}
+.saga [aria-pressed=true]{background:var(--ink);color:#0d3b44;font-weight:700}
+.find{position:relative;margin-top:10px}
 .find input{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:0 16px}
 .find input::placeholder{color:var(--soft)}
 #hits{position:absolute;z-index:9;top:48px;inset-inline:0;margin:0;padding:4px;list-style:none;background:var(--deep);border:1px solid var(--line);border-radius:12px;max-height:290px;overflow:auto}
 #hits button{width:100%;text-align:left;padding:0 12px;border-radius:8px}#hits button:hover{background:var(--line)}
 #hits p{margin:10px 12px}
-#stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
 #stage canvas,#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #stage svg{pointer-events:none;overflow:hidden}
@@ -50,67 +49,43 @@ svg text{font-family:var(--display);fill:var(--lab);stroke:var(--halo);stroke-wi
 .bub.go{background:#0d3b44;color:#fff;max-width:215px;padding:6px 12px 8px;line-height:1.2;box-shadow:0 0 0 1.5px #fff9,0 3px 0 #0004}.bub.go b{display:block;color:#ffd75e;font-weight:700}
 .bub.say{background:var(--c,#ffd75e);color:var(--t,#1c2a22);box-shadow:0 0 0 1.5px #1c2a2266,0 3px 0 #0004;max-width:230px;padding:7px 12px 8px;font:italic 400 18px/1.12 var(--display)}
 .bub.say b{display:block;font:700 13px/1.2 "Alegreya Sans",sans-serif;margin-top:3px}
-.chat{display:grid;gap:4px;margin:14px 0 0}
-.line{display:flex;align-items:flex-start;gap:9px;text-align:left;padding:5px 10px 7px 6px;border-radius:14px;line-height:1.2;width:100%}.line b{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+.chat{display:grid;gap:4px;margin:6px 0 0}
+.line{display:flex;align-items:center;gap:9px;text-align:left;padding:5px 10px 7px 6px;border-radius:14px;line-height:1.2;width:100%}.line b{display:block;font-size:14px;font-weight:500;color:var(--soft)}
 .line i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid #fff}.line i svg{width:32px;height:32px}
 .line[aria-current=true]{background:var(--c);color:var(--t)}.line[aria-current=true] b{color:var(--t)}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:820px){.bub{font-size:14px;max-width:160px;padding:4px 8px 5px}.bub.go{max-width:165px;padding:5px 9px 6px}.bub.say{font-size:16px;max-width:185px;padding:5px 10px 6px}.bub.guest{max-width:210px;padding-left:5px}.bub.guest i{width:34px;height:34px}#stage .bub.guest svg{width:30px;height:30px}}
-.leg{position:absolute;left:12px;top:12px;max-height:calc(100% - 24px);display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--panel);font-size:15px;line-height:1.15}
-.leg button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:4px 11px;font-weight:700;text-align:left}.leg button::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.leg button[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
-#stage .leg button svg{display:none}@media(max-width:820px){.leg button[aria-expanded=false]{width:44px;height:44px;padding:0;justify-content:center}#stage .leg button[aria-expanded=false] svg{display:block}.leg button[aria-expanded=false] span,.leg button[aria-expanded=false]::after{display:none}}
+.leg{position:absolute;left:12px;top:66px;max-height:calc(100% - 78px);display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--panel);font-size:15px;line-height:1.15}
+.leg button{display:flex;align-items:center;gap:8px;width:100%;padding:0 12px;font-weight:700}.leg button:focus-visible{outline-offset:-4px}
 .leg ul{list-style:none;margin:0;padding:1px 12px 8px 9px;overflow:auto}.leg li{display:flex;align-items:center;gap:8px;padding:2px 0}.leg i{flex:none;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;border:2px solid #fff}.leg i.sq{border-radius:6px;border-color:#8b929c}#stage .leg svg{position:static;width:25px;height:25px}
 .zoom{position:absolute;right:12px;top:12px;display:grid;border-radius:12px;overflow:hidden;background:var(--panel)}
-.zoom button{width:44px;font-size:24px;line-height:1;display:grid;place-items:center}
-.zoom button+button{border-top:1px solid var(--line)}
-aside{display:flex;flex-direction:column;overflow:hidden}
-.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
-.films button{background:var(--deep);padding:8px 6px;line-height:1.15;font-size:15px}
-.films button[aria-pressed=true]{background:var(--ink)}
-.play{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
-.play button{width:44px;flex:none;border-radius:50%;display:grid;place-items:center}
-.play svg{width:22px;height:22px;fill:currentColor}
-#speed{width:50px;border:1px solid var(--line);border-radius:22px;font-weight:700}
-#go{background:var(--gold);color:#0d2b30}
+.zoom button{width:44px;display:grid;place-items:center}.zoom button+button{border-top:1px solid var(--line)}
+.zoom .no{display:none}.zoom .off .no{display:inline}.zoom .off{color:var(--soft)}
+#stage svg.i{position:static;width:22px;height:22px}svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dock{position:absolute;left:0;right:0;bottom:0;background:var(--panel);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:4px 28px;padding:12px 20px}
+#dock h2{font:700 27px/1.05 var(--display);margin:0 0 2px}#dock p{margin:0;line-height:1.32}.soft{color:var(--soft)}
+.play{display:flex;align-items:center;gap:6px}.play button{width:44px;flex:none;border-radius:50%;display:grid;place-items:center}.play svg{width:22px;height:22px;fill:currentColor}
+#go{background:var(--gold);color:#0d2b30}#play #speed,#speed,#more{border:1px solid var(--line);border-radius:22px;font-weight:700}#speed{width:50px}#more{width:auto;padding:0 16px}
 #scrub{flex:1;height:44px;accent-color:var(--gold);margin:0 6px}
-#body{flex:1;overflow:auto;padding:16px 18px 28px}
-#body h2{font:700 32px/1.05 var(--display);margin:0 0 10px;text-wrap:balance}
-#body h3{font:700 20px/1.1 var(--display);margin:24px 0 6px}
-#body p{margin:0 0 10px}.soft{color:var(--soft)}
-.row{display:flex;width:100%;align-items:center;gap:11px;text-align:left;padding:5px 0;line-height:1.2;border-bottom:1px solid var(--line)}
-.row b{display:block;font-weight:700}.row i,.who i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid #fff}.row i svg,.who i svg{width:38px;height:38px}
-.row em{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.row em i{width:30px;height:30px}.row em i svg{width:26px;height:26px}
-#stage .bub i.sq,.line i.sq,.row i.sq,.who i.sq{border-radius:7px;border-color:#8b929c}
+#drawer{position:absolute;z-index:10;left:0;top:0;bottom:0;width:min(390px,100%);background:var(--deep);padding:14px 18px 30px;overflow:auto;overscroll-behavior:contain;box-shadow:6px 0 24px #0006}
+#drawer h2{font:700 27px/1.05 var(--display);margin:0}#drawer h3{font:700 20px/1.1 var(--display);margin:22px 0 4px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;text-align:left;border-bottom:1px solid var(--line);padding:6px 2px;line-height:1.2}.row small{font-size:15px;color:var(--soft);text-align:right;flex:none;max-width:45%}.row[aria-current=true]{color:var(--gold);font-weight:700}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:20px;height:20px;accent-color:var(--gold)}
+.link{text-decoration:underline;text-underline-offset:3px;padding:0;color:var(--gold)}
+#stage .bub i.sq,.line i.sq{border-radius:7px;border-color:#8b929c}
 @media (prefers-reduced-motion:no-preference){.tok.spar>*{animation:spar .5s ease-in-out infinite alternate}@keyframes spar{to{translate:var(--s) -3px}}.lit{transform-origin:15px 38px;animation:lit .5s ease-out both}.surge{animation:surge 3s ease-in-out both}.swept{animation:swept 3.2s ease-in both}.plunge{transform-origin:46px 26px;animation:plunge 3.4s ease-in both}.shaft{animation:shaft 1.1s ease-in both}.splash{transform-origin:46px 82px;animation:splash 4.2s ease-out both}}.splash{transform-origin:46px 82px}@keyframes lit{0%{transform:scale(0)}}@keyframes surge{0%,12%{transform:translateX(-170px);opacity:0}25%{opacity:1}100%{transform:none}}@keyframes swept{0%,35%{transform:none;opacity:1}100%{transform:translate(70px,26px) rotate(14deg);opacity:0}}@keyframes plunge{0%,34%{transform:none;opacity:1}45%{transform:rotate(-14deg)}88%{transform:translateY(46px) rotate(38deg);opacity:1}100%{transform:translateY(60px) rotate(44deg);opacity:0}}@keyframes shaft{0%,30%{transform:translate(60px,60px);opacity:0}40%{opacity:1}100%{transform:none}}@keyframes splash{0%,68%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1,0)}}@media (prefers-reduced-motion:no-preference){.topple{transform-origin:59px 85px;animation:topple 3.4s ease-in both}}@keyframes topple{0%,38%{transform:translate(-20px,-69px)}50%{transform:translate(-13px,-71px) rotate(35deg)}85%{transform:translate(0,0) rotate(100deg)}91%{transform:translate(0,-5px) rotate(96deg)}100%{transform:rotate(100deg)}}@media (prefers-reduced-motion:no-preference){.tok>*{animation:pop .7s cubic-bezier(.3,1.7,.5,1)}}.reel{transform:translate(38px,96px) rotate(var(--r,0deg)) translate(-38px,-96px)}.hurl{transform:translate(46px,18px) rotate(var(--a,0deg)) translate(-46px,-18px)}@media (prefers-reduced-motion:no-preference){.hostA{animation:chA 1.5s ease-in-out infinite alternate}.hostB{animation:chB 1.5s ease-in-out infinite alternate}.hop{animation:hop .34s ease-in-out infinite alternate}.clash{animation:clash 1.5s linear infinite alternate}.arrow{animation:arrow 1.5s linear infinite}}@media (prefers-reduced-motion:no-preference){.crx{animation:crx 2.900s ease-in-out infinite alternate}.cry{animation:cry 1.450s ease-in-out infinite alternate}.crf{animation:crf 5.800s step-end infinite}.flap{animation:flap .2s ease-in-out infinite alternate}}@keyframes fld{0%,26%{transform:translateX(56px) scaleX(0)}46%,100%{transform:none}}@keyframes blk{0%,18%{transform:none;opacity:1}40%{transform:translate(34px,40px) rotate(200deg);opacity:1}48%,100%{transform:translate(60px,44px) rotate(300deg);opacity:0}}@keyframes tug{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}@media (prefers-reduced-motion:no-preference){.fld{animation:fld 7s ease-in infinite}.blk{animation:blk 7s ease-in infinite}.tug{animation:tug .8s ease-in-out infinite alternate}}@media (prefers-reduced-motion:reduce){.blk{transform:translate(28px,14px) rotate(60deg)}}@keyframes crx{from{transform:translateX(-46px)}to{transform:translateX(46px)}}@keyframes cry{from{transform:translateY(-13px)}to{transform:translateY(13px)}}@keyframes crf{0%{transform:none}50%{transform:scaleX(-1)}}@keyframes flap{to{transform:scaleY(-.350)}}@keyframes chA{from{transform:translateX(-9px)}to{transform:translateX(5px)}}@keyframes chB{from{transform:translateX(9px)}to{transform:translateX(-5px)}}.arm{transform-origin:3px -10px}.climb{transform:translate(6px,-10px)}.dust{opacity:.45}.wave{transform-origin:0 8px}@media (prefers-reduced-motion:no-preference){.arm{animation:arm .42s ease-in-out infinite alternate}.wave{animation:wave .9s ease-in-out infinite alternate}.climb{animation:climb 3s ease-in-out infinite}.dust{animation:dust 1.5s ease-out infinite}}@keyframes arm{from{transform:rotate(-38deg)}to{transform:rotate(42deg)}}@keyframes wave{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(6deg) scaleX(1.05)}}@keyframes climb{0%{transform:none}70%{transform:translate(17px,-29px)}82%{transform:translate(17px,-29px)}100%{transform:translate(-6px,8px) rotate(-60deg);opacity:0}}@keyframes dust{from{transform:translateY(3px);opacity:.6}to{transform:translateY(-7px);opacity:0}}@keyframes hop{to{transform:translateY(-2.500px) rotate(5deg)}}@keyframes clash{0%,62%{transform:scale(0)}80%{transform:scale(1) rotate(20deg)}100%{transform:scale(1.350) rotate(50deg)}}@keyframes arrow{0%{transform:none;opacity:0}15%{opacity:1}50%{transform:translate(-34px,-11px)}85%{opacity:1}100%{transform:translate(-66px,14px);opacity:0}}@keyframes pop{from{transform:scale(0)}}
 
-.zoo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}.zoo figure{margin:0;display:grid;justify-items:center;gap:6px;background:#c3cc86;color:#1c2a22;border-radius:14px;padding:12px 8px 9px;text-align:center;line-height:1.15}.zoo svg{height:62px;width:100%;overflow:visible}
-.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 4px;margin-top:10px}.who figure{margin:0;display:grid;justify-items:center;gap:3px;font-size:15px;line-height:1.1}.who i{width:52px;height:52px}.who i svg{width:48px;height:48px}
-.row small{font-size:15px;color:var(--soft)}
-.row span+span{margin-left:auto;flex:none;font-size:15px}
-.row[aria-current=true]{color:var(--gold)}
-.link{text-decoration:underline;text-underline-offset:3px;padding:0}
-.follow{display:flex;gap:10px;align-items:center;min-height:44px}.follow input{width:20px;height:20px;accent-color:var(--gold)}
-@media(max-width:820px){
- body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}
- header{gap:6px 10px}h1{font-size:23px;width:100%}.find{flex:1}.saga button{padding:0 11px}
- #body{padding-top:12px}#body h2{font-size:27px}.films button{padding:4px;font-size:14px}
-}
-@media(min-width:560px) and (max-width:820px){h1{width:auto}.find{flex:0 1 145px}}
+@media(max-width:820px){#dock{grid-template-columns:minmax(0,1fr);padding:10px 14px 8px}#dock h2{font-size:24px}h1{font-size:27px}header{left:12px;top:10px}.saga button{padding:0 12px}.leg{font-size:15px}}
+@media(max-width:600px){h1{font-size:24px;white-space:nowrap}#text.story{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#more{padding:0 12px}#speed{width:44px}.leg [aria-expanded=false] span{display:none}}
 </style></head><body>
-<header>
- <h1>Middle-earth, film by film</h1>
- <div class="saga" role="group" aria-label="Trilogy"><button id="s-hobbit">The Hobbit</button><button id="s-lotr">Lord of the Rings</button></div>
- <div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div>
-</header>
 <div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><defs id="beasts"></defs><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-wild"></g><g id="g-bits" style="display:none" fill="#8f8a7c" stroke="#23262e" stroke-width="1"><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-4 1L-1-4 4-1 1 3z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-3 1L-1-3 3-1 1 2z"/><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-4 1L-1-4 4-1 1 3z"/></g><g id="g-rock" style="display:none" stroke="#23262e" stroke-width="1.3" stroke-linejoin="round"><path d="M-12 4L-9-8 1-12 10-6 11 5 2 11-7 10z" fill="#8f8a7c"/><path d="M1-12L10-6 11 5 2 11 0 0z" fill="#69655a"/></g><g id="g-lead"></g><g id="g-rides"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div>
- <div class="leg" id="leg"><button id="legb" aria-expanded="true" aria-controls="legl" aria-label="Characters on screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8.500" cy="8" r="4"/><path d="M1 20q0-7 7.500-7T16 20z"/><circle cx="17" cy="9" r="3.200"/><path d="M17.500 20h5.500q0-6-6-6-1 0-1.800.300 2.300 2 2.300 5.700z"/></svg><span>On screen</span></button><ul id="legl"></ul></div>
- <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Show the whole map"><svg viewBox="0 0 20 20" style="position:static;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
+ <div class="leg" id="leg"><button id="legb" aria-expanded="true" aria-controls="legl" aria-label="Characters on screen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20q0-6.500 6.500-6.500t6.500 6.500M15.500 5a3.300 3.300 0 0 1 0 6.200M18 14.200q3.500 1.300 3.500 5.800"/></svg><span>On screen</span></button><ul id="legl"></ul></div>
+ <div class="zoom"><button id="zin" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="paths" aria-label="All the paths of this film" title="All the paths of this film"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h8"/><path class="no" d="M4 3l16 18"/></svg></button><button id="zall" aria-label="Show the whole map"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 </div>
-<aside>
- <div class="films" id="films" role="group" aria-label="Film"></div>
- <div class="play"><button id="prev" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L9 12z"/></svg></button><button id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path id="goicon" d="M7 4l13 8-13 8z"/></svg></button><button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l11-7z"/></svg></button><button id="speed"></button><input id="scrub" type="range" min="0" value="0" aria-label="Scene"></div>
- <div id="body"></div>
-</aside>
+<header><h1>Middle-earth, film by film</h1><div class="saga" role="group" aria-label="Trilogy"><button id="s-hobbit">The Hobbit</button><button id="s-lotr">Lord of the Rings</button></div></header>
+<section id="dock"><div id="info"></div>
+<div class="play"><button id="prev" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L9 12z"/></svg></button><button id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path id="goicon" d="M7 4l13 8-13 8z"/></svg></button><button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l11-7z"/></svg></button><input id="scrub" type="range" min="0" value="0" aria-label="Scene"><button id="speed"></button><button id="more" aria-expanded="false" aria-controls="drawer">Scenes</button></div></section>
+<aside id="drawer" hidden aria-label="Scenes and places"><div class="head"><h2>Scenes and places</h2><button id="shut" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div><div id="body"></div></aside>
 <script>
 {
 /* ---------- data: coordinates are rough miles from Hobbiton, x east, y south ---------- */
@@ -232,7 +207,7 @@ Object.assign(FACE,{
  auctioneer:body('#7a3b57','#f0e2c2')+ears(HOB)+`<ellipse cy="1.3" rx="6" ry="6" fill="${HOB}"/>`+eyes()+smile+curls('#8f8a82','#c4c0b8')+'<path d="M-6-5h12l-1-6.5h-10z" fill="#33463a"/><path d="M-8-4.5h16" stroke="#33463a" stroke-width="1.8"/><circle cx="2.1" cy="1" r="1.9" fill="none" stroke="#d9b24a" stroke-width=".7"/>',
  oldbilbo:body('#8c2f3b','#f0e2c2')+ears(HOB)+face('#efc5a3')+eyes()+smile+curls('#d9d6cf','#ffffff')+'<path d="M-4-1.7q1-.8 2.4-.2M4-1.7q-1-.8-2.4-.2" stroke="#d9d6cf" stroke-width=".9" fill="none"/><path d="M-4.2 2.8l1.2.5M4.2 2.8L3 3.3" stroke="#c99a7c" stroke-width=".6"/>',
  arwen:mane('#1f1718',7.2)+body('#5a3f7a','#b9a6dc')+ears(PALE,1)+face(PALE)+eyes('#3f7fb8')+lips('#c0404a')+part('#1f1718')+'<path d="M0 7.5l1.3 1.8L0 11.5-1.3 9.3z" fill="#ffffff"/>',
- treebeard:'<path d="M-6 13L-7-3-10-9-5-6-4-11-1-7 2-11.5 4-6.5 9-9.5 7-3 6 13z" fill="#6b4f33"/><g fill="#5e8a3c"><circle cx="-7.5" cy="-7" r="2.6"/><circle cx="-1.5" cy="-9" r="2.7"/><circle cx="5" cy="-8" r="2.8"/></g><path d="M-3.5-5L-4 12M0-4l.5 5M4-5L3.5 11" stroke="#4a3520" stroke-width=".8"/><circle cx="-2.7" cy="-.5" r="1.6" fill="#e8b93a"/><circle cx="2.7" cy="-.5" r="1.6" fill="#e8b93a"/><circle cx="-2.7" cy="-.5" r=".7" fill="#23301a"/><circle cx="2.7" cy="-.5" r=".7" fill="#23301a"/><path d="M-1.3 1L0 4.5 1.3 1z" fill="#8a6843"/><path d="M-4 5.5Q0 4 4 5.5L2.5 13h-5z" fill="#7f9a55"/>',
+ treebeard:'<path d="M-9 13L-8-4-11-11-6-7-4.500-12-1-8 2.500-12 5-7.500 11-11 8-4 9 13z" fill="#a9794a" stroke="#4a3018" stroke-width="1"/><path d="M-6.500-5L-7 6M6.500-5L7 6M0-7.500V-3" stroke="#6e4826" stroke-width="1" fill="none"/><path d="M-6.500 4Q0 1.500 6.500 4L4.500 13h-9z" fill="#86b04a"/><path d="M-3.500 5.500L-3 13M0 5v8M3.500 5.500L3 13" stroke="#5d8230" stroke-width=".9"/><path d="M-1.600-2.500L0 2.800 1.600-2.500z" fill="#7c5029"/><path d="M-7-4.500L-1.500-3.300M7-4.500L1.500-3.300" stroke="#4a3018" stroke-width="1.500" stroke-linecap="round"/><g fill="#fff3c4" stroke="#4a3018" stroke-width=".7"><circle cx="-4" cy="-1" r="2.300"/><circle cx="4" cy="-1" r="2.300"/></g><circle cx="-3.800" cy="-.9" r="1.100" fill="#2c1b0c"/><circle cx="3.800" cy="-.9" r="1.100" fill="#2c1b0c"/><g fill="#5f9a35"><circle cx="-8.500" cy="-9.500" r="2.300"/><circle cx="0" cy="-10.500" r="2.300"/><circle cx="8.500" cy="-9.500" r="2.300"/></g>',
  theoden:mane('#c9a25a')+body('#6b2a22','#d9b24a')+face('#e6b896')+'<path d="M-5.3 2q.2 7 5.3 7T5.3 2Q3 3.6 0 3-3 3.6-5.3 2z" fill="#c39a55"/>'+line+eyes('#4a6b7a',.2)+brow('#a8823f')+part('#d3ae68')+'<path d="M-6-3.5Q0-6 6-3.5L5.5-6 3-5.5 0-8.5-3-5.5-5.5-6z" fill="#ffd042" stroke="#9a6a14" stroke-width=".5"/>',
  faramir:mane('#a8763c',6.2)+body('#3f5a3a','#6b7f52')+face('#ecc19c')+'<path d="M-5.1 2.5q.4 5.3 5.1 5.3t5.1-5.3Q3 3.7 0 3.1-3 3.7-5.1 2.5z" fill="#b58648"/>'+line+eyes('#4a7a94',.2)+part('#b9874a')+'<path d="M-9 13Q-9 7-5 6M9 13Q9 7 5 6" stroke="#2a3f28" stroke-width="2.4" fill="none"/>',
  eowyn:mane('#e3b957',7.4)+body('#e9ece6','#b9c4b4')+face(PALE)+eyes('#4a7a94')+lips()+part('#f0cd74')+'<path d="M-5.3-3Q0-6.2 5.3-3" stroke="#a87c22" stroke-width=".8" fill="none"/>',
@@ -300,7 +275,7 @@ const mounted=(x,y,left,n)=>`<g transform="translate(${x} ${y}) scale(${left?-.7
 // how: 'hit' swings the weapon, 'march' holds it upright, 'down' lies on the field
 const fighter=(k,x,y,left,n,how)=>{if(k==='rider')return mounted(x,y,left,n);if(k==='ent')return`<g transform="translate(${x} ${y}) scale(${left?-.95:.95} .95)"><g class="tug" style="animation-delay:-${n*.3}s"><g transform="translate(-22 -53)">${ENT}</g></g></g>`;
  const[c,p,h,w,sh,em]=ARMY[k],z=k==='dwarf'?.86:k==='uruk'?1.08:1,robe=h==='hood'||w==='staff',arm=ARMS[w];return`<g transform="translate(${x} ${y}) scale(${left?-z:z} ${z})${how==='down'?' rotate(-82)':''}"><g${how==='down'?'':` class="hop" style="animation-delay:-${n*.17}s"`}>${robe?`<path d="M-5.500 0L-3.500-14h7L5.500 0z" fill="${c}"/>`:`<path d="M-2.200 0v-6M2.200 0v-6" stroke="#2a221c" stroke-width="2.400"/><path d="M-4.600-4.500L-3.600-14h7.200l1 9.500z" fill="${c}"/><path d="M-4.300-7h8.600" stroke="#00000055" stroke-width="1.200"/>`}<circle cy="-17" r="3.500" fill="${p}"/>${h==='hood'?`<path d="M-4.500-13Q-5-22 1-22 5-20 4.500-13z" fill="${c}"/><path d="M1-18.500h2.500" stroke="#cfe3ea" stroke-width=".9"/>`:h?`<path d="M-4-17Q-4-22 0-22.500 4-22 4-17z" fill="${h}"/>`:''}${k==='uruk'?'<circle cy="-19.500" r="1.300" fill="#fff"/>':k==='dwarf'?'<path d="M-3-16.500h6L.500-10z" fill="#c0692c"/>':k==='rohan'?'<path d="M-3.500-20.500q-5 1-5 6" stroke="#f1ead8" stroke-width="1.500" fill="none"/>':''}${sh?`<path d="${k==='uruk'||k==='east'?'M-6-14h6.500v10L-3-2.500-6-4z':'M-6.500-9a3.700 3.700 0 1 0 7.400 0a3.700 3.700 0 1 0-7.400 0z'}" fill="${sh}" stroke="#0004" stroke-width=".6"/><circle cx="-2.800" cy="-9" r="1.500" fill="${em}"/>`:''}<g stroke-linecap="round"${how==='hit'&&w!=='bow'?` class="arm" style="animation-delay:-${n*.23}s"`:how==='march'&&w==='spear'?' transform="rotate(-68 4 -9)"':''}>${arm}</g></g></g>`};
-const ENT='<path d="M17 34l-5 14-6 5h11l5-13 3 13h11l-6-5-2-14z" fill="#5b4229"/><path d="M14 14L4 24l-3 12M31 14l9 9 2 12" stroke="#6b4f33" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 10h17l-1 28H15z" fill="#6b4f33"/><path d="M18 26v11M26 27v10" stroke="#4a3520" stroke-width="1.2"/><g fill="#5e8a3c"><circle cx="13" cy="7" r="6"/><circle cx="23" cy="5" r="5"/><circle cx="32" cy="7" r="6"/></g><circle cx="19" cy="15" r="1.9" fill="#e8b93a"/><circle cx="26" cy="15" r="1.9" fill="#e8b93a"/><path d="M17 21q5.5-3 11 0l-3 9h-5z" fill="#7f9a55"/>';
+const ENT='<g stroke="#4a3018" stroke-width="1.200" stroke-linejoin="round"><path d="M16 34l-4 15-7 5h13l4.500-14 4.500 14h13l-7-5-4-15z" fill="#8a5f37"/><path d="M14 17L5 27l-3 11 4 1 3-9 7-6zM31 17l9 10 3 11-4 1-3-9-7-6z" fill="#96683d"/><path d="M12 9l-3-6 6 3 3-5 4.500 4L27 1l3 5 6-3-3 6-1 28H14z" fill="#b08250"/></g><path d="M17 29v8M28 29v8" stroke="#6e4826" stroke-width="1.200"/><path d="M15.500 20q7-3 14 0l-3.500 14h-7z" fill="#86b04a"/><path d="M19.500 21l.5 10M22.500 20.500V33M25.500 21L25 31" stroke="#5d8230"/><g fill="#5f9a35"><circle cx="9.500" cy="4.500" r="4"/><circle cx="22.500" cy="3" r="4.200"/><circle cx="35.500" cy="4.500" r="4"/></g><g fill="#fff3c4" stroke="#4a3018" stroke-width=".8"><circle cx="18.300" cy="14.500" r="2.700"/><circle cx="26.700" cy="14.500" r="2.700"/></g><circle cx="18.600" cy="14.700" r="1.200" fill="#2c1b0c"/><circle cx="26.400" cy="14.700" r="1.200" fill="#2c1b0c"/>';
 // banners: [cloth, emblem]
 const FLAG={uruk:['#15130f','<path d="M7 11V6M9 11V4.500M11 11V4M13 11V5M7 10h6.500v3H8.500z" stroke="#fff" stroke-width="1.300" fill="#fff"/>'],orc:['#2a1512','<path d="M5 8q5-5 10 0-5 5-10 0z" fill="#ff7a1f"/><path d="M10 5.500v5" stroke="#1a0808" stroke-width="1.400"/>'],goblin:['#6b4426','<path d="M6 5l8 7M14 5l-8 7" stroke="#e8dcc0" stroke-width="1.400"/>'],rider:['#3f6b38','<path d="M5 11q0-5 5-5l3-3 3 3-2 1.500v5h-1.500l-1-3H8l-1 3H5z" fill="#fff"/>'],gondor:['#15181d','<path d="M10 14V8M10 9L6 5M10 9l4-4M10 8V3" stroke="#fff" stroke-width="1.400" fill="none"/><circle cx="10" cy="4" r="1.500" fill="#fff"/>'],elf:['#2f6f5c','<path d="M5 12Q5 4 15 3 15 12 5 12z" fill="#ecd27a"/>'],dwarf:['#27426b','<path d="M10 14V6M6 3h8v4H6z" stroke="#e0b64f" stroke-width="1.500" fill="#e0b64f"/>'],east:['#a5531c','<circle cx="10" cy="8" r="3.500" fill="#ffd75e"/>'],harad:['#8f1f18','<path d="M5 11q2-7 5-3t5-4" stroke="#15100f" stroke-width="1.800" fill="none"/>'],dead:['#4f9f7a','<path d="M10 13V8M10 9L7 6M10 9l3-3" stroke="#d3f7e1" stroke-width="1.300"/>']};
 FLAG.rohan=FLAG.rider;FLAG.ithil=FLAG.gondor;
@@ -1049,7 +1024,7 @@ let white=null;const robe=()=>{const w=saga==='lotr'&&beat>13;if(w===white)retur
 const where=(k,at)=>{const pr=at??pg(k);if(!alone(k,beat))return null;if(saga==='lotr'&&beat===3&&(k==='me'||k==='pi')&&!pr&&!leg?.ks.includes(k))return null; /* nobody meets them before Farmer Maggot's field */if(ONCE.includes(k)&&(!trips[saga][k][beat]||!leg?.ks.includes(k)&&!(stays(saga,k,beat)&&pr>0)))return null;if(saga==='lotr'?(k==='bo'&&beat>11)||(k==='ga'&&beat>9&&beat<14):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&(at??pg('co'))<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const dstr=a=>a.map(q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')).join('');
 let RT={},TK={},TC={}; // routes, party faces, guest faces
-const BB=new Map(),ON={act:true,go:true,say:true,cr:true};
+const BB=new Map(),ON={act:true,go:true,say:true,cr:true,all:false};
 try{Object.assign(ON,JSON.parse(localStorage.getItem('me-show')))}catch{}
 const arrived=()=>!leg;
 let Z=1; // size of characters and creatures: grows and shrinks with the zoom, more gently than the map itself
@@ -1082,7 +1057,7 @@ function layout(c,z,ride){const all=c.mem||seated(c.only?c.only.map(m=>['co',m,n
   for(const q of o)q.x-=x/2;c.items.push(...o);c.rows.push({o,y,up});c.low=y;if(!row)c.top=c.up=up;c.dn=y+up;c.h=Math.max(c.h,x/2+(up?30:17)*z)})
  c.f=Math.max(0,...c.items.map(q=>q.x))+17*z;return c}
 // a group whose place is in view is nudged so all its faces are in view too; the nudge fades out as the place nears the edge
-function inView(c,z){if(c.x0===undefined||c.x0<0||c.x0>W||c.y0<0||c.y0>H)return;const f=c.f+3,b=c.low+17*z+30,l=c.y0-c.top-20*z<legBox[3]&&(W>=600||!legShown())?legBox[2]:0;c.x=Math.max(c.x,Math.min(f+l,c.x0*4));c.x=Math.min(c.x,Math.max(W-f,W-(W-c.x0)*4));c.y=Math.min(c.y,Math.max(H-b,H-(H-c.y0)*4))}
+function inView(c,z){if(c.x0===undefined||c.x0<0||c.x0>W||c.y0<0||c.y0>H)return;const f=c.f+3,b=c.low+17*z+30,l=c.y0-c.top-20*z<legBox[3]&&(W>=600||!legShown())?legBox[2]:0;c.x=Math.max(c.x,Math.min(f+l,c.x0*4));c.x=Math.min(c.x,Math.max(W-f,W-(W-c.x0)*4));c.y=Math.min(c.y,Math.max(H-b,H-(H-c.y0)*4));if(c.x-c.f<HEAD[2])c.y=Math.max(c.y,Math.min(HEAD[3]+c.top+17*z,c.y0*4))}
 function stepApart(cl,z){for(let n=0;n<12;n++){let hit=false;for(const c of cl)inView(c,z);cl.forEach((a,i)=>cl.forEach((b,j)=>{if(j<=i||a.out&&!b.go||b.out&&!a.go)return;const top=q=>q.y-q.top-17*z,end=q=>q.y+q.low+17*z,ox=a.f+b.f-Math.abs(b.x-a.x),oy=Math.min(end(a),end(b))-Math.max(top(a),top(b));if(ox<=.5||oy<=.5)return;hit=true;
   const v=Math.min(end(a)-top(b),end(b)-top(a));if(ox<v){const d=(ox/2+.3)*(b.x<a.x?-1:1);a.x-=d;b.x+=d}else{const d=(v/2+.3)*(end(b)-top(a)<end(a)-top(b)?-1:1);a.y-=d;b.y+=d}}));if(!hit)break}}
 const group=(ks,f)=>{const m=new Map();for(const k of ks){const t=f(k);if(t)m.set(t,[...(m.get(t)||[]),k])}return[...m]};
@@ -1099,18 +1074,18 @@ function trails(){const J=Object.fromEntries(Object.keys(GO[saga][beat]).filter(
  const v=aim,z=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,busy=[],own={},list=[],here=P[focus];
  for(const n of[0,1,2,3,4,5,6,7,8,9,10,11,11.9,12]){const cl=gather(X,Y,z,k=>leg.ks.includes(k)?along(n/12,k):undefined);for(const c of cl)layout(c,z,k=>ON.cr&&(leg.ks.includes(k)?n<12:pg(k)>0&&pg(k)<1&&!ONCE.includes(k)&&!halted(k))&&trips[saga][k][beat]?.length>1?pick(RIDE[saga][beat][k],k):null);stepApart(cl,z);
   for(const c of cl)if(c.boat)busy.push([c.x0-15*z,c.y0-15*z,c.x0+15*z,c.y0+24*z,20]);
-  for(const c of cl)busy.push([c.x-c.h-4,c.y-17*z-c.up-4,c.x+c.h+4,c.y+c.low+(c.up?34:19)*z,n>11?400:30]);for(const k in J){const p=where(k,along(n/12,k)),c=cl.find(c=>c.k.includes(k));if(c||p)(own[k]??=[]).push(c?[c.x,c.y]:[X(p[0]),Y(p[1])])}}
+  const m=n>11?18:4;for(const c of cl)busy.push([c.x-c.h-m,c.y-17*z-c.up-m,c.x+c.h+m,c.y+c.low+(c.up?34:19)*z+m-4,n>11?400:30]);for(const k in J){const p=where(k,along(n/12,k)),c=cl.find(c=>c.k.includes(k));if(c||p)(own[k]??=[]).push(c?[c.x,c.y]:[X(p[0]),Y(p[1])])}}
  {const x=X(here[1]),y=Y(here[2]);busy.push([x-60,y+17*z,x+60,y+17*z+30,20])}
  if(ON.cr)for(const o of lairs().spots){if(leg.cue<o.cue[0]||leg.cue>o.cue[1])continue;const x=X(o.p[1])+o.l*z,y=Y(o.p[2])+o.t*z;busy.push([x,y,x+o.w*z,y+o.h*z,25])}
 // rate every spot for every bubble, then hand the spots out in each possible order and keep the best result
  const want=group(Object.keys(J),k=>J[k]).map(([t,ks])=>{const[key,b]=make('go',`<b>${folk(ks)}</b>${t}`),me=own[ks[0]]||[[W/2,H/2]],at=[];
-  for(let y=6;y<=H-b.h-6;y+=10)for(let x=6;x<=W-b.w-6;x+=10){const R=[x,y,x+b.w,y+b.h];if((R[2]>W-68&&y<160)||(x<legBox[2]&&y<(W>=600&&legShown()?Math.max(legBox[3],H*.75):legBox[3])))continue; // the list of who is on screen may still grow
+  for(let y=6;y<=H-b.h-6;y+=10)for(let x=6;x<=W-b.w-6;x+=10){const R=[x,y,x+b.w,y+b.h];if((R[2]>W-68&&y<200)||(x<HEAD[2]&&y<HEAD[3])||(x<legBox[2]&&y<(W>=600&&legShown()?Math.max(legBox[3],H*.75):legBox[3])))continue; // the list of who is on screen may still grow
    let c=0;for(const p of me)c+=Math.hypot(Math.max(x-p[0],0,p[0]-R[2]),Math.max(y-p[1],0,p[1]-R[3]))/me.length;for(const q of busy)if(x<q[2]&&R[2]>q[0]&&y<q[3]&&R[3]>q[1])c+=q[4]*12*(.2+.8*Math.min(1,3*(Math.min(R[2],q[2])-Math.max(x,q[0]))*(Math.min(R[3],q[3])-Math.max(y,q[1]))/((q[2]-q[0])*(q[3]-q[1]))));at.push([c,R])}
   return{key,ks,at:at.sort((a,b)=>a[0]-b[0])}});
  let best=1e9;const deal=(left,got,sum)=>{if(sum>=best)return;if(!left.length){best=sum;list.splice(0,list.length,...got);return}
   for(const w of left){const f=w.at.find(([,R])=>!got.some(o=>R[0]<o.R[2]+8&&R[2]>o.R[0]-8&&R[1]<o.R[3]+8&&R[3]>o.R[1]-8));deal(left.filter(q=>q!==w),f?[...got,{key:w.key,ks:w.ks,R:f[1]}]:got,sum+(f?f[0]:1e5))}};deal(want,[],0);
  return(trail={key,list}).list}
-function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,155],legBox,...beasts],done=arrived();
+function drawBubbles(cl,box,here,hold,beasts){const live=new Set(),A=ACT[saga][beat],J=GO[saga][beat],taken=[[W-62,0,W,196],HEAD,legBox,...beasts],done=arrived();
  const over=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],half=c=>c.k?c.h:6,seen=c=>c.x>0&&c.x<W&&c.y>0&&c.y<H;
  // spots: anchors to try in turn; the bubble takes the first free side of the first anchor that has one
  const put=(cls,html,spots,style='')=>{const[key,b]=make(cls,html,style);
@@ -1147,16 +1122,18 @@ function buildParties(){$('g-routes').replaceChildren();$('g-toks').replaceChild
 TK[k]={};for(const m of new Set([...CREW[saga][k],...(k==='ar'?['sam']:k==='me'?['eowyn','uruk']:k==='co'?['bard']:k==='ga'||k==='gl'?['radagast']:k==='le'?STAY:k==='pi'?['treebeard']:[])]))TK[k][m]=token(m,COL[m])});
  TC={};ST[saga].forEach((_,i)=>cast(saga,i).forEach(([m,n])=>TC[n]??=token(m,GUEST[n][1])))}
 function token(m,c){const t=el('g',{class:'tok'},$('g-toks')),edge=VILLAIN.has(m)?GREY:c==='#ffffff'?'#1c2a22':'#ffffff';VILLAIN.has(m)?el('rect',{x:-14.5,y:-14.5,width:29,height:29,rx:5,fill:c,stroke:edge,'stroke-width':2.5},t):el('circle',{r:15,fill:c,stroke:edge,'stroke-width':2.5},t);el('use',{href:'#f-'+m,x:-14,y:-14,width:28,height:28},t);return t}
-function routes(){const S=ST[saga],film=S[beat][0],F=leg&&FLEET[saga]?.[beat];for(const k in RT){RT[k].g.style.display=F&&leg.ks.includes(k)&&k!==F.ks[0]?'none':''; // one line down the river, so the boats and the water show
-  const t=trips[saga][k],r=RT[k],o=[],d=[],n=[];
- t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat)(S[i][0]===film?d:o).push(q);else if(i===beat){d.push(cut(q,pg(k)));if(pg(k)<1)n.push(q)}else if(S[i][0]===film)n.push(q)});
- r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',dstr(n));r.cas.setAttribute('d',dstr(d));r.done.setAttribute('d',dstr(d))}}
+function routes(){const S=ST[saga],film=S[beat][0],F=leg&&FLEET[saga]?.[beat],all=ON.all;let now=leg;if(!now&&!all)for(let n=STEPS.findIndex(s=>s.say===talk);n>=0;n--)if(STEPS[n].ks){now=STEPS[n];break}const lines=new Set();
+ for(const k in RT){const t=trips[saga][k],r=RT[k],o=[],d=[],n=[],mine=all||now?.ks.includes(k);
+  if(mine)t.forEach((q,i)=>{if(!q||q.length<2)return;if(i<beat){if(all)(S[i][0]===film?d:o).push(q)}else if(i===beat){if(pg(k)>0)d.push(cut(q,pg(k)));if(pg(k)<1&&(all||leg))n.push(q)}else if(all&&S[i][0]===film)n.push(q)});
+  const D1=dstr(d),N1=dstr(n),twin=!all&&lines.has(D1+N1)||F&&leg.ks.includes(k)&&k!==F.ks[0];lines.add(D1+N1); // people who travel together share one line
+  r.g.style.display=!mine||twin?'none':'';r.old.setAttribute('d',dstr(o));r.next.setAttribute('d',N1);r.cas.setAttribute('d',D1);r.done.setAttribute('d',D1)}
+ const shown=Object.values(RT).filter(r=>r.g.style.display!=='none');for(const r of shown)r.mid=!all&&shown.length===1}
 // Each creature gets one fixed spot per scene, worked out for the view the scene settles in. It never depends on speech bubbles, so nothing hops about
 const size4=k=>Math.max(.75,Math.min(2.2,Math.sqrt(k/1.5)));
 const RING=[];for(let y=-320;y<=320;y+=8)for(let x=-320;x<=320;x+=8)RING.push([x,y,Math.hypot(x,y)]);RING.sort((a,b)=>a[2]-b[2]);
 let aim=null,lair={key:''};
 function lairs(){const upto=k=>leg?.ks.includes(k)?leg.to:pg(k),key=[saga,beat,lost('co'),Object.keys(PR).map(upto),W,H,aim.k,aim.x,aim.y,legBox].join();if(lair.key===key)return lair;
- const v=aim,z0=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,here=P[focus],busy=[[W-62,0,W,155],legBox],spots=[],old=lair.at===saga+beat?lair.spots:[];
+ const v=aim,z0=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,here=P[focus],busy=[[W-62,0,W,196],HEAD,legBox],spots=[],old=lair.at===saga+beat?lair.spots:[];
  const cl=gather(X,Y,z0,upto);
  // faces regroup as people speak, so leave room for a full row
  for(const c of cl)layout(c,z0,()=>null);stepApart(cl,z0);for(const c of cl){const m=W<600?5:6;if(c.items.length>=m)c.f=Math.max(c.f,((m-1)/2*STEP+17)*z0)}for(const c of cl)busy.push([c.x-c.f,c.y-17*z0,c.x+c.f,c.y+c.low+17*z0]);
@@ -1183,8 +1160,8 @@ function toss(){tossing=0;const g=$('g-rock'),bits=$('g-bits');if(giants.length!
  if(!calm.matches)tossing=requestAnimationFrame(toss)}
 function overlay(){
  Z=size4(V.k);aim??={...V};
- const box=[[W-62,0,W,155],legBox],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
- for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
+ const box=[[W-62,0,W,196],HEAD,legBox],hit=(a)=>box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),X=x=>x*V.k+V.x,Y=y=>y*V.k+V.y;
+ for(const k in RT){const o=RT[k].mid?0:RT[k].o;RT[k].g.setAttribute('transform',`translate(${V.x+o} ${V.y+o*.6}) scale(${V.k})`)}
  for(const L of[...Object.values(TK),TC])for(const m in L)L[m].style.display='none';const cl=gather(X,Y,Z);
  if(chasing()){const w=chaser();cl.push({x:X(w[0]),y:Y(w[1]),k:['co'],g:[],only:['co'],line:'I have signed the contract!'})}
  const ride=k=>{const b=ON.cr&&trips[saga][k][beat]?.length>1&&(moving(k)||pg(k)>0&&pg(k)<1&&!ONCE.includes(k)&&!halted(k))?pick(RIDE[saga][beat][k],k):null;return b==='uruks'&&beat===13&&talk>0&&!leg||saga==='hobbit'&&beat===10&&k==='co'&&talk>2&&!leg?null:b}, // they slip away when Éomer attacks
@@ -1230,12 +1207,12 @@ let raf=0;const draw=()=>{raf||=requestAnimationFrame(()=>{raf=0;terrain();overl
 /* ---------- camera ---------- */
 let kmin=.3;const FULL=warp([[-265,-275],[960,765]]).flat();
 const clamp=()=>{V.k=Math.min(7,Math.max(kmin,V.k));const cxw=(W/2-V.x)/V.k,cyw=(H/2-V.y)/V.k,a=Math.min(FULL[2]+140,Math.max(FULL[0]-65,cxw)),b=Math.min(FULL[3]+195,Math.max(FULL[1]-25,cyw));V.x=W/2-a*V.k;V.y=H/2-b*V.k};
-const fit=([a,b,c,d],pad,max,l=0)=>{const k=Math.min(max,(W-l-pad*2)/(c-a||1),(H-pad*2)/(d-b||1));return{k,x:(W+l)/2-(a+c)/2*k,y:H/2-(b+d)/2*k}};
+const fit=([a,b,c,d],pad,max,l=0,t=0)=>{const k=Math.min(max,(W-l-pad*2)/(c-a||1),(H-t-pad*2)/(d-b||1));return{k,x:(W+l)/2-(a+c)/2*k,y:(H+t)/2-(b+d)/2*k}};
 let fly=0;function flyTo(t,ms=1100){cancelAnimationFrame(fly);t.k=Math.max(kmin,t.k);const c=v=>[(W/2-v.x)/v.k,(H/2-v.y)/v.k],a=c(V),b=c(t),k0=V.k,s=performance.now();if(calm.matches)ms=0;flyEnd=s+ms;
  const f=n=>{const p=ms?Math.min(1,Math.max(0,(n-s)/ms)):1,e=p<.5?2*p*p:1-2*(1-p)*(1-p);V.k=k0*(t.k/k0)**e;V.x=W/2-(a[0]+(b[0]-a[0])*e)*V.k;V.y=H/2-(a[1]+(b[1]-a[1])*e)*V.k;clamp();draw();if(p<1)fly=requestAnimationFrame(f)};f(s)}
 const zoomAt=(x,y,f)=>{cancelAnimationFrame(fly);const k=Math.min(7,Math.max(kmin,V.k*f));own*=k/V.k;V.x=x-(x-V.x)*k/V.k;V.y=y-(y-V.y)*k/V.k;V.k=k;clamp();draw()};
 // the legend, top left: only the people who can be seen in the picture right now
-let legBox=[0,0,0,0],legOpen=null;try{legOpen=JSON.parse(localStorage.getItem('me-leg'))}catch{}
+let legBox=[0,0,0,0],HEAD=[0,0,0,0],legOpen=null;try{legOpen=JSON.parse(localStorage.getItem('me-leg'))}catch{}
 const legShown=()=>legOpen??W>=600;
 function legend(v){const seen=p=>{if(!p)return false;const x=p[0]*v.k+v.x,y=p[1]*v.k+v.y;return x>-4&&x<W+4&&y>-4&&y<H+4},m=new Map();
  for(const k in CREW[saga]){const w=where(k);if(!leg?.ks.includes(k)&&!seen(w)&&!(k==='go'&&lost('gollum')&&seen(LOST)))continue;for(const c of k==='go'?crew(saga,k,beat):onMap(saga,k,beat))if((!DW.includes(c)||k==='fi'||saying(NAME[c])))m.set(NAME[c],pic(c,COL[c]))}
@@ -1243,7 +1220,8 @@ function legend(v){const seen=p=>{if(!p)return false;const x=p[0]*v.k+v.x,y=p[1]
  const L=[...m].map(([n,i])=>`<li>${i}${n}</li>`).join('');if($('legl').dataset.k!==L){$('legl').innerHTML=L;$('legl').dataset.k=L}$('legl').hidden=!legShown();$('legb').setAttribute('aria-expanded',legShown());const e=$('leg');legBox=[0,0,e.offsetLeft+e.offsetWidth+6,e.offsetTop+e.offsetHeight+6]}
 $('legb').onclick=()=>{legOpen=!legShown();try{localStorage.setItem('me-leg',JSON.stringify(legOpen))}catch{}legend(aim);draw()};
 const whole=()=>flyTo(fit(FULL,14,2));
-let first=true;const size=()=>{const c=[(W/2-V.x)/V.k,(H/2-V.y)/V.k];W=stage.clientWidth||1;H=stage.clientHeight||1;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const f=fit(FULL,14,2);kmin=f.k*.75;if(first){Object.assign(V,f);first=false}else{V.x=W/2-c[0]*V.k;V.y=H/2-c[1]*V.k;clamp()}aim={...V};draw()};
+let first=true;const size=()=>{const w0=W,h0=H;stage.style.bottom=$('dock').offsetHeight+'px';W=stage.clientWidth||1;H=stage.clientHeight||1;D=Math.min(2,devicePixelRatio||1);const h=document.querySelector('header').getBoundingClientRect();HEAD=[0,0,h.right+8,h.bottom+6];$('leg').style.top=h.bottom+8+'px';$('leg').style.maxHeight=H-h.bottom-20+'px';if(!first&&W===w0&&H===h0&&cv.width===Math.floor(W*D))return;
+ cv.width=W*D;cv.height=H*D;const f=fit(FULL,14,2);kmin=f.k*.75;if(first){Object.assign(V,f);aim={...V};first=false}else{for(const v of[V,aim]){v.x+=(W-w0)/2;v.y+=(H-h0)/2}clamp()}draw()};
 const sizeRO=new ResizeObserver(size);
 const pts=new Map();let moved=0;const rel=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom,.leg'))return;stage.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,rel(e));cancelAnimationFrame(fly);stage.classList.add('drag')});
@@ -1264,21 +1242,23 @@ const ink=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/2
 const voice=n=>`--c:${hue(n)};--t:${ink(hue(n))}`;
 const pic=(m,c)=>`<i ${VILLAIN.has(m)?'class="sq" ':''}style="background:${COL[m]||c}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#f-${m}" width="24" height="24"/></svg></i>`;
 function chrome(){const S=ST[saga],b=S[beat];for(const s of['hobbit','lotr'])$('s-'+s).setAttribute('aria-pressed',s===saga);
- $('films').innerHTML=Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<button data-f="${k}" aria-pressed="${k===b[0]}">${f[0]}</button>`).join('');
  $('scrub').max=S.length-1;$('scrub').value=beat;$('scrub').setAttribute('aria-valuetext',b[2]);$('prev').disabled=!beat;$('next').disabled=beat===S.length-1;for(const i of['prev','next'])$(i).style.opacity=$(i).disabled?.35:1;
- button()}
-function panel(top){const S=ST[saga],b=S[beat],B=$('body');
- if(sel){const p=site(sel),sc=[];for(const s in ST)ST[s].forEach((x,i)=>{if(x[1]===sel||Object.values(x[4]).some(w=>w.includes(sel)))sc.push([s,i,x])});
-  B.innerHTML=`<button class="link" data-back>Back to the story</button><h2>${p[0]}</h2><p>${p[4]}</p>${p[5]?`<h3>Filmed in New Zealand</h3><p>${p[5]}</p>`:''}${sc.length?`<h3>Scenes here</h3>${sc.map(([s,i,x])=>`<button class="row" data-s="${s}" data-i="${i}"><span><b>${x[2]}</b><small>${FILMS[x[0]][0]}, ${FILMS[x[0]][1]}</small></span></button>`).join('')}`:'<p class="soft">Seen or spoken of in the films, but none of the travellers on this map stop here.</p>'}`}
- else{const f=S.map((x,i)=>[x,i]).filter(([x])=>x[0]===b[0]);
-  B.innerHTML=`<h2>${b[2]}</h2><p>${b[3]}</p><div class="chat">${TALK[saga][beat].map(([n,t],i)=>{const k=Object.keys(CREW[saga]).find(k=>CREW[saga][k].some(m=>NAME[m]===speaker(n))),m=k&&CREW[saga][k].find(m=>NAME[m]===speaker(n));return`<button class="line" style="${voice(n)}" data-t="${i}" ${i===talk?'aria-current="true"':''}>${pic(m||GUEST[n][0],hue(n))}<span><b>${n}</b>${t}</span></button>`}).join('')}</div>
-  <label class="follow"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>
-  ${WILD[saga][beat]?`<h3>Creatures and battles in this scene</h3><div class="zoo">${WILD[saga][beat].filter(w=>w[1]).map(([k,n])=>`<figure><svg viewBox="0 0 ${BEASTS[k][0]} ${BEASTS[k][1]}" aria-hidden="true"><use href="#b-${k}" width="${BEASTS[k][0]}" height="${BEASTS[k][1]}"/></svg><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
-  <h3>Who’s who</h3><div class="who">${Object.entries(CREW[saga]).flatMap(([k,ms])=>ms.map(m=>`<figure>${pic(m,PARTY[saga][k][1])}<figcaption>${NAME[m]}</figcaption></figure>`)).join('')}${[...new Set(TALK[saga].flat().map(l=>speaker(l[0])))].filter(n=>GUEST[n]&&!Object.values(CREW[saga]).flat().some(m=>NAME[m]===n)).map(n=>`<figure>${pic(...GUEST[n])}<figcaption>${n}</figcaption></figure>`).join('')}</div>
-  <h3>Show on the map</h3><div class="opts">${[...(ACTIONS?[['act','Actions']]:[]),['go','Journeys'],['say','Conversations'],['cr','Creatures and battles']].map(([k,n])=>`<label class="follow"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}</div>
-  <h3>Scenes in ${FILMS[b[0]][0]}</h3>${f.map(([x,i])=>`<button class="row" data-s="${saga}" data-i="${i}" aria-current="${i===beat}"><span><b>${x[2]}</b><small>${P[x[1]][0]}</small></span></button>`).join('')}
-  <p class="soft" style="margin-top:18px">Unofficial fan map. Story follows the films, not the books; distances and routes are approximate. Conversations mix famous lines, quoted from memory, with lines written for this map.</p>`}
- if(top)B.scrollTop=0}
+ if(sel){const p=site(sel);$('info').innerHTML=`<h2 id="title">${p[0]}</h2><p id="text">${p[4]}${p[5]?` <span class="soft">Filmed at: ${p[5]}</span>`:''}</p><button class="link" data-back>Back to the story</button>`}
+ else $('info').innerHTML=`<h2 id="title">${b[2]}</h2><p id="text" class="story"><span class="soft">${FILMS[b[0]][0]}.</span> ${b[3]}</p>`;
+ button();size()}
+function panel(top){const S=ST[saga],B=$('body'),row=(g,i,x,on)=>`<button class="row" data-s="${g}" data-i="${i}" aria-current="${on}"><span>${x[2]}</span><small>${P[x[1]][0]}</small></button>`;let H1;
+ if(sel){const sc=[];for(const g in ST)ST[g].forEach((x,i)=>{if(x[1]===sel||Object.values(x[4]).some(w=>w.includes(sel)))sc.push(row(g,i,x,false))});H1=`<h3>Scenes at ${site(sel)[0]}</h3>${sc.join('')||'<p class="soft">Seen or spoken of in the films, but none of the travellers on this map stop here.</p>'}`}
+ else H1=`<h3>What they say in this scene</h3><div class="chat">${TALK[saga][beat].map(([n,t],i)=>{const k=Object.keys(CREW[saga]).find(k=>CREW[saga][k].some(m=>NAME[m]===speaker(n))),m=k&&CREW[saga][k].find(m=>NAME[m]===speaker(n));return`<button class="line" style="${voice(n)}" data-t="${i}" ${i===talk?'aria-current="true"':''}>${pic(m||GUEST[n][0],hue(n))}<span><b>${n}</b>${t}</span></button>`}).join('')}</div>`;
+ B.innerHTML=`${H1}${Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<h3>${f[0]}, ${f[1]}</h3>${S.map((x,i)=>x[0]===k?row(saga,i,x,i===beat&&!sel):'').join('')}`).join('')}
+  <h3>Options</h3><label class="check"><input type="checkbox" id="follow" ${follow?'checked':''}>Move the map with the story</label>${[['go','Journey bubbles'],['say','Speech bubbles'],['cr','Creatures and battles'],['all','All the paths of this film']].map(([k,n])=>`<label class="check"><input type="checkbox" id="on-${k}" ${ON[k]?'checked':''}>${n}</label>`).join('')}
+  <h3>Moving around</h3><p>Drag to move. Pinch or scroll to zoom. Tap a place to read about it.</p><p class="soft">Unofficial fan map. It follows the films, not the books; distances and routes are approximate. Conversations mix famous lines, quoted from memory, with lines written for this map.</p>`;
+ if(top)$('drawer').scrollTop=0}
+const shut=()=>{$('drawer').hidden=true;$('more').setAttribute('aria-expanded',false);$('more').focus({preventScroll:true})};
+$('more').onclick=()=>{$('drawer').hidden=false;$('more').setAttribute('aria-expanded',true);$('shut').focus()};$('shut').onclick=shut;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden&&$('hits').hidden)shut()});
+// the paths of the whole film, or only the journey the story has reached
+const allPaths=v=>{ON.all=v;$('paths').classList.toggle('off',!v);$('paths').setAttribute('aria-pressed',v);if($('on-all'))$('on-all').checked=v;try{localStorage.setItem('me-show',JSON.stringify(ON))}catch{}};
+$('paths').onclick=()=>{allPaths(!ON.all);routes();draw()};
 function openPlace(id){if(!sel)left={ran:busy(),...V};halt();sel=id;chrome();panel(1);const p=site(id),k=id.startsWith('land')?1.1:Math.max(V.k,1.5);flyTo({k,x:W/2-p[1]*k,y:H/2-p[2]*k},800)}
 // The story runs on one clock. A step is either a journey under way (go1) or a wait for the next step (wake). Pause freezes whichever it is, and Play carries on from the same moment
 let paused=false,wake=null;
@@ -1290,7 +1270,7 @@ function resume(){paused=false;tock();go1?.();button()}
 function stop(){playing=false;wake=null;clearTimeout(talkT);button()}
 const on=()=>{playing=playing&&busy()}; // going to another scene keeps the story playing, if it was
 let left={}; // where the story was when a place was opened
-function home(){sel=null;panel(1);if(leg)mark(-1);aim={...left};flyTo({x:left.x,y:left.y,k:left.k})}
+function home(){sel=null;chrome();panel(1);if(leg)mark(-1);aim={...left};flyTo({x:left.x,y:left.y,k:left.k})}
 // break the scene into its steps
 function plan(){const T=TALK[saga][beat],go=GO[saga][beat],movers=Object.keys(trips[saga]).filter(k=>trips[saga][k][beat]?.length>1&&(ONCE.includes(k)||where(k,1))),w=WHEN[saga][beat];
  const legs=w?w.split(' ').map(l=>{const[a,n]=l.split('@'),p=a.split(',').map(q=>q.split(':')),last=p.at(-1)[1]||'1',at={};for(const[k,t=last]of p)at[k]=[0,t[0]==='#'?trips[saga][k][beat].stop(+t.slice(1)):+t];return{ks:p.map(q=>q[0]),at,n:Math.min(T.length,+n)}}):movers.length?[{ks:movers,at:Object.fromEntries(movers.map(k=>[k,[0,1]])),n:0}]:[];
@@ -1308,7 +1288,7 @@ const LOST=warp([446,-12]),lost=(m,n=leg?leg.cue:talk)=>saga==='hobbit'&&beat===
 function spokenAt(i){const[n,,at]=TALK[saga][beat][i],me=speaker(n);if(lost(n==='Bilbo'?'co':n.toLowerCase(),i))return LOST;const k=Object.keys(CREW[saga]).find(k=>!ONCE.includes(k)&&crew(saga,k,beat).some(m=>NAME[m]===me)),done=STEPS.findIndex(s=>s.say===i);return(k&&where(k,before(done)[k]??1))||pt(at||ST[saga][beat][1])}
 // point the camera at some places; false if it is already there
 function look(q,max,force,lift=0,roomy=false){if(!follow||sel||still){aim={...V};legend(aim);return false}
- const x=q.map(p=>p[0]),y=q.map(p=>p[1]),see=max=>fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),max,W>=600&&legShown()?legBox[2]-20:0);let v=see(max);if(roomy)v=see(v.k*.8);v={k:v.k*own,x:W/2-(W/2-v.x)*own,y:H/2-(H/2-v.y)*own};if(W<600&&q.length>1&&q[0][0]*v.k+v.x>W-110)v.x-=Math.max(0,Math.min(28,Math.min(...x)*v.k+v.x-60));
+ const x=q.map(p=>p[0]),y=q.map(p=>p[1]),see=max=>fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),max,W>=600&&legShown()?legBox[2]-20:0,HEAD[3]-20);let v=see(max);if(roomy)v=see(v.k*.8);v={k:v.k*own,x:W/2-(W/2-v.x)*own,y:H/2-(H/2-v.y)*own};if(W<600&&q.length>1&&q[0][0]*v.k+v.x>W-110)v.x-=Math.max(0,Math.min(28,Math.min(...x)*v.k+v.x-84));
  v.y-=lift;v.k=Math.max(kmin,v.k);const now={...V};Object.assign(V,v);clamp();const to={...V};Object.assign(V,now);const same=!force&&aim&&Math.abs(to.x-aim.x)+Math.abs(to.y-aim.y)<30&&Math.abs(to.k/aim.k-1)<.04;if(same)return false;aim=to;legend(aim);flyTo({...aim});return true}
 // a close-up of the place where line i is spoken. Speakers near each other share one view, so the map does not swing to and fro
 function closeUp(i,force){const T=TALK[saga][beat],all=T.map((_,j)=>spokenAt(j)),max=W<600?3.5:5,near=Math.min(W,H*1.3)*.42/max,set=new Set([i]);
@@ -1337,7 +1317,6 @@ function show(i,o={}){clearTimeout(talkT);const S=ST[saga];beat=Math.max(0,Math.
  step(o.jump?STEPS.findIndex(s=>s.say===0):0,true);still=false}
 const setSaga=(s,i=0,o)=>{if(s!==saga){saga=s;buildParties()}show(i,o)};
 $('s-hobbit').onclick=()=>{on();setSaga('hobbit')};$('s-lotr').onclick=()=>{on();setSaga('lotr')};
-$('films').onclick=e=>{const b=e.target.closest('button');if(b){on();show(ST[saga].findIndex(x=>x[0]===b.dataset.f))}};
 $('prev').onclick=()=>{on();show(beat-1)};$('next').onclick=()=>{on();show(beat+1)};
 $('go').onclick=()=>{if(busy())return halt();playing=true;if(sel)home();if(go1||wake)resume();else show(beat>=ST[saga].length-1?0:beat+1)};
 let slept=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){slept=busy();if(slept)halt()}else if(slept){slept=false;resume()}});
@@ -1345,20 +1324,21 @@ const SPEEDS=[1,1.5,2,.5],setSpeed=v=>{speed=SPEEDS.includes(v)?v:1;const n=spee
 let saved=1;try{saved=+localStorage.getItem('me-speed')||1}catch{}
 setSpeed(saved);$('speed').onclick=()=>{setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]);try{localStorage.setItem('me-speed',speed)}catch{}};
 $('scrub').oninput=e=>{const i=+e.target.value;on();show(i,{jump:1})};
+$('info').onclick=e=>{if(e.target.closest('[data-back]')){home();if(left.ran)resume()}};
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('t'in d){step(STEPS.findIndex(s=>s.say===+d.t),true)}else if('back'in d){home();if(left.ran)resume()}else if(d.i){on();setSaga(d.s,+d.i)}};
-$('body').onchange=e=>{if(e.target.id==='follow')follow=e.target.checked;const k=e.target.id.slice(3);if(e.target.id.startsWith('on-')){ON[k]=e.target.checked;try{localStorage.setItem('me-show',JSON.stringify(ON))}catch{}draw()}};
+ if('t'in d){step(STEPS.findIndex(s=>s.say===+d.t),true)}else if(d.i){on();setSaga(d.s,+d.i)}if(W<820)shut()};
+$('body').onchange=e=>{if(e.target.id==='follow')follow=e.target.checked;const k=e.target.id.slice(3);if(k==='all'){allPaths(e.target.checked);routes();draw()}else if(e.target.id.startsWith('on-')){ON[k]=e.target.checked;try{localStorage.setItem('me-show',JSON.stringify(ON))}catch{}draw()}};
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').toLowerCase(),q=$('q'),hits=$('hits');
 const seek=()=>{const v=fold(q.value.trim()),m=sites().filter(([,p])=>fold(p[0]).includes(v)).sort((a,b)=>a[1][0].localeCompare(b[1][0]));hits.hidden=false;hits.innerHTML=m.length?m.map(([k,p])=>`<li><button data-k="${k}">${p[0]}</button></li>`).join(''):'<li><p>No place by that name.</p></li>'};
 q.oninput=seek;q.onfocus=seek;q.onkeydown=e=>{if(e.key==='Enter')hits.querySelector('button')?.click();if(e.key==='Escape')hits.hidden=true};
-hits.onclick=e=>{const b=e.target.closest('button');if(b){hits.hidden=true;q.value='';q.blur();openPlace(b.dataset.k)}};
+hits.onclick=e=>{const b=e.target.closest('button');if(b){hits.hidden=true;q.value='';q.blur();openPlace(b.dataset.k);if(W<820)shut()}};
 addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))hits.hidden=true});
 addEventListener('keydown',e=>{if(e.target.closest('input')||e.key===' '&&e.target.closest('button,.place')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '){e.preventDefault();$('go').click()}});
 /* ---------- start ---------- */
 const theme=()=>{C=isNight()?PAL.night:PAL.day;draw()};
 const themeMO=new MutationObserver(theme);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 let start=0;try{const s=JSON.parse(localStorage.getItem('me-map'));if(s&&ST[s[0]]?.[s[1]]){saga=s[0];start=s[1]}}catch{}
-widths();size();buildParties();theme();show(start,{jump:1,still:1});sizeRO.observe(stage);
+widths();allPaths(ON.all);size();buildParties();theme();show(start,{jump:1,still:1});sizeRO.observe(stage);sizeRO.observe($('dock'));
 document.fonts?.ready.then(()=>{widths();for(const b of BB.values())b.e.remove();BB.clear();draw()});
 document.fonts?.load('700 16px Almendra').then(()=>{widths();draw()}).catch(()=>{});
 }
