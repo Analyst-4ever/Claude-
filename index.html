@@ -130,7 +130,7 @@ const P={
  weathertop:['Weathertop',215,-14,2,'Amon Sûl, a ruined watchtower on a lonely hill above the East Road.','Port Waikato'],
  trolls:['Trollshaws',330,2,3,'Wooded hills where Bert, Tom and William were turned to stone.','Denize Bluffs, Mangaotaki, near Piopio'],
  rivendell:['Rivendell',398,-14,1,'Elrond’s refuge, hidden in a deep valley under the Misty Mountains.','Kaitoke Regional Park, Upper Hutt'],
- highpass:['High Pass',424,-37,3,'The mountain road above Rivendell, where the stone giants fight in thunderstorms, smashing boulders over each other.'],
+ highpass:['High Pass',438,-37,3,'The mountain road above Rivendell, where the stone giants fight in thunderstorms, smashing boulders over each other.'],
  goblin:['Goblin-town',452,-48,3,'A rickety warren inside the mountains, ruled by the Great Goblin. Gollum’s lake lies far below.'],
  pines:['Pine slopes',466,-40,3,'The eastern foot of the mountains, just outside Goblin-town. Azog’s Wargs chase the company up the last pines here, until the Eagles come.'],
  carrock:['Carrock',496,-72,3,'A great rock in the Anduin where the Eagles set down Thorin’s company.'],
@@ -258,6 +258,8 @@ const crew=(s,k,i)=>{const all=CREW[s][k];
  else{if(k==='co'&&i===17)return['co'];if(k==='le'&&i===17)return['le'];if(i===12||i===13){if(k==='co')return all.filter(m=>!STAY.includes(m));if(k==='le')return[...all,...STAY]}}
  return all};
 // Besides Bilbo and Thorin, a Dwarf is on the map only while saying a line. The one place kept for the speaker stays empty in between, so nobody else has to move
+const along=p=>leg.from+(leg.to-leg.from)*p; // how far along the whole journey
+const goText=k=>(leg?.from&&ONWARD[saga][beat]?.[k])||GO[saga][beat][k];
 const moving=k=>!!leg&&prog<1&&leg.ks.includes(k);
 const talker=(s,k,i)=>{const l=TALK[s][i].map(l=>DW.find(m=>NAME[m]===l[0])),m=!leg&&l[talk];return[m,...l].find(m=>m&&crew(s,k,i).includes(m))};
 const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>(!DW.includes(m)||m===t)&&!(m==='treebeard'&&(i===13?pg(k)<1:moving(k)&&ON.cr&&RIDE[s][i][k])))};
@@ -281,7 +283,7 @@ const battle=(a,b,o={})=>{const L=a.split(' '),Q=b.split(' '),n=o.n||6,side=(l,l
  return[120,44,`<g class="hostA">${side(L,0)}</g><g class="hostB">${side(Q,1)}</g><g transform="translate(60 22)"><path class="clash" d="M0-9L2-2.500 9-4 3.500 1 6 8 0 3.500-6 8-3.500 1-9-4-2-2.500z" fill="#ffd75e" stroke="#e8641f" stroke-width="1"/></g>${o.arrows?[0,1,2].map(i=>`<path class="arrow" style="animation-delay:-${i*.5}s" d="M${84+i*8} ${10-i*2}l8-1.500" stroke="#3a2a1c" stroke-width="1.300"/>`).join(''):''}`,o.px||150]};
 // name: [width, height, drawing, px width, saddle x, saddle y (fractions), gap between riders, shared by a group]
 const BEASTS={
- fgoblin:battle('goblin','dwarf'),fpines:battle('orc','dwarf'),friver:battle('orc','elf',{arrows:1}),fcouncil:battle('wraith','mage elf',{n:4,px:130}),ffive:battle('orc goblin','dwarf elf gondor',{arrows:1,px:165}),
+ fgoblin:battle('goblin','dwarf'),fpines:battle('orc','dwarf',{n:4,px:130}),friver:battle('orc','elf',{arrows:1}),fcouncil:battle('wraith','mage elf',{n:4,px:130}),ffive:battle('orc goblin','dwarf elf gondor',{arrows:1,px:165}),
  fweather:battle('wraith','ranger',{n:4,px:120}),fmoria:battle('goblin orc','gondor elf dwarf ranger'),famon:battle('uruk','ranger elf dwarf gondor',{arrows:1}),feomer:battle('uruk orc','rider',{n:4,px:165}),fhelm:battle('uruk','rohan elf',{arrows:1,px:180}),fisengard:battle('orc','ent',{n:4}),
  fosgiliath:battle('orc','gondor'),fpelennor:battle('orc','rider gondor',{px:175}),fgate:battle('orc','gondor rohan',{px:165}),
  pony:[48,36,horse('#9a6a3c','#74492a','#4a2d18',{pony:1,leg:3.8}),52,.46,.12,40],
@@ -319,12 +321,14 @@ lotr:{1:{ga:'horse'},2:{ga:'horse'},3:{ga:'horse'},6:{fr:'grey',ga:'eagle'},11:{
 // who follows behind a party on its way
 const ESCORT={hobbit:{},lotr:{18:{ga:'riders'},27:{me:'riders'}}};
 // creatures and battles: [kind, name, side of the place (-1 left, 1 right, 0 right above it), place if not the scene's own (0), [first, last] line of dialogue they are there for (-1: already there on the way), 1 to stand close by]
-const WILD={hobbit:{1:[['trolls','Bert, Tom and William',0,0,[0,4]],['whitewarg','Azog’s white Warg',-1,'weathertop',[5,5]]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls',[0,0]],['warg','Wargs',1,'trolls',[0,0]]],3:[['giant','Stone giant',1,[441,-45],[2,4]],['giant','Stone giant',1,[437,13],[2,4]]],4:[['fgoblin','The company fighting the Goblins',1,0,[6,6]]],5:[['warg','Wargs',-1,0,[1,4]],['fpines','Azog’s Orcs attacking the Dwarves',1,0,[3,4]],['eagle','Great Eagles',1,0,[4,4]]],6:[['eagle','Great Eagles',1,0,[0,1]]],7:[['bear','Beorn as a bear',1,0,[0,1],1]],8:[['warg','Wargs',1,0,[2,2]]],9:[['spider','Giant spiders',-1,0,[1,2]]],10:[['friver','Elves fighting Bolg’s Orcs',1,'elvenking',[0,0]]],12:[['smaug','Smaug',1,0,[0,3]],['friver','Legolas and Tauriel fighting Orcs',-1,'laketown',[3.5,9]]],13:[['smaug','Smaug',-1,0,[0,2]]],14:[['fcouncil','The White Council fighting the Ringwraiths',1,0,[0,1]]],16:[['ffive','The Battle of the Five Armies',-1,0,[1,3],1],['worm','A were-worm',-1,0,[1,2]],['eagle','Great Eagles',1,0,[4,4]]]},
+const WILD={hobbit:{1:[['trolls','Bert, Tom and William',0,0,[0,4]],['whitewarg','Azog’s white Warg',-1,'weathertop',[5,5]]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls',[0,0]],['warg','Wargs',1,'trolls',[0,0]]],3:[['giant','Stone giant',1,[441,-62],[2,4]],['giant','Stone giant',1,[434,30],[2,4]]],4:[['hall','',0,0,[-1,5.5]],['hallgoblin','The company fighting the Goblins',0,0,[6,6]],['hall','',0,0,[6.5,9]]],5:[['warg','Wargs',-1,0,[1,4]],['fpines','Azog’s Orcs attacking the Dwarves',0,0,[3,4],1],['eagle','Great Eagles',1,0,[4,4]]],6:[['eagle','Great Eagles',1,0,[0,1]]],7:[['bear','Beorn as a bear',1,0,[0,1],1]],8:[['warg','Wargs',1,0,[2,2]]],9:[['spider','Giant spiders',-1,'co',[1,2]]],10:[['friver','Elves fighting off Bolg’s Orcs, who came to kill Thorin',0,'co',[0,1],1]],12:[['smaug','Smaug',1,0,[0,3]],['friver','Legolas and Tauriel fighting Orcs',0,'laketown',[3.5,9],1]],13:[['smaug','Smaug',-1,0,[0,2]]],14:[['fcouncil','The White Council fighting the Ringwraiths',0,0,[0,1],1]],16:[['worm','A were-worm',1,[772,-172],[1,2]],['ffive','The Battle of the Five Armies',1,0,[1,3],1],['eagle','Great Eagles',1,0,[4,4]]]},
 lotr:{3:[['rider','A Black Rider',1,0,[1,2]]],4:[['rider','The Black Riders',1,0,[3,3]]],5:[['fweather','Strider driving off the Ringwraiths',1,0,[3,4],1]],6:[['rider','The Black Riders',-1,0,[0,1]]],8:[['crows','Crebain, Saruman’s spies',-1,0,[-1,1]]],9:[['hall','',0,0,[-1,1]],['halltroll','Goblins and a cave troll',0,0,[2,2]],['hallbalrog','The Balrog',0,0,[3,3]],['hall','',0,0,[4,9]],['watcher','The Watcher in the Water',-1,0,[1,1]]],11:[['famon','The Fellowship fighting the Uruk-hai',1,0,[0,1],1]],13:[['feomer','Éomer’s riders destroying the Uruk-hai',1,0,[-1,-.5]]],14:[['fellbeast','A fell beast',1,0,[2,2]]],16:[['troll','A Mordor troll',1,0,[0,1]]],17:[['mumak','A Mûmak',1,0,[1,2]]],18:[['fhelm','Elves and Men holding Helm’s Deep against the Uruk-hai',0,0,[5,7],1],['riders','Éomer’s riders, the Rohirrim',1,0,[6,7]]],19:[['fisengard','The Ents fighting Saruman’s Orcs',-1,0,[1,1],1],['dam','The Ents breaking the dam and drowning Isengard',0,0,[2,3],1]],20:[['fosgiliath','Gondor fighting the Orcs',0,0,[0,1],1],['fellbeast','A fell beast',1,0,[0,0]]],23:[['fellbeast','The Witch-king’s fell beast',1,0,[0,1]]],24:[['dead','The Army of the Dead',-1,0,[2,3],1]],25:[['dead','The Army of the Dead',-1,0,[0,4],1],['ship','A black ship',1,0,[2,4],1]],26:[['shelob','Shelob',-1,0,[0,1],1]],27:[['fpelennor','Rohan and Gondor fighting Sauron’s army',-1,0,[0,3],1],['fellbeast','The Witch-king’s fell beast',-1,0,[1,1]],['mumak','Mûmakil',1,0,[3,3]]],28:[['fgate','The last battle, at the Black Gate',-1,0,[4,4],1],['troll','A Mordor troll',1,0,[4,4]]]}};
 
-// scenes with several journeys: who sets off, and before which line of dialogue (a number past the last line: once the talking is over). Everyone else travels at the start of the scene
-const WHEN={hobbit:{2:'az@0 co,ga@1',3:'co@0 az,bl@9',4:'co@0 ga@6 az,bl@9',5:'co,ga@0 az,bl@3',7:'co,ga@0 az,bl@1',9:'ga@0 co@0 bl@9',10:'bl@0 co@1 le@1',12:'co@0 bl@9',13:'sm@0 bl@9',14:'gl@0 az@2 bl@3 le@3',15:'ba@0 th@0 az@2 ga@2',16:'da@0 az@1 le@1 co@2 bl@2'},
+// scenes with several journeys: who sets off, and before which line of dialogue (a number past the last line: once the talking is over). co:.5 means going only half the way, and the rest later. Everyone else travels at the start of the scene
+const WHEN={hobbit:{2:'az@0 co,ga@1',3:'co@0 az,bl@9',4:'co@0 ga@6 az,bl@9',5:'co,ga@0 az,bl@3',7:'co,ga@0 az,bl@0',9:'ga@0 co:.6@0 co@3 bl@9',10:'co:.42@0 bl@0 co@2 le@2',12:'co@0 bl@9',13:'sm@0 bl@9',14:'gl@0 az@2 bl@3 le@3',15:'ba@0 th@0 az@2 ga@2',16:'da@0 az@1 le@1 co@2 bl@2'},
 lotr:{3:'fr,me,pi@0 ga@4',6:'fr@0 ar,me,pi@2 ga@2',12:'fr@0 me,pi@4 ar@4',13:'me,pi@0 ar@0',14:'fr@0 ga@3 me,pi@9',16:'fr@0 ga@9 ar@9',18:'ar@2 ga@6',22:'ga,pi@0 fr@9',25:'ar@0 me@9',27:'me@0 ar@3',28:'ar,ga,me,pi@0 fr@4',30:'fr@0 ar,ga,me,pi@0'}};
+// what the journey bubble says on the second half of such a journey
+const ONWARD={hobbit:{9:{co:'Taken prisoner by the Wood-elves'},10:{co:'Escaping the Orcs, down to Lake-town'}},lotr:{}};
 const speaker=n=>n==='Strider'?'Aragorn':n;
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
 const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
@@ -341,7 +345,7 @@ const ST={hobbit:[
  ['dos','elvenking','Spiders in Mirkwood','Gandalf leaves to inspect the tombs in the High Fells. Without him the company loses the path. Bilbo frees them from giant spiders, only for Legolas and Tauriel to march them to Thranduil’s dungeons.',{co:[[565,-60],[620,-95],'elvenking'],ga:['fells'],le:['elvenking'],bl:[[680,110],[715,-10],[708,-88],'elvenking']}],
  ['dos','laketown','Barrels out of bond','Bilbo sends the Dwarves down the river in barrels, with Bolg’s Orcs and the Elves fighting along the banks. Kíli takes a Morgul arrow. Bard, a bargeman, smuggles them into Lake-town.',{co:[[715,-118],'laketown'],le:[[715,-118],'laketown'],bl:[[720,-117]]},{bl:'On the river, just short of Lake-town'}],
  ['dos','dolguldur','The Necromancer revealed','Gandalf enters Dol Guldur alone. He finds an army, and then the thing behind it: Sauron, returned. His staff is destroyed and he is locked in a cage.',{ga:[[520,-40],[545,80],'dolguldur']},{ga:'Prisoner in Dol Guldur'}],
- ['dos','erebor','Inside the Mountain','The last light of Durin’s Day shows the keyhole. Bilbo goes in for the Arkenstone and wakes Smaug. The Dwarves try to drown him in molten gold, but he shakes it off and flies to burn Lake-town.',{co:[[760,-150],'erebor'],bl:['laketown']}],
+ ['dos','erebor','Inside the Mountain','The last light of Durin’s Day shows the keyhole. Bilbo goes in for the Arkenstone and wakes Smaug. The Dwarves try to drown him in molten gold, but he shakes it off and flies to burn Lake-town.',{co:[[746,-140],'erebor'],bl:['laketown']}],
  ['bfa','laketown','Fire over the water','Smaug destroys Lake-town in a night. Bard rests the last black arrow on his son’s shoulder and shoots through the gap in the dragon’s armour. The survivors walk to the ruins of Dale.',{bl:[[712,-140],[695,-172]],sm:['erebor','laketown']},{bl:'On the road to Gundabad'}],
  ['bfa','dolguldur','The White Council strikes','Galadriel, Elrond, Saruman and Radagast free Gandalf and drive Sauron into the East. Far to the north, Legolas and Tauriel scout Gundabad and see a second army ready to march.',{le:[[690,-180],[560,-215],'gundabad'],bl:[[560,-222],'gundabad'],az:[[660,170],[725,20]],gl:['lorien','dolguldur']},{az:'Marching on Erebor',ga:'Free again, in Dol Guldur'}],
  ['bfa','dale','Dragon-sickness','Thorin has his gold and will not share it. Men and Elves gather in Dale. To buy peace, Bilbo secretly hands the Arkenstone to Bard and Thranduil.',{ga:[[640,120],[720,-20],'dale'],az:[[715,-150]],ba:['laketown','dale'],th:['elvenking',[715,-165],'dale']},{az:'At the edge of Dale'}],
@@ -530,6 +534,7 @@ Dwalin|Are you mad? They’ll find us!
 Bilbo|No, they won’t. You must trust me.
 -
 Bolg|They’re on the river! Kill them all!
+Legolas|Orcs at the river gate! Drive them back!
 Bard|Why should I smuggle thirteen Dwarves into Lake-town?
 Balin|Because we can pay you.
 Tauriel|One of them was hit by a Morgul arrow. He needs help.
@@ -837,6 +842,7 @@ $('faces').innerHTML='<clipPath id="disc"><circle r="11.6"/></clipPath><clipPath
 // Moria cut open: the dark halls under the mountain, and what is met there
 {const hall=t=>[150,86,`<path d="M0 86L12 50 24 58 42 18 54 34 74 1 92 30 106 13 124 50 135 43 150 86z" fill="#ece7db"/><path d="M42 18L54 34 50 44zM74 1L92 30 84 44 78 26zM106 13L124 50 112 42zM135 43L150 86H138z" fill="#85828f"/><path d="M9 86V62Q14 36 44 34H106Q136 36 141 62V86z" fill="#6f6a72"/><path d="M13 86V63Q18 40 45 38H105Q132 40 137 63V86z" fill="#1d1822"/><path d="M26 86V48l-4-4h12l-4 4v38zM54 86V44l-4-4h12l-4 4v42zM92 86V44l-4-4h12l-4 4v42zM120 86V48l-4-4h12l-4 4v38z" fill="#3b3442"/><path d="M13 83H137V86H13z" fill="#57505c"/>${t}`,175];
  BEASTS.hall=hall('');
+ BEASTS.hallgoblin=hall(`<g transform="translate(17 46) scale(.97 .9)">${BEASTS.fgoblin[2]}</g>`);
  BEASTS.halltroll=hall(`<g transform="translate(${134-BEASTS.troll[0]*42/BEASTS.troll[1]} 42) scale(${42/BEASTS.troll[1]})">${BEASTS.troll[2]}</g><g transform="translate(13 48) scale(.8)">${BEASTS.fmoria[2]}</g>`);
  BEASTS.hallbalrog=hall(`<path d="M13 86V83H137V86z" fill="#ff5a1f"/><path d="M13 78H137V81Q75 74 13 86z" fill="#8a828c"/><ellipse cx="102" cy="62" rx="34" ry="22" fill="#ff5a1f" opacity=".28"/><g transform="translate(72 34) scale(.92)">${BEASTS.balrog[2]}</g>${fighter('mage',42,78,0,0)}`)}
 // the Uruk-hai running with Merry and Pippin on their shoulders; the riders of Rohan; the Ents and the dam above Isengard
@@ -894,10 +900,10 @@ const folk=ks=>{const n=ks.flatMap(k=>k==='co'?[...(chasing()?[]:['Bilbo']),...(
 const make=(cls,html,style='')=>{const key=cls+saga+html;let b=BB.get(key);if(!b){const e=document.createElement('div');e.className='bub '+cls;e.style.cssText=style;e.innerHTML=html;$('bubs').append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}return[key,b]};
 // Journey bubbles stay still while people move: each gets one clear spot by its route for the whole trip, and a dotted line to whoever it is about
 let trail={key:''};
-function trails(){const J=Object.fromEntries(Object.entries(GO[saga][beat]).filter(([k])=>leg.ks.includes(k))),key=[saga,beat,leg.ks,W,H,aim.k,aim.x,aim.y,legBox].join();if(trail.key===key&&trail.list.every(t=>BB.has(t.key)))return trail.list;
+function trails(){const J=Object.fromEntries(Object.keys(GO[saga][beat]).filter(k=>leg.ks.includes(k)).map(k=>[k,goText(k)])),key=[saga,beat,leg.ks,leg.from,W,H,aim.k,aim.x,aim.y,legBox].join();if(trail.key===key&&trail.list.every(t=>BB.has(t.key)))return trail.list;
  const v=aim,z=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,busy=[],own={},list=[],here=P[focus];
- for(let n=0;n<=12;n++){const cl=gather(X,Y,z,k=>leg.ks.includes(k)?n/12:undefined);for(const c of cl)layout(c,z,k=>n<12&&ON.cr&&leg.ks.includes(k)&&trips[saga][k][beat]?.length>1?RIDE[saga][beat][k]:null);stepApart(cl,z);
-  for(const c of cl)busy.push([c.x-c.h-4,c.y-17*z-c.up-4,c.x+c.h+4,c.y+c.low+(c.up?34:19)*z,n===12?400:30]);for(const k in J){const p=where(k,n/12),c=cl.find(c=>c.k.includes(k));if(c||p)(own[k]??=[]).push(c?[c.x,c.y]:[X(p[0]),Y(p[1])])}}
+ for(let n=0;n<=12;n++){const cl=gather(X,Y,z,k=>leg.ks.includes(k)?along(n/12):undefined);for(const c of cl)layout(c,z,k=>n<12&&ON.cr&&leg.ks.includes(k)&&trips[saga][k][beat]?.length>1?RIDE[saga][beat][k]:null);stepApart(cl,z);
+  for(const c of cl)busy.push([c.x-c.h-4,c.y-17*z-c.up-4,c.x+c.h+4,c.y+c.low+(c.up?34:19)*z,n===12?400:30]);for(const k in J){const p=where(k,along(n/12)),c=cl.find(c=>c.k.includes(k));if(c||p)(own[k]??=[]).push(c?[c.x,c.y]:[X(p[0]),Y(p[1])])}}
  {const x=X(here[1]),y=Y(here[2]);busy.push([x-60,y+17*z,x+60,y+17*z+30,20])}
  if(ON.cr)for(const o of lairs().spots){if(leg.cue<o.cue[0]||leg.cue>o.cue[1])continue;const x=X(o.p[1])+o.l*z,y=Y(o.p[2])+o.t*z;busy.push([x,y,x+o.w*z,y+o.h*z,25])}
 // rate every spot for every bubble, then hand the spots out in each possible order and keep the best result
@@ -950,13 +956,13 @@ function routes(){const S=ST[saga],film=S[beat][0];for(const k in RT){const t=tr
 const size4=k=>Math.max(.75,Math.min(2.2,Math.sqrt(k/1.5)));
 const RING=[];for(let y=-320;y<=320;y+=8)for(let x=-320;x<=320;x+=8)RING.push([x,y,Math.hypot(x,y)]);RING.sort((a,b)=>a[2]-b[2]);
 let aim=null,lair={key:''};
-function lairs(){const upto=k=>leg?.ks.includes(k)?1:pg(k),key=[saga,beat,Object.keys(PR).map(upto),W,H,aim.k,aim.x,aim.y,legBox].join();if(lair.key===key)return lair;
+function lairs(){const upto=k=>leg?.ks.includes(k)?leg.to:pg(k),key=[saga,beat,Object.keys(PR).map(upto),W,H,aim.k,aim.x,aim.y,legBox].join();if(lair.key===key)return lair;
  const v=aim,z0=size4(v.k),X=x=>x*v.k+v.x,Y=y=>y*v.k+v.y,here=P[focus],busy=[[W-62,0,W,155],legBox],spots=[],old=lair.at===saga+beat?lair.spots:[];
  const cl=gather(X,Y,z0,upto);
  // faces regroup as people speak, so leave room for a full row
  for(const c of cl)layout(c,z0,()=>null);stepApart(cl,z0);for(const c of cl){const m=W<600?5:6;if(c.items.length>=m)c.f=Math.max(c.f,((m-1)/2*STEP+17)*z0)}for(const c of cl)busy.push([c.x-c.f,c.y-17*z0,c.x+c.f,c.y+c.low+17*z0]);
  {const x=X(here[1]),y=Y(here[2]),low=cl.find(c=>Math.hypot(c.x0-x,c.y0-y)<25*z0)?.low||0,w=PL.find(p=>p.id===focus).w*.625+3;busy.push([x-w,y+17*z0+low,x+w,y+20*z0+low+24])} // the place name
- for(const[k,,side,at0,cue,close]of WILD[saga][beat]||[]){const meets=o=>o.cue[0]<=cue[1]&&cue[0]<=o.cue[1];const fix=Array.isArray(at0),p=fix?[0,...warp(at0)]:P[at0||ST[saga][beat][1]],x=X(p[1]),y=Y(p[2]),e=cl.find(c=>Math.hypot(c.x0-x,c.y0-y)<25*z0),half=Math.max(e?e.f+3*z0:12,W<600||at0||close?0:50),[w,h,,px]=BEASTS[k];
+ for(const[k,,side,at0,cue,close]of WILD[saga][beat]||[]){const meets=o=>o.cue[0]<=cue[1]&&cue[0]<=o.cue[1];const fix=Array.isArray(at0),p=fix?[0,...warp(at0)]:trips[saga][at0]?[0,...where(at0,upto(at0))]:P[at0||ST[saga][beat][1]],x=X(p[1]),y=Y(p[2]),e=cl.find(c=>Math.hypot(c.x0-x,c.y0-y)<25*z0),half=Math.max(e?e.f+3*z0:12,W<600||at0||close?0:50),[w,h,,px]=BEASTS[k];
   if(x<0||x>W||y<0||y>H)continue; // not in this view
   let done=null;const free=R=>!(R[0]<3||R[1]<3||R[2]>W-3||R[3]>H-3||[...busy,...spots.filter(meets).map(o=>o.R)].some(t=>R[0]<t[2]&&R[2]>t[0]&&R[1]<t[3]&&R[3]>t[1])),put=(d,dx,dy,f)=>{const z=px*z0*(W<600?.85:1)*f,hh=z*h/w,l=(d?d<0?x-half-z:x+half:x-z/2)+dx,b=(d?y+14*z0:y-19*z0)+dy,R=[l,b-hh,l+z,b];if(!free(R))return false;done=R;return true},was=old.find(o=>o.k===k&&o.cue===cue),R0=was&&[x+was.l*z0,y+was.t*z0,x+(was.l+was.w)*z0,y+(was.t+was.h)*z0];;
   if(fix){const z=px*z0*(W<600?.85:1);done=[x-z/2,y-z*h/w,x+z/2,y]}else if(was&&free(R0))done=R0;else put(side,0,0,1)||(side&&!close&&put(-side,0,0,1))||[1,.75,.55].some(f=>RING.some(([a,b])=>put(side,a,b,f)));
@@ -982,13 +988,13 @@ function overlay(){
  for(const k in RT)RT[k].g.setAttribute('transform',`translate(${V.x+RT[k].o} ${V.y+RT[k].o*.6}) scale(${V.k})`);
  for(const L of[...Object.values(TK),TC])for(const m in L)L[m].style.display='none';const cl=gather(X,Y,Z);
  if(chasing()){const w=chaser();cl.push({x:X(w[0]),y:Y(w[1]),k:['co'],g:[],only:['co'],line:'I have signed the contract!'})}
- const ride=k=>{const b=moving(k)&&ON.cr&&trips[saga][k][beat]?.length>1?RIDE[saga][beat][k]:null;return b==='uruks'&&beat===13&&prog>.74?null:b}, // they slip away when Éomer attacks
+ const ride=k=>{const b=(moving(k)||(pg(k)>0&&pg(k)<1))&&ON.cr&&trips[saga][k][beat]?.length>1?RIDE[saga][beat][k]:null;return b==='uruks'&&beat===13&&pg(k)>.74?null:b}, // they slip away when Éomer attacks
  bob=Math.sin(performance.now()/110)*1.5;rides.reset();
  for(const c of cl)layout(c,Z,c.only?()=>null:ride);stepApart(cl,Z);
  for(const c of cl){c.at={};
   for(const{o,y:y0,up}of c.rows){const n=[];
    for(const{k,m,b,name,x,y}of o){if((!k||DW.includes(m))&&!saying(name))continue;const t=k?TK[k][m]:TC[name],fx=c.x+x;c.at[k]??=fx;c.at[name]=fx;t.style.display='';t.setAttribute('transform',`translate(${fx} ${c.y+y}) scale(${Z})`);if(b){const l=n.at(-1);l&&l.b===b&&BEASTS[b][7]?l.r=fx:n.push({b,k,l:fx,r:fx})}}
-   for(const v of n){const[w,h,,p0,ax,ay]=BEASTS[v.b],px=p0*Z,q=trips[saga][v.k][beat],A=cut(q,Math.max(0,prog-.01)).at(-1),B=cut(q,Math.min(1,prog+.01)).at(-1),left=B[0]<A[0]-.01,z=v.b==='boat'?px+v.r-v.l:Math.max(px,v.r-v.l+px*.75),hh=v.b==='boat'?px*h/w:z*h/w,mid=(v.l+v.r)/2,top=y0-up+8*Z-hh*ay;c.up=Math.max(c.up,-top-17*Z);c.dn=Math.max(c.dn,top+hh-17*Z);beast(rides.next(),v.b,mid-z*(left?1-ax:ax),c.y+top+(['boat','barrel','ship'].includes(v.b)?0:bob),z,hh,left)}}
+   for(const v of n){const[w,h,,p0,ax,ay]=BEASTS[v.b],px=p0*Z,q=trips[saga][v.k][beat],g0=pg(v.k),A=cut(q,Math.max(0,g0-.01)).at(-1),B=cut(q,Math.min(1,g0+.01)).at(-1),left=B[0]<A[0]-.01,z=v.b==='boat'?px+v.r-v.l:Math.max(px,v.r-v.l+px*.75),hh=v.b==='boat'?px*h/w:z*h/w,mid=(v.l+v.r)/2,top=y0-up+8*Z-hh*ay;c.up=Math.max(c.up,-top-17*Z);c.dn=Math.max(c.dn,top+hh-17*Z);beast(rides.next(),v.b,mid-z*(left?1-ax:ax),c.y+top+(['boat','barrel','ship'].includes(v.b)?0:bob),z,hh,left)}}
   box.push([c.x-c.h-1,c.y-17*Z-c.up,c.x+c.h+1,c.y+17*Z+c.dn])}
  if(leg&&ON.cr)for(const k of leg.ks){const b=ESCORT[saga][beat]?.[k],q=trips[saga][k][beat];if(!b)continue;const c=cl.find(c=>c.k.includes(k)),w=BEASTS[b][3]*Z*(W<600?.8:1),h=w*BEASTS[b][1]/BEASTS[b][0],L=span(q),A=cut(q,Math.max(0,prog-.02)).at(-1),B=cut(q,prog).at(-1),left=B[0]<A[0]-.01,back=cut(q,Math.max(0,prog-(w*.62+c.h)/V.k/L)).at(-1);
   let x=X(back[0])+c.x-X(B[0]),y=Y(back[1])+c.y-Y(B[1]);if(Math.abs(x-c.x)<w/2+c.h&&Math.abs(y-c.y)<h*.6+17*Z)x=c.x+(left?1:-1)*(w/2+c.h+4);beast(rides.next(),b,x-w/2,y-h*.55+(prog<1?bob:0),w,h,left);box.push([x-w/2,y-h*.55,x+w/2,y+h*.45])}
@@ -1069,12 +1075,14 @@ function openPlace(id){stop();clearTimeout(talkT);sel=id;chrome();panel(1);const
 function stop(){playing=false;clearTimeout(timer);chrome()}
 // break the scene into its steps
 function plan(){const T=TALK[saga][beat],go=GO[saga][beat],movers=Object.keys(trips[saga]).filter(k=>trips[saga][k][beat]?.length>1&&(ONCE.includes(k)||where(k,1))),w=WHEN[saga][beat];
- const legs=w?w.split(' ').map(l=>{const[ks,n]=l.split('@');return{ks:ks.split(','),n:Math.min(T.length,+n)}}):movers.length?[{ks:movers,n:0}]:[];
- STEPS=[];for(let i=0;i<=T.length;i++){for(const l of legs)if(l.n===i)STEPS.push({ks:l.ks,cue:i-.5});if(i<T.length)STEPS.push({say:i})}}
-// journeys before step n are over, later ones have not begun
-const setTo=n=>{PR={};STEPS.forEach((s,j)=>s.ks?.forEach(k=>PR[k]=j<n?1:0))};
+ const legs=w?w.split(' ').map(l=>{const[a,n]=l.split('@'),[ks,to]=a.split(':');return{ks:ks.split(','),to:+(to||1),n:Math.min(T.length,+n)}}):movers.length?[{ks:movers,to:1,n:0}]:[];
+ const far={};for(const l of legs){l.from=far[l.ks[0]]||0;for(const k of l.ks)far[k]=l.to}
+ STEPS=[];for(let i=0;i<=T.length;i++){for(const l of legs)if(l.n===i)STEPS.push({...l,cue:i-.5});if(i<T.length)STEPS.push({say:i})}}
+// how far everyone is when step n begins
+const before=n=>{const o={};STEPS.forEach((s,j)=>s.ks?.forEach(k=>{o[k]??=0;if(j<n)o[k]=s.to}));return o};
+const setTo=n=>{PR=before(n)};
 // where line i is spoken
-function spokenAt(i){const[n,,at]=TALK[saga][beat][i],me=speaker(n),k=Object.keys(CREW[saga]).find(k=>!ONCE.includes(k)&&crew(saga,k,beat).some(m=>NAME[m]===me)),done=STEPS.findIndex(s=>s.say===i),l=k?STEPS.findIndex(s=>s.ks?.includes(k)):-1;return(k&&where(k,l<0||l<done?1:0))||pt(at||ST[saga][beat][1])}
+function spokenAt(i){const[n,,at]=TALK[saga][beat][i],me=speaker(n),k=Object.keys(CREW[saga]).find(k=>!ONCE.includes(k)&&crew(saga,k,beat).some(m=>NAME[m]===me)),done=STEPS.findIndex(s=>s.say===i);return(k&&where(k,before(done)[k]??1))||pt(at||ST[saga][beat][1])}
 // point the camera at some places; false if it is already there
 function look(q,max,force){if(!follow||sel||still){aim={...V};legend(aim);return false}
  const x=q.map(p=>p[0]),y=q.map(p=>p[1]),v=fit([Math.min(...x)-35,Math.min(...y)-55,Math.max(...x)+35,Math.max(...y)+35],Math.min(50,W*.08),max,W>=600&&legShown()?legBox[2]-20:0);if(W<600&&q.length>1&&q[0][0]*v.k+v.x>W-110)v.x-=Math.max(0,Math.min(28,Math.min(...x)*v.k+v.x-60));
@@ -1082,16 +1090,16 @@ function look(q,max,force){if(!follow||sel||still){aim={...V};legend(aim);return
 // a close-up of the place where line i is spoken. Speakers near each other share one view, so the map does not swing to and fro
 function closeUp(i,force){const T=TALK[saga][beat],all=T.map((_,j)=>spokenAt(j)),max=W<600?3.5:5,near=Math.min(W,H*1.3)*.42/max,set=new Set([i]);
  for(let more=true;more;){more=false;all.forEach((p,j)=>{if(!set.has(j)&&[...set].some(n=>Math.hypot(p[0]-all[n][0],p[1]-all[n][1])<near)){set.add(j);more=true}})}
- const q=[...set].map(j=>all[j]);for(const w of WILD[saga][beat]||[])if([...set].some(j=>j>=w[4][0]&&j<=w[4][1])){if(Array.isArray(w[3])){const[a,b]=warp(w[3]);q.push([a-20,b],[a+40,b])}else if(w[3]){const p=pt(w[3]);if(Math.hypot(p[0]-all[i][0],p[1]-all[i][1])<near*1.5)q.push(p)}}
+ const q=[...set].map(j=>all[j]);for(const w of WILD[saga][beat]||[])if([...set].some(j=>j>=w[4][0]&&j<=w[4][1])){if(Array.isArray(w[3])){const[a,b]=warp(w[3]);q.push([a-20,b],[a+40,b])}else if(w[3]&&!trips[saga][w[3]]){const p=pt(w[3]);if(Math.hypot(p[0]-all[i][0],p[1]-all[i][1])<near*1.5)q.push(p)}}
  const me=all[i],n=PL.filter(p=>p.r<9).sort((a,b)=>Math.hypot(a.x-me[0],a.y-me[1])-Math.hypot(b.x-me[0],b.y-me[1]))[0];focus=Math.hypot(n.x-me[0],n.y-me[1])<30?n.id:ST[saga][beat][1];
  return look(q,max,force)}
 const mark=i=>document.querySelectorAll('.line').forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));
 // play step n, then the next one, and at the end of the scene let autoplay move on
 function step(n,force){clearTimeout(talkT);clearTimeout(timer);cancelAnimationFrame(anim);const s=STEPS[n],T=TALK[saga][beat];setTo(n);
  const next=ms=>{if(n<STEPS.length-1)talkT=setTimeout(()=>step(n+1),ms/speed);else if(playing)timer=setTimeout(()=>{if(!playing)return;beat>=ST[saga].length-1?stop():show(beat+1)},(ms+900)/speed)};
- if(s.ks){leg=s;prog=0;mark(-1);const q=s.ks.flatMap(k=>trips[saga][k][beat]),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(q,W<600?2.7:3.2,force);
+ if(s.ks){leg=s;prog=0;mark(-1);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(q,W<600?2.7:3.2,force);
   // the journey bubble stays a while after arriving, so there is time to read it
-  const said=ON.go?Math.max(...s.ks.map(k=>GO[saga][beat][k]?.length||0)):0,ms=Math.min(9500,4300+Math.max(...s.ks.map(k=>span(trips[saga][k][beat])))*8),move=p=>{prog=p;for(const k of s.ks)PR[k]=p;routes();draw()},end=shown=>next(said?Math.max(2500,1800+said*70-shown):500);
+  const said=ON.go?Math.max(...s.ks.map(k=>goText(k)?.length||0)):0,ms=Math.min(9500,4300+Math.max(...s.ks.map(k=>span(trips[saga][k][beat])))*8*(s.to-s.from)),move=p=>{prog=p;for(const k of s.ks)PR[k]=along(p);routes();draw()},end=shown=>next(said?Math.max(2500,1800+said*70-shown):500);
   if(calm.matches){move(1);end(0);return}
   let t=0,last=performance.now();const f=now=>{t=Math.min(1,t+Math.max(0,now-last)*speed/ms);last=now;move(t<.5?2*t*t:1-2*(1-t)*(1-t));t<1?anim=requestAnimationFrame(f):end(ms)};move(0);anim=requestAnimationFrame(f);return}
  leg=null;prog=1;talk=s.say;mark(talk);const flew=closeUp(talk,force);routes();draw();
