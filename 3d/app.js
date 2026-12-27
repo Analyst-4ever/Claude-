@@ -138,8 +138,8 @@ function routes(){RD.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
 const drawRoads=()=>{for(const[k,m]of roads)m.geometry.setDrawRange(0,Math.floor(m.userData.n/6*clip(pg(k)))*6);RD.scale.y=1};
 
 /* ---------- labels and bubbles ---------- */
-const PL=Object.entries(P).map(([id,p])=>{const e=document.createElement('button');e.className='place'+(p[3]>2?' minor':'');e.textContent=p[0];e.onclick=()=>openPlace(id);over.append(e);return{id,x:p[1],z:p[2],r:p[3],e,w:0,h:0}});
-const measure=()=>PL.forEach(p=>{p.e.style.display='';p.w=p.e.offsetWidth;p.h=p.e.offsetHeight});
+const PL=Object.entries(P).map(([id,p])=>{const e=document.createElement('button');e.className='place'+(p[3]>2?' minor':'');e.innerHTML=`<svg aria-hidden="true"><text y="1em">${p[0]}</text></svg>`;e.setAttribute('aria-label',p[0]);e.onclick=()=>openPlace(id);over.append(e);return{id,x:p[1],z:p[2],r:p[3],e,w:0,h:0}});
+const measure=()=>PL.forEach(p=>{p.e.style.display='';const t=p.e.querySelector('text'),s=p.e.firstChild,b=t.getBBox();s.setAttribute('width',Math.ceil(b.width));s.setAttribute('height',Math.ceil(b.height));p.w=p.e.offsetWidth;p.h=p.e.offsetHeight});
 const BB=new Map(),bub=(cls,html,style='')=>{const key=cls+html;let b=BB.get(key);if(!b){const e=document.createElement('div');e.className='bub '+cls;e.style.cssText=style;e.innerHTML=html;over.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}b.live=frameN;return b};
 const inside2=t=>t.ok&&t.sx>-10&&t.sx<W+10&&t.foot>20&&t.sy<H-dockH+10;
 let frameN=0,focus='hobbiton';
@@ -188,7 +188,7 @@ function words(){const hit=(a,L)=>L.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3
  for(const[k,b]of BB)if(b.live!==frameN){b.e.remove();BB.delete(k)}
  taken.push(...faces);const here=sel||focus,used=new Set(Object.values(ST[saga][beat][4]).flat().filter(w=>typeof w==='string'));
  for(const p of PL.map(p=>({p,s:p.id===here?-9:p.r+(used.has(p.id)?-2:0)})).sort((a,b)=>a.s-b.s).map(q=>q.p)){const q=project(p.x,ground(p.x,p.z),p.z);let show=q[2]&&q[0]>10&&q[0]<W-10&&q[1]>10&&q[1]<H-dockH-6&&!(cam0.d>1000&&p.r>2&&p.id!==here)&&!(cam0.d>650&&p.r>3);
-  if(show){show=false;for(const[dx,dy]of[[-p.w/2,8],[-p.w/2,26],[-p.w/2,46],[24,-6],[-p.w-24,-6],[-p.w/2,66]]){const a=[q[0]+dx,q[1]+dy,q[0]+dx+p.w,q[1]+dy+p.h];if(a[0]>4&&a[2]<W-4&&a[3]<H-dockH&&!hit(a,taken)){taken.push([a[0]-4,a[1]-2,a[2]+4,a[3]+2]);p.e.style.transform=`translate(${a[0]}px,${a[1]}px)`;show=true;break}}}
+  if(show){show=false;for(const[dx,dy]of[[-p.w/2,8],[-p.w/2,26],[-p.w/2,46],[24,-6],[-p.w-24,-6],[-p.w/2,66]]){const a=[q[0]+dx,q[1]+dy,q[0]+dx+p.w,q[1]+dy+p.h];if(a[0]>4&&a[2]<W-4&&a[3]<H-dockH&&!hit(a,taken)){taken.push([a[0]-4,a[1]-2,a[2]+4,a[3]+2]);p.e.style.transform=`translate(${Math.round(a[0])}px,${Math.round(a[1])}px)`;show=true;break}}}
   p.e.style.display=show?'':'none';p.e.classList.toggle('here',p.id===here)}}
 
 /* ---------- playing a scene ---------- */
@@ -264,6 +264,6 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/100
  if(legDue)legend();draw();words()}
 const bar=(n,s)=>new Promise(r=>{$('bar').style.width=n+'%';$('what').textContent=s;requestAnimationFrame(()=>setTimeout(r,20))});
 (async()=>{await bar(15,'Raising the mountains');try{await Promise.race([Promise.all(['italic 30px Almendra','700 16px Almendra','500 17px "Alegreya Sans"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch{}
- terrain();await bar(50,'Planting Mirkwood');forest();await bar(75,'Building Minas Tirith');landmarks();await bar(92,'Gathering the company');const dusk=()=>light(isNight());dusk();const themeMO=new MutationObserver(dusk);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',dusk);
+ terrain();lettering();await bar(50,'Planting Mirkwood');forest();await bar(75,'Building Minas Tirith');landmarks();await bar(92,'Gathering the company');const dusk=()=>light(isNight());dusk();const themeMO=new MutationObserver(dusk);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',dusk);
  size();sizeRO.observe(stage);sizeRO.observe($('dock'));measure();document.fonts.ready.then(measure);let at=0;try{const s=JSON.parse(localStorage.getItem('me3d-at'));if(s&&ST[s[0]]?.[s[1]]){saga=s[0];at=s[1]}}catch{}
  whole();Object.assign(cam0,aim);show(at);requestAnimationFrame(frame);$('wait').style.opacity=0;setTimeout(()=>$('wait').remove(),550)})();
