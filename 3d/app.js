@@ -18,7 +18,7 @@ function look(pts,min,el=.86,me){ride=false;if(!follow||sel)return;let n=fit(pts
  if(me){const r=right(n.yaw),f=near2(n.yaw),h=Math.tan(FOV/2)*n.d,dx=me[0]-n.x,dz=me[1]-n.z,u=dx*r[0]+dz*r[1],v=dx*f[0]+dz*f[1],mu=h*W/H*(W<600?.12:.42),mv=h*.28,a=u-clip(u,-mu,mu),b=v-clip(v,-mv,mv);n.x+=r[0]*a+f[0]*b;n.z+=r[1]*a+f[1]*b}
  limit(n);if(ride){travel(n);if(held)aim=n;else aim={...n};held=false;return}if(!held&&Math.hypot(n.x-aim.x,n.z-aim.z)<n.d*.05&&Math.abs(n.d/aim.d-1)<.08)return;held=false;aim=n}
 const travel=a=>{const at=leg.ks.map(k=>cut(trips[saga][k][beat],along(prog,k)).at(-1));a.x=at.reduce((s,p)=>s+p[0],0)/at.length;a.z=at.reduce((s,p)=>s+p[1],0)/at.length;limit(a)};
-const whole=()=>{aim=fit([[-300,-330],[1130,-330],[1130,900],[-300,900]],600,1.02,0);aim.d=Math.min(1900,aim.d*.93)};
+const whole=()=>{aim=fit([[-300,-400],[1235,-400],[1235,995],[-300,995]],600,1.02,0);aim.d=Math.min(1900,aim.d*.93)};
 function camera(dt){const k=calm.matches?1:1-Math.exp(-dt*2.6);for(const q of['x','z','el'])cam0[q]+=(aim[q]-cam0[q])*k;cam0.d*=Math.pow(aim.d/cam0.d,k);cam0.yaw+=(aim.yaw-cam0.yaw)*k;
  const{x,z,d,yaw,el}=cam0,y=clip(height(x,z),0,20)*.6,f=near2(yaw);cam.position.set(x+f[0]*Math.cos(el)*d,y+Math.sin(el)*d,z+f[1]*Math.cos(el)*d);const g=height(cam.position.x,cam.position.z)+8;if(cam.position.y<g)cam.position.y=g;cam.lookAt(x,y,z);cam.near=Math.max(4,d*.08);cam.far=d+3200;cam.setViewOffset(W,H,0,(dockH-topH*.6)/2,W,H);cam.updateMatrixWorld();cam.updateProjectionMatrix();
  const s=clip(d*.8,110,small?420:760);sun.target.position.set(x,0,z);sun.position.set(x-s*.75,s*1.25,z+s*.35);const c=sun.shadow.camera;if(Math.abs(c.right-s)>1){c.left=c.bottom=-s;c.right=c.top=s;c.near=1;c.far=s*3.4;c.updateProjectionMatrix()}}
@@ -107,7 +107,7 @@ function words(){const hit=(a,L)=>L.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3
 function closeUp(i){const T=TALK[saga][beat],all=T.map((_,j)=>spokenAt(j)),near=W<600?70:120,set=new Set([i]);for(let more=true;more;){more=false;all.forEach((p,j)=>{if(!set.has(j)&&[...set].some(n=>Math.hypot(p[0]-all[n][0],p[1]-all[n][1])<near)){set.add(j);more=true}})}
  const q=[...set].map(j=>all[j]),me=all[i];for(const w of WILD[saga][beat]||[])if([...set].some(j=>j>=w[4][0]&&j<=w[4][1])){if(Array.isArray(w[3])){const p=warp(w[3]);if(Math.hypot(p[0]-me[0],p[1]-me[1])<150)q.push([p[0]-(HOST[w[0]]?22:8),p[1]],[p[0]+(HOST[w[0]]?22:8),p[1]])}else if(!w[3]||trips[saga][w[3]]){const c=w[3]?me:pt(ST[saga][beat][1]);if(Math.hypot(c[0]-me[0],c[1]-me[1])<60){const u=w[2]*(HOST[w[0]]?34:24);q.push([c[0]+u,c[1]+(w[0].startsWith('hall')?-34:w[2]?0:26)])}}}
  const n=[...PL].sort((a,b)=>Math.hypot(a.x-me[0],a.z-me[1])-Math.hypot(b.x-me[0],b.z-me[1]))[0];focus=Math.hypot(n.x-me[0],n.z-me[1])<30?n.id:ST[saga][beat][1];
- look(q.concat(q.map(p=>[p[0],p[1]-14])),W<600?185:185,.74,me)}
+ look(q.concat(q.map(p=>[p[0],p[1]-14])),W<600?205:215,.74,me)}
 function step(n,force){clearTimeout(talkT);clearTimeout(timer);anim=null;const s=STEPS[n],T=TALK[saga][beat];setTo(n);if(force)held=true;
  const next=ms=>{if(n<STEPS.length-1)talkT=setTimeout(()=>step(n+1),ms/speed);else if(playing)timer=setTimeout(()=>{if(!playing)return;beat>=ST[saga].length-1?stop():show(beat+1)},(ms+900)/speed)};
  if(s.ks){leg=s;prog=0;for(const k of s.ks)PR[k]=along(0,k);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12,k)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(W<600?q.concat([0,12].flatMap(n=>[-36,36].map(d=>[q[n][0]+d,q[n][1]]))):q,W<600?230:260,.84); // on a phone, leave room at both ends for the row of people there
@@ -118,7 +118,7 @@ function step(n,force){clearTimeout(talkT);clearTimeout(timer);anim=null;const s
 function show(i,o={}){clearTimeout(talkT);clearTimeout(timer);beat=clip(i,0,ST[saga].length-1);sel=null;talk=-1;leg=null;PR={};anim=null;plan();routes();fires();chrome();try{localStorage.setItem('me3d-at',JSON.stringify([saga,beat]))}catch{}step(o.jump?STEPS.findIndex(s=>s.say===0):0,true)}
 function setSaga(s,i=0,o){if(s!==saga){saga=s;for(const k of[...TOK.keys()])drop(TOK,k)}show(i,o)}
 function stop(){playing=false;clearTimeout(timer);chrome()}
-const FIRE={};function fires(){for(const[k,on,n,s,x,z,y]of[['laketown',saga==='hobbit'&&beat===13,7,1.3,2,-6,4],['pines',saga==='hobbit'&&beat===5,8,1.2,0,-14,0]]){if(on&&!FIRE[k]){const f=FIRE[k]=flame(n,s);f.position.set(P[k][1]+x,ground(P[k][1]+x,P[k][2]+z)+y,P[k][2]+z);scene.add(f)}if(FIRE[k])FIRE[k].visible=on}}
+const FIRE={};function fires(){for(const[k,on,n,s,x,z,y]of[['laketown',saga==='hobbit'&&beat===13,7,1.3,2,-6,4],['pines',saga==='hobbit'&&beat===5,8,1.2,0,-14,0]]){if(on&&!FIRE[k]){const f=FIRE[k]=flame(n,s);f.position.set(P[k][1]+x,ground(P[k][1]+x,P[k][2]+z)+y*bulk(k),P[k][2]+z);scene.add(f)}if(FIRE[k])FIRE[k].visible=on}}
 
 /* ---------- page ---------- */
 const tile=(m,c)=>pic(m,c).replace(/<i (class="sq" )?/,(_,q)=>`<i class="p${q?' sq':''}" `);
@@ -167,7 +167,7 @@ const sizeRO=new ResizeObserver(size);const isNight=()=>{const t=document.docume
 let clock=0,last=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!calm.matches)clock+=dt;frameN++;anim?.(dt);camera(dt);const cl=people(dt);creatures(cl);for(const f of TICK)f(clock);if(FIRE.laketown)FIRE.laketown.visible=saga==='hobbit'&&beat===13&&pg('sm')>.95;if(FIRE.pines)FIRE.pines.visible=saga==='hobbit'&&beat===5&&talk>=3;for(const k in FIRE)if(FIRE[k].visible)FIRE[k].userData.tick(clock);
  // the Dark Tower falls with the Ring
- const fall=saga==='lotr'&&(beat>29||beat===29&&!leg&&talk===TALK.lotr[29].length-1);MARK.baraddur.userData.y??=MARK.baraddur.position.y;const y0=MARK.baraddur.userData.y;MARK.baraddur.position.y+=((fall?y0-92:y0)-MARK.baraddur.position.y)*Math.min(1,dt*(fall?1.1:9));MARK.baraddur.rotation.z=fall?Math.sin(clock*30)*.012:0;
+ const fall=saga==='lotr'&&(beat>29||beat===29&&!leg&&talk===TALK.lotr[29].length-1);MARK.baraddur.userData.y??=MARK.baraddur.position.y;const y0=MARK.baraddur.userData.y;MARK.baraddur.position.y+=((fall?y0-92*BIG:y0)-MARK.baraddur.position.y)*Math.min(1,dt*(fall?1.1:9));MARK.baraddur.rotation.z=fall?Math.sin(clock*30)*.012:0;
  gl.render(scene,cam);words()}
 const bar=(n,s)=>new Promise(r=>{$('bar').style.width=n+'%';$('what').textContent=s;requestAnimationFrame(()=>setTimeout(r,20))});
 (async()=>{await bar(15,'Raising the mountains');try{await Promise.race([Promise.all(['italic 30px Almendra','700 16px Almendra','500 17px "Alegreya Sans"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch{}

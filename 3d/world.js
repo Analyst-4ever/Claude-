@@ -1,8 +1,11 @@
 // The model itself: terrain, water, trees, landmarks, figurines, creatures and armies. Units are map miles; y is up.
 const PAL={sea:'#17626d',s1:'#2a7c84',s2:'#4c9a9b',s3:'#8cc6ba',land:'#b9c67c',edge:'#dcd2a0',north:'#dfe6dc',shire:'#94c057',rohan:'#e0c763',gondor:'#cfd796',sand:'#e3bd7c',mordor:'#4d3337',river:'#2f8b98',dark:'#3a6043',fang:'#578343',wood:'#7ba14e',gold:'#d3ad3a'};
 const small=Math.min(innerWidth,innerHeight)<600;
-const X0=-430,X1=1300,Y0=-440,Y1=1130; // the edges of the model
+const X0=-430,X1=1405,Y0=-500,Y1=1225; // the edges of the model
 const lerp=(a,b,t)=>a+(b-a)*t,clip=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(a,b,v)=>{const t=clip((v-a)/(b-a));return t*t*(3-2*t)};
+
+// landmarks, and the hills they stand on, are drawn larger than life so that they tower over the figures
+const BIG=1.75,CRAG=1.4,SIZE={dunharrow:1.2,laketown:1.35,osgiliath:1.4,goblin:1.3,carrock:1.4,ravenhill:1.5,dale:1.5,henneth:1.5},bulk=k=>SIZE[k]||BIG,ONTOP=['weathertop','amonhen','edoras','dolguldur','baraddur','hobbiton'];
 
 /* ---------- heights ---------- */
 const CELL=small?5:4,NX=Math.round((X1-X0)/CELL)+1,NY=Math.round((Y1-Y0)/CELL)+1,H0=new Float32Array(NX*NY),ROCK=new Float32Array(NX*NY),DARK=new Float32Array(NX*NY);
@@ -18,13 +21,13 @@ const HILLS=[['hobbiton',0,-9,15,5,0],['weathertop',0,-8,22,15,.25,0,.35],['amon
  const put=(px,py,r,h,seed,rock,dark,flat=0)=>{const n=Math.ceil(r/CELL)+1,ci=(px-X0)/CELL,cj=(py-Y0)/CELL;for(let j=Math.max(0,Math.floor(cj-n));j<=Math.min(NY-1,cj+n);j++)for(let i=Math.max(0,Math.floor(ci-n));i<=Math.min(NX-1,ci+n);i++){
    const dx=i-ci,dy=j-cj,a=Math.atan2(dy,dx),ridge=1+.17*Math.sin(a*5+seed*9)+.1*Math.sin(a*9+seed*23),d=Math.hypot(dx,dy)*CELL/r/ridge;if(d>=1)continue;const f=Math.min(1,(1-d)/(1-flat)),v=h*(rock>.5?Math.pow(f,1.15):f*f*(3-2*f)),q=j*NX+i;
    if(v>H0[q]){H0[q]=v+.18*Math.min(H0[q],14);DARK[q]=dark}ROCK[q]=Math.max(ROCK[q],rock*ease(0,.3,f))}};
- for(const g of G)if(g.t==='m')put(g.x,g.y,g.s*1.25,g.s*1.6,g.j,1,g.d?1:0);
- for(const[p,dx,dy,r,h,k,d=0,f=0]of HILLS)put(P[p][1]+dx,P[p][2]+dy,r,h,h/7,k,d,f);
+ for(const g of G)if(g.t==='m')put(g.x,g.y,g.s*1.2,g.s*1.4,g.j,1,g.d?1:0);
+ for(const[p,dx,dy,r,h,k,d=0,f=0]of HILLS){const b=ONTOP.includes(p)?bulk(p):CRAG;put(P[p][1]+dx*b,P[p][2]+dy*b,r*b,h*b,h/7,k,d,f)}
  // level ground in front of every place, so that nothing there is buried in a slope: [place, dx, dy, radius]
- const FLAT=[...Object.keys(P).filter(k=>!['weathertop','caradhras'].includes(k)).map(k=>[k,0,3,10]),['isengard',0,-13,21],['minas',2,-8,13],['pines',0,-8,14],['moria',0,-5,12],['gundabad',0,-9,14],['goblin',0,-6,13],['highpass',0,-2,11],['cirith',2,-6,12],['morgul',0,-7,12],['blackgate',0,-4,19],['helm',0,-6,17],['baraddur',0,-9,14],['erebor',0,-4,11],['dunharrow',2,-7,13]];
+ const FLAT=[...Object.keys(P).filter(k=>!['weathertop','caradhras'].includes(k)).map(k=>[k,0,3,10]),['isengard',0,-13,21],['minas',2,-8,13],['pines',0,-8,14],['moria',0,-5,12],['gundabad',0,-9,14],['goblin',0,-6,13],['highpass',0,-2,11],['cirith',2,-6,12],['morgul',0,-7,12],['blackgate',0,-4,19],['helm',0,-6,17],['baraddur',0,-9,14],['erebor',0,-4,11],['dunharrow',2,-7,13]].map(([k,x,y,r],i)=>[k,x*1.5,y*1.5,r===10&&y===3?r:r*1.45]);
  for(const[k,dx,dy,r]of FLAT){const px=P[k][1]+dx,py=P[k][2]+dy,n=r*1.8;for(let j=Math.max(0,Math.floor((py-n-Y0)/CELL));j<=(py+n-Y0)/CELL;j++)for(let i=Math.max(0,Math.floor((px-n-X0)/CELL));i<=(px+n-X0)/CELL;i++){const q=j*NX+i,f=1-ease(r*.75,r*1.8,Math.hypot(X0+i*CELL-px,Y0+j*CELL-py));H0[q]*=1-f*.93}}
  // and a dip in the ridge to the south, so that the viewer can look in: [place, half width, length, how much]
- for(const[k,w,len,m]of[['moria',34,62,.9],['gundabad',34,60,.85],['goblin',28,60,.88],['pines',30,50,.92],['highpass',16,50,.7],['helm',40,58,.9],['edoras',30,48,.7],['dunharrow',24,55,.85],['caradhras',26,50,.75],['blackgate',44,46,.94],['cirith',26,44,.85],['morgul',30,42,.9],['doom',34,40,.9],['fells',26,50,.85],['minas',34,40,.9],['isengard',34,44,.85],['erebor',44,30,.9],['fangorn',26,40,.8],['rivendell',30,40,.85],['osgiliath',26,40,.8],['henneth',26,40,.8]])for(let j=Math.max(0,Math.floor((P[k][2]-22-Y0)/CELL));j<=(P[k][2]+len-Y0)/CELL;j++)for(let i=Math.floor((P[k][1]-w*1.4-X0)/CELL);i<=(P[k][1]+w*1.4-X0)/CELL;i++){const q=j*NX+i,dx=Math.abs(X0+i*CELL-P[k][1]),dy=Y0+j*CELL-P[k][2],f=(1-ease(w*.7,w*1.35,dx))*ease(-14,-1,dy)*(1-ease(len*.65,len,dy));H0[q]*=1-f*m}
+ for(const[k,w0,len0,m]of[['moria',34,62,.9],['gundabad',34,60,.85],['goblin',28,60,.88],['pines',30,50,.92],['highpass',16,50,.7],['helm',40,58,.9],['edoras',30,48,.7],['dunharrow',24,55,.85],['caradhras',26,50,.75],['blackgate',44,46,.94],['cirith',26,44,.85],['morgul',30,42,.9],['doom',34,40,.9],['fells',26,50,.85],['minas',34,40,.9],['isengard',34,44,.85],['erebor',44,30,.9],['fangorn',26,40,.8],['rivendell',30,40,.85],['osgiliath',26,40,.8],['henneth',26,40,.8]]){const tight=['goblin','highpass'].includes(k),w=w0*(tight?.8:1.2),len=len0*(tight?.85:1.45);for(let j=Math.max(0,Math.floor((P[k][2]-22-Y0)/CELL));j<=(P[k][2]+len-Y0)/CELL;j++)for(let i=Math.floor((P[k][1]-w*1.4-X0)/CELL);i<=(P[k][1]+w*1.4-X0)/CELL;i++){const q=j*NX+i,dx=Math.abs(X0+i*CELL-P[k][1]),dy=Y0+j*CELL-P[k][2],f=(1-ease(w*.7,w*1.35,dx))*ease(-14,-1,dy)*(1-ease(len*.65,len,dy));H0[q]*=1-f*m}}
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=j*NX+i,x=X0+i*CELL,y=Y0+j*CELL,l=L[q],up=ease(.45,.8,l);
   const roll=(noise(x/60,y/60)*4+noise(x/21,y/21)*1.6)*up+mord[q]*noise(x/9+7,y/9)*2.5,wet=Math.max(river[q],lake[q]*1.2);
   H0[q]=l<.45?lerp(-9,-.6,l/.45):lerp(.5,1.8+roll+H0[q],up)*(1-clip(wet)*.8)+.35;if(wet>.5&&ROCK[q])ROCK[q]*=.3}}
@@ -36,7 +39,7 @@ const stage=$('stage'),gl=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true
 gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,5,6000);
 const sky=new THREE.HemisphereLight('#e8f4ff','#8a8a5c',1.5),sun=new THREE.DirectionalLight('#fff0cf',2.6);sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.bias=-.0012;sun.shadow.normalBias=.6;scene.add(sky,sun,sun.target);
-const lava=new THREE.PointLight('#ff5a1f',3200,220,1.7);lava.position.set(P.doom[1],64,P.doom[2]-28);scene.add(lava);
+const lava=new THREE.PointLight('#ff5a1f',3200,220,1.7);lava.position.set(P.doom[1],64*CRAG,P.doom[2]-28*CRAG);scene.add(lava);
 function light(night){sky.color.set(night?'#5f86ad':'#e8f4ff');sky.groundColor.set(night?'#1d2a33':'#8a8a5c');sky.intensity=night?.85:1.5;sun.color.set(night?'#a9c6ff':'#fff0cf');sun.intensity=night?.95:2.6;lava.intensity=night?9000:3200;sea.color.set(night?'#0f4452':'#2a8794')}
 
 /* ---------- ground texture: the painted map, lettering included ---------- */
@@ -81,7 +84,7 @@ const group=(...a)=>{const g=new THREE.Group;if(a.length)g.add(...a);return g};
 /* ---------- trees ---------- */
 function forest(){const kinds={dark:[],gold:[],round:[]};
  for(const g of G){if(g.t==='m')continue;const list=kinds[g.t]||kinds.round,n=small?2:4;for(let i=0;i<n;i++){const x=g.x+(R()-.5)*13,y=g.y+(R()-.5)*12;if(Object.values(P).some(p=>Math.abs(p[1]-x)<13&&y-p[2]>-9&&y-p[2]<15))continue;list.push([x,y,(g.t==='fang'?1.35:1)*(.75+R()*.6),R()])}}
- for(const[x,y]of[[-16,-12],[14,-13],[-9,-19],[8,-20],[20,-6],[-22,-4]])kinds.dark.push([P.pines[1]+x,P.pines[2]+y,1.25,R()]);
+ for(const[x,y]of[[-5,-15],[14,-13],[2,-23],[10,-21],[20,-6],[25,-14]])kinds.dark.push([P.pines[1]+x,P.pines[2]+y,1.25,R()]);
  for(let i=0;i<(small?260:620);i++){const x=X0+60+R()*1150,y=-240+R()*960,h=height(x,y);if(h>1.4&&h<7&&!inside(x,y,warp([[690,410],[1040,400],[1050,760],[720,760]]))&&!Object.values(P).some(p=>Math.hypot(p[1]-x,p[2]-y)<22))kinds.round.push([x,y,.6+R()*.4,R()])}
  const trunk=['cyl','#5b4229',0,0,0,1.1,3,1.1],G3={dark:[trunk,['cone','#fff',0,2,0,6,6,6],['cone','#ddd',0,5,0,4.4,6,4.4]],gold:[['cyl','#cfc6b0',0,0,0,1,6,1],['ball','#fff',0,8,0,6.6,6,6.6],['ball','#e9e9e9',1.6,10,0,4,3.6,4]],round:[trunk,['ball','#fff',0,5,0,6.4,5.6,6.4],['ball','#e4e4e4',1.4,6.8,.6,4,3.4,4]]},tone={dark:['#2c5a3d','#4c7f4d','#234a34'],gold:['#e8bf3c','#f6db6b','#cf972a'],round:['#6d9a45','#86b058','#527f3c']};
  for(const k in kinds){const L=kinds[k],o=new THREE.InstancedMesh(geo(G3[k]),matte,L.length),q=new THREE.Quaternion,c=new THREE.Color;L.forEach(([x,y,s,r],i)=>{o.setMatrixAt(i,M4.compose(V3().set(x,ground(x,y)-.3,y),q.setFromAxisAngle(V3().set(0,1,0),r*6),V3().set(s,s*(.85+r*.4),s)));o.setColorAt(i,c.set(tone[k][Math.floor(r*2.99)]))});o.castShadow=!small;o.receiveShadow=true;o.frustumCulled=false;scene.add(o)}}
@@ -129,15 +132,15 @@ const LAND={
  baraddur:[0,-9,[['sq','#1c1419',0,4,0,20,16,18],['sq','#251a20',0,18,0,13,24,12],['sq','#1c1419',0,40,0,8.6,20,8],['cone','#120c12',-3.6,58,0,2.8,15,2.8,0,0,.1],['cone','#120c12',3.6,58,0,2.8,15,2.8,0,0,-.1],...[[-9,6],[9,6],[-8,-6],[8,-6]].flatMap(([x,z])=>[['sq','#251a20',x,4,z,5,19,5],['cone','#120c12',x,23,z,4,8,4]])]],
 };
 const MARK={};
-function landmarks(){for(const k in LAND){const[dx,dz,parts]=LAND[k],x=P[k][1]+dx,z=P[k][2]+dz,o=mesh(parts),top=['weathertop','amonhen','edoras','dolguldur','baraddur','goblin'].includes(k);
-  o.position.set(x,top?ground(P[k][1],P[k][2])-.5:Math.min(ground(x,z),ground(x-6,z+5)+2.5,ground(x+6,z+5)+2.5)-.6,z);if(k==='laketown'||k==='osgiliath')o.position.y=.6;if(k==='erebor'||k==='moria'||k==='dunharrow')o.position.y=ground(P[k][1],P[k][2])-.5;scene.add(MARK[k]=o)}
- for(const k of ['weathertop','amonhen','edoras','dolguldur']){const h=HILLS.find(q=>q[0]===k);MARK[k].position.y=ground(P[k][1]+h[1],P[k][2]+h[2])-{weathertop:14.6,amonhen:10.4,edoras:10.2,dolguldur:7}[k]}
+function landmarks(){for(const k in LAND){const[dx,dz,parts]=LAND[k],b=bulk(k),x=P[k][1]+dx*b,z=P[k][2]+dz*b,o=mesh(parts),top=['weathertop','amonhen','edoras','dolguldur','baraddur','goblin'].includes(k);
+  o.position.set(x,top?ground(P[k][1],P[k][2])-.5:Math.min(ground(x,z),ground(x-6,z+5)+2.5,ground(x+6,z+5)+2.5)-.6,z);if(k==='laketown'||k==='osgiliath')o.position.y=.6;if(k==='erebor'||k==='moria'||k==='dunharrow')o.position.y=ground(P[k][1],P[k][2])-.5;o.scale.setScalar(b);scene.add(MARK[k]=o)}
+ for(const k of ['weathertop','amonhen','edoras','dolguldur']){const h=HILLS.find(q=>q[0]===k);MARK[k].position.y=ground(P[k][1]+h[1]*bulk(k),P[k][2]+h[2]*bulk(k))-bulk(k)*{weathertop:14.6,amonhen:10.4,edoras:10.2,dolguldur:7}[k]}
  // the Eye
  const eye=group(mesh([['ball','#ff8a1f',0,0,0,9,5.4,2.6],['ball','#ffd75e',0,0,.5,6,3.8,2.4]],glow),mesh([['ball','#120c12',0,0,1,1.3,4.6,2.6]],glow));eye.position.y=66;MARK.baraddur.add(eye);const e2=new THREE.PointLight('#ff7a1a',2500,120,1.7);e2.position.set(0,66,8);MARK.baraddur.add(e2);TICK.push(t=>{eye.rotation.y=Math.sin(t*.5)*.7;eye.scale.y=1+.07*Math.sin(t*3)});
  // Mount Doom's fire and smoke
- const d=P.doom,cy=height(d[1],d[2]-30),fire=mesh([['cyl','#ff5a1f',0,-2,0,13,1.4,13],['cyl','#ffc64a',0,-1.6,0,7,1.4,7]],glow);fire.position.set(d[1],cy+1.6,d[2]-30);scene.add(fire);
- for(let i=0;i<4;i++){const s=mesh([['box','#ff6a1a',0,0,0,1.6+i%2,.8,13,.86+i*.05]],glow);const a=(i-1.5)*.42,r=13;s.position.set(d[1]+Math.sin(a)*r,ground(d[1]+Math.sin(a)*r,d[2]-30+Math.cos(a)*r)+.9,d[2]-30+Math.cos(a)*r);s.rotation.y=a;scene.add(s)}
- const puff=new THREE.MeshLambertMaterial({color:'#4a3d42',transparent:true,opacity:.55,depthWrite:false}),pg=new THREE.IcosahedronGeometry(1,1),puffs=[...Array(9).keys()].map(i=>{const m=new THREE.Mesh(pg,puff);scene.add(m);return m});TICK.push(t=>puffs.forEach((m,i)=>{const u=(t*.05+i/9)%1;m.position.set(d[1]+Math.sin(i*2.4)*5+u*46,cy+4+u*62,d[2]-30+Math.cos(i*1.7)*5);m.scale.setScalar((3+u*15)*Math.min(1,(1-u)*4))}))}
+ const d=P.doom,cy=height(d[1],d[2]-30*CRAG),fire=mesh([['cyl','#ff5a1f',0,-2,0,13,1.4,13],['cyl','#ffc64a',0,-1.6,0,7,1.4,7]],glow);fire.scale.setScalar(CRAG);fire.position.set(d[1],cy+1.6,d[2]-30*CRAG);scene.add(fire);
+ for(let i=0;i<4;i++){const s=mesh([['box','#ff6a1a',0,0,0,1.6+i%2,.8,13,.86+i*.05]],glow);const a=(i-1.5)*.42,r=13*CRAG;s.position.set(d[1]+Math.sin(a)*r,ground(d[1]+Math.sin(a)*r,d[2]-30*CRAG+Math.cos(a)*r)+.9,d[2]-30*CRAG+Math.cos(a)*r);s.rotation.y=a;s.scale.setScalar(CRAG);scene.add(s)}
+ const puff=new THREE.MeshLambertMaterial({color:'#4a3d42',transparent:true,opacity:.55,depthWrite:false}),pg=new THREE.IcosahedronGeometry(1,1),puffs=[...Array(9).keys()].map(i=>{const m=new THREE.Mesh(pg,puff);scene.add(m);return m});TICK.push(t=>puffs.forEach((m,i)=>{const u=(t*.05+i/9)%1;m.position.set(d[1]+Math.sin(i*2.4)*5+u*46,cy+4+u*62,d[2]-30*CRAG+Math.cos(i*1.7)*5);m.scale.setScalar((3+u*15)*Math.min(1,(1-u)*4))}))}
 
 /* ---------- figurines, about 9 units tall, facing +z ---------- */
 const SKIN='#e8bd98',stand=(h,c)=>[['cyl','#33291f',0,0,0,5.4,.6,5.4],['cyl',c,0,.6,0,4.7,.25,4.7]];
