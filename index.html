@@ -358,7 +358,7 @@ lotr:{3:[['rider','A Black Rider',-1,[0,56],[3,4]]],4:[['nazgul','The Black Ride
 
 // scenes with several journeys: who sets off, and before which line of dialogue (a number past the last line: once the talking is over). co:.5 means going only half the way, and the rest later; co:#2 means as far as the second stop. Everyone else travels at the start of the scene
 const WHEN={hobbit:{2:'ra:#3@0 az@1 ra@2 co,ga@2',3:'co@0 az,bl@9',4:'co@0 ga@6 az,bl@9',5:'co,ga@0 az,bl@2',7:'co,ga@0 az,bl@0',9:'co:#1,ga:#1@0 ga@1 co:#2@1 co,le@5 bl@9',10:'co:.64@0 bl:.6@0 co:.82@2 co@4 le@4 bl@9',11:'ga@2 ra@5',12:'co@0 bl@9',13:'bl@0 sm@0 fi@4',14:'az@0 gl@0 ga@2 bl@4 le@4',15:'ba@0 th@0 ga@2 bi@4 az@9',16:'da@0 az@1 co:#1@2 co@3 le@3 bl@3',17:'le@1 co:#6,ga:#6@1 co@2'},
-lotr:{0:'ob@9',2:'ga@0 nz@9',7:'bo@0 lc@0 gc@0',11:'fr,ar,me,pi,bo@0 uk@1',15:'ar,ga@0 wt@9',21:'ar,ga,me,pi@0 aw:#2@4 aw@5',23:'fr@0 nz@0 fa@4',24:'ar,me@0 el@0',26:'fr@0 sa@1',29:'fr@0 ga@9',31:'fr:#6,ga:#6,me:#6,pi:#6@0 el:#5@0 fr,ga,el@4 sa,me,pi@4',3:'ga@0 fr:.6@2 me,pi:.6@2 fr,me,pi@4',6:'fr:.8@0 fr@2 ar,me,pi@2 ga@2',12:'me,pi@0 fr@0 ar@4',13:'me,pi@0 ar@0',14:'fr@0 ga@3',16:'fr@0 ga@9 ar@9',18:'lg@0 ar@0 ha@0 uk@1 ga@6',19:'me,pi@0 ar,ga@3',22:'ga,pi@0 fr@9',25:'ar@2 me@9',27:'nz@0 me@0 ar@3',28:'ar,ga,me,pi@0 fr@4',30:'fr,ga@0 ar,me,pi@0 el@1'}};
+lotr:{0:'ob@9',2:'ga@0 nz@9',7:'bo@0 lc@0 gc@0',11:'fr,ar,me,pi,bo@0 uk@1',15:'ar,ga@0 wt@9',21:'ar,ga,me,pi@0 aw:#2@4 aw@4',23:'fr@0 nz@0 fa@4',24:'ar,me@0 el@0',26:'fr@0 sa@1',29:'fr@0 ga@9',31:'fr:#6,ga:#6,me:#6,pi:#6@0 el:#5@0 fr,ga,el@4 sa,me,pi@4',3:'ga@0 fr:.6@2 me,pi:.6@2 fr,me,pi@4',6:'fr:.8@0 fr@2 ar,me,pi@2 ga@2',12:'me,pi@0 fr@0 ar@4',13:'me,pi@0 ar@0',14:'fr@0 ga@3',16:'fr@0 ga@9 ar@9',18:'lg@0 ar@0 ha@0 uk@1 ga@6',19:'me,pi@0 ar,ga@3',22:'ga,pi@0 fr@9',25:'ar@2 me@9',27:'nz@0 me@0 ar@3',28:'ar,ga,me,pi@0 fr@4',30:'fr,ga@0 ar,me,pi@0 el@1'}};
 // what the journey bubble says on the second half of such a journey
 const ONWARD={hobbit:{2:{ra:'Leading the Wargs away from the Dwarves'},9:{co:['Crossing Mirkwood, the quickest way to Erebor','Going to the Elvenking’s halls, the Dwarves as prisoners'],ga:'Riding to the High Fells to see if the Nazgûl’s tombs are empty'},10:{co:['Escaping the Orcs, down to the lake','Hiding on Bard’s barge to get into Lake-town'],bl:'Still hunting the Dwarves, down to Lake-town'},16:{co:'Going up to Ravenhill to kill Azog'},17:{co:'Going home to Bag End'}},lotr:{3:{fr:'Running for the ferry to escape a Black Rider',me:'Running for the ferry to escape a Black Rider',pi:'Running for the ferry to escape a Black Rider'},6:{fr:'Over the ford to Rivendell, so Elrond can heal Frodo'},21:{aw:'Turning back, to ask Elrond to forge the sword for Aragorn'},31:{fr:'Sailing into the West',ga:'Sailing into the West',el:'Sailing into the West',me:'Going home to the Shire',pi:'Going home to the Shire'}}};
 const speaker=n=>n==='Strider'?'Aragorn':n;
@@ -506,7 +506,7 @@ for(const s in GO)GO[s]=ST[s].map((_,i)=>Object.fromEntries(Object.entries(GO[s]
 // what is said in each scene, in order: Speaker|line (or Speaker|line|place, if spoken elsewhere), scenes separated by a dash. Famous lines are from memory, the rest written for the map
 const TALK={hobbit:`Gandalf|I’m looking for a burglar, to share in an adventure.
 Bilbo|Adventures? Nasty things. They make you late for dinner!
-Thorin|So this is our burglar? He looks more like a grocer.
+Thorin|So this is the Hobbit. He looks more like a grocer than a burglar.
 Gandalf|Read the contract, Bilbo. The Dwarves leave at dawn.
 -
 Bilbo|Wait! You can’t eat them yet. You haven’t seasoned them!
@@ -530,13 +530,13 @@ Balin|This is no thunderstorm. It’s a thunder battle!
 Bofur|The legends are true. Stone giants!
 Thorin|Take cover! Hold on!
 -
-Great Goblin|Who dares come armed into my kingdom?
+Great Goblin|Who would be so bold as to come armed into my kingdom?
 Bilbo|What’s this on the ground? A gold ring?
 Bilbo|If I win, you show me the way out.
 Gollum|And if it loses, we eats it whole!
 Bilbo|What have I got in my pocket?
 Gollum|Not fair! That’s not a riddle, precious!
-Gandalf|Take up your arms. Fight!
+Gandalf|Take up arms. Fight! Fight!
 -
 Thorin|Out of the frying pan…
 Gandalf|…and into the fire! Run!
@@ -552,19 +552,19 @@ Bilbo|I do believe the worst is behind us.
 Gandalf|Our host is a skin-changer. Do not make him angry.
 Azog|A beast guards them. We’ll kill them on the road.
 Bolg|You are summoned to Dol Guldur, father.
-Beorn|I don’t like Dwarves. But I hate Orcs more.
+Beorn|I don’t like Dwarves. But Orcs I hate more.
 Beorn|Take my ponies, and hurry.
 -
 Azog|I must lead the armies now, Bolg.
 Azog|Do you still thirst for Dwarf blood?
 Bolg|I will bring you the Dwarf king’s head.
 -
-Gandalf|I must leave you here. Stay on the path!
+Gandalf|You must stay on the path. Do not leave it!
 Thorin|Where is the path? We’ve lost the path!
 Bilbo|Spiders! Hold on, I’m coming!
 Bilbo|That’s a good name. Sting.
 Legolas|Search the Dwarves. Take everything they have.
-Thranduil|A hundred years is nothing to an Elf. I can wait.
+Thranduil|A hundred years is a mere blink in the life of an Elf. I can wait.
 Bilbo|Everyone into the barrels, quickly!
 Dwalin|Are you mad? They’ll find us!
 Bilbo|No, they won’t. You must trust me.
@@ -577,16 +577,16 @@ Tauriel|One of them was hit by a Morgul arrow. He needs help.
 -
 Radagast|This is not a nice place to meet, Gandalf.
 Gandalf|The tombs are empty. The Necromancer has called the Nine.
-Gandalf|Turn back, Radagast. Tell the Lady Galadriel we must force his hand.
+Gandalf|Take a message to the Lady Galadriel. Tell her we must force his hand.
 Radagast|What if it’s a trap?
-Gandalf|It’s undoubtedly a trap.
+Gandalf|Turn around, and do not come back. It’s undoubtedly a trap.
 Gandalf|Show yourself, Necromancer!
 Sauron|There is no light, wizard, that can defeat darkness.
 Gandalf|So it is true. You have returned.
 -
-Smaug|Well, thief? I can smell you. Where are you?
+Smaug|Well, thief! I smell you. I hear your breath. Where are you?
 Bilbo|I came to see if the tales were true.
-Smaug|And do you think flattery will keep you alive?
+Smaug|Do you think flattery will keep you alive?
 Smaug|I am fire. I am death.
 -
 Bilbo|What have we done?
@@ -605,7 +605,7 @@ Bard|You promised my people a share of that gold.
 Thorin|I will not part with a single coin.
 Gandalf|Forget the gold! An army of Orcs is coming.
 Bilbo|If he won’t share, I’ll give them the Arkenstone.
-Bilbo|I took it as my share of the treasure.
+Bilbo|I took it as my fourteenth share of the treasure.
 -
 Dáin|Good morning! How are we all?
 Thorin|Will you follow me, one last time?
@@ -617,7 +617,7 @@ Bilbo|Stay with me, Thorin. Look, the Eagles are here!
 Thranduil|Go north, Legolas. Find a Ranger called Strider.|ravenhill
 Gandalf|Magic rings should not be used lightly, Bilbo.
 Bilbo|Stop! That’s my furniture you’re selling!
-Auctioneer|And who is this Thorin you went off to work for?
+Auctioneer|Who is this person you pledged your service to? Thorin Oakenshield?
 Bilbo|He was my friend.`,lotr:`Gandalf|A wizard is never late, Frodo Baggins.
 Frodo|It’s wonderful to see you, Gandalf!
 Bilbo|I don’t know half of you half as well as I should like.
@@ -659,13 +659,13 @@ Gandalf|You are in the house of Elrond, Frodo.
 -
 Elrond|The Ring must be taken into Mordor. One of you must do this.
 Boromir|One does not simply walk into Mordor.
-Frodo|I will take it. But I don’t know the way.
+Frodo|I will take the Ring to Mordor. Though I do not know the way.
 Aragorn|You have my sword.
 Legolas|And you have my bow.
 Gimli|And my axe!
 -
 Boromir|This will be the death of the hobbits!
-Gimli|Let’s go under the mountain, through Moria.
+Gimli|If we cannot go over the mountain, let us go under it, through Moria.
 Gandalf|Let the Ring-bearer decide.
 Frodo|We will go through the Mines.
 -
@@ -676,7 +676,7 @@ Gandalf|You shall not pass!
 Gandalf|Fly, you fools!
 Frodo|Gandalf!
 -
-Haldir|The Dwarf breathes so loudly, we could have shot him in the dark.
+Haldir|The Dwarf breathes so loud, we could have shot him in the dark.
 Frodo|If you ask it of me, I will give you the One Ring.
 Galadriel|I pass the test. I will diminish, and go into the West.
 Frodo|I cannot do this alone.
@@ -697,7 +697,7 @@ Gollum|We swears to serve the master of the Precious.
 Legolas|They’re taking the hobbits to Isengard!
 Gimli|I’m wasted on cross-country! We Dwarves are natural sprinters.
 -
-Éomer|We left none alive. We piled the bodies and burned them.
+Éomer|We left none alive. We piled the carcasses and burned them.
 Aragorn|Their tracks lead away from the battle. Into Fangorn!
 Pippin|It’s talking, Merry. The tree is talking!
 Treebeard|Tree? I am no tree! I am an Ent.
@@ -722,7 +722,7 @@ Sam|Boil ’em, mash ’em, stick ’em in a stew.
 Faramir|The Ring of Power, within my grasp.
 Sam|We’ve got to destroy it! That’s where we’re going.
 -
-Haldir|Elves and Men were allies once. We come to honour that.
+Haldir|An alliance once existed between Elves and Men. We come to honour it.
 Gimli|What’s happening out there?
 Legolas|Shall I describe it to you? Or find you a box?
 Théoden|So it begins.
@@ -744,9 +744,9 @@ Gandalf|What did you see, Pippin?
 Pippin|A white tree, in a courtyard of stone. It was dead.
 Pippin|I saw him! He asked me my name.
 Gandalf|Then Sauron will strike at Minas Tirith.
-Arwen|I saw my child, father. You never told me there was still hope.|trolls
+Arwen|You saw there was a child, father. You saw my son.|rivendell
 -
-Denethor|The rule of Gondor is mine, and no one else’s.
+Denethor|The rule of Gondor is mine, and no other’s!
 Pippin|I’m to climb up there and light the beacon?
 Gandalf|Hope is kindled.
 Aragorn|The beacons are lit! Gondor calls for aid.
@@ -755,7 +755,7 @@ Théoden|And Rohan will answer.|edoras
 Gollum|He took the bread! He’s always stuffing his face.
 Sam|That’s a filthy lie!
 Frodo|You can’t help me any more, Sam. Go home.
-Faramir|If I come back, think better of me, father.|minas
+Faramir|If I should return, think better of me, father.|minas
 -
 Elrond|Andúril, forged from the shards of Narsil.
 Elrond|Put aside the Ranger. Become who you were born to be.
@@ -768,7 +768,7 @@ Aragorn|Fight for us, and regain your honour.
 King of the Dead|We fight!|dunharrow
 Aragorn|Legolas, fire a warning shot past the bosun’s ear.
 Gimli|Mind your aim!
-Gimli|That’s it. We warned them. Prepare to be boarded!
+Gimli|That’s it. We warned you. Prepare to be boarded!
 -
 Frodo|Sméagol? Where have you gone?
 Sam|Let him go, you filth!
