@@ -103,7 +103,7 @@ aside{display:flex;flex-direction:column;overflow:hidden}
  <div class="find"><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><ul id="hits" hidden></ul></div>
 </header>
 <div id="stage" aria-label="Map of Middle-earth"><canvas id="land"></canvas><svg id="over"><defs id="faces"></defs><defs id="beasts"></defs><g id="g-routes"></g><g id="g-regions"></g><g id="g-places"></g><g id="g-wild"></g><g id="g-bits" style="display:none" fill="#8f8a7c" stroke="#23262e" stroke-width="1"><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-4 1L-1-4 4-1 1 3z"/><path d="M-5 1L-1-5 5-1 1 4z"/><path d="M-3 1L-1-3 3-1 1 2z"/><path d="M-6 1L-1-6 6-1 1 5z"/><path d="M-4 1L-1-4 4-1 1 3z"/></g><g id="g-rock" style="display:none" stroke="#23262e" stroke-width="1.3" stroke-linejoin="round"><path d="M-12 4L-9-8 1-12 10-6 11 5 2 11-7 10z" fill="#8f8a7c"/><path d="M1-12L10-6 11 5 2 11 0 0z" fill="#69655a"/></g><g id="g-lead"></g><g id="g-rides"></g><g id="g-toks"></g></svg><div id="bubs" aria-hidden="true"></div>
- <div class="leg" id="leg"><button id="legb" aria-expanded="true" aria-controls="legl" aria-label="Characters in this scene"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8.500" cy="8" r="4"/><path d="M1 20q0-7 7.500-7T16 20z"/><circle cx="17" cy="9" r="3.200"/><path d="M17.500 20h5.500q0-6-6-6-1 0-1.800.300 2.300 2 2.300 5.700z"/></svg><span>In this scene</span></button><ul id="legl"></ul></div>
+ <div class="leg" id="leg"><button id="legb" aria-expanded="true" aria-controls="legl" aria-label="Characters on screen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8.500" cy="8" r="4"/><path d="M1 20q0-7 7.500-7T16 20z"/><circle cx="17" cy="9" r="3.200"/><path d="M17.500 20h5.500q0-6-6-6-1 0-1.800.300 2.300 2 2.300 5.700z"/></svg><span>On screen</span></button><ul id="legl"></ul></div>
  <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Show the whole map"><svg viewBox="0 0 20 20" style="position:static;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div>
 <aside>
@@ -1181,21 +1181,21 @@ function glide(cl,X,Y){const now=performance.now(),dt=Math.min(.05,(now-when)/10
   if(s&&s.nth===nth-1&&!calm.matches){const from=s.kind===kind?s.at:[(s.x-A[0])/Z,(s.y-A[1])/Z],dx=to[0]-from[0],dy=to[1]-from[1],d=Math.hypot(dx,dy);if(d>.4&&d<260){const e=1-Math.exp(-dt*5);at=[from[0]+dx*e,from[1]+dy*e];busy=true}}
   const x=A[0]+at[0]*Z,y=A[1]+at[1]*Z;SEEN.set(key,{nth,kind,at,x,y});sum+=y-c.y-q.y;q.x=x-c.x;q.y=y-c.y}row.y+=sum/row.o.length}
  for(const[k,s]of SEEN)if(s.nth!==nth)SEEN.delete(k);if(busy)draw()}
-let raf=0;const draw=()=>{raf||=requestAnimationFrame(()=>{raf=0;terrain();overlay()})};
+let raf=0;const draw=()=>{raf||=requestAnimationFrame(()=>{raf=0;terrain();overlay();legTm||=setTimeout(()=>{legTm=0;if(performance.now()>flyEnd)legend(V)},300)})};let legTm=0,flyEnd=0;
 /* ---------- camera ---------- */
 let kmin=.3;const FULL=warp([[-265,-275],[960,765]]).flat();
 const clamp=()=>{V.k=Math.min(7,Math.max(kmin,V.k));const cxw=(W/2-V.x)/V.k,cyw=(H/2-V.y)/V.k,a=Math.min(FULL[2]+140,Math.max(FULL[0]-65,cxw)),b=Math.min(FULL[3]+195,Math.max(FULL[1]-25,cyw));V.x=W/2-a*V.k;V.y=H/2-b*V.k};
 const fit=([a,b,c,d],pad,max,l=0)=>{const k=Math.min(max,(W-l-pad*2)/(c-a||1),(H-pad*2)/(d-b||1));return{k,x:(W+l)/2-(a+c)/2*k,y:H/2-(b+d)/2*k}};
-let fly=0;function flyTo(t,ms=1100){cancelAnimationFrame(fly);t.k=Math.max(kmin,t.k);const c=v=>[(W/2-v.x)/v.k,(H/2-v.y)/v.k],a=c(V),b=c(t),k0=V.k,s=performance.now();if(calm.matches)ms=0;
+let fly=0;function flyTo(t,ms=1100){cancelAnimationFrame(fly);t.k=Math.max(kmin,t.k);const c=v=>[(W/2-v.x)/v.k,(H/2-v.y)/v.k],a=c(V),b=c(t),k0=V.k,s=performance.now();if(calm.matches)ms=0;flyEnd=s+ms;
  const f=n=>{const p=ms?Math.min(1,Math.max(0,(n-s)/ms)):1,e=p<.5?2*p*p:1-2*(1-p)*(1-p);V.k=k0*(t.k/k0)**e;V.x=W/2-(a[0]+(b[0]-a[0])*e)*V.k;V.y=H/2-(a[1]+(b[1]-a[1])*e)*V.k;clamp();draw();if(p<1)fly=requestAnimationFrame(f)};f(s)}
 const zoomAt=(x,y,f)=>{cancelAnimationFrame(fly);const k=Math.min(7,Math.max(kmin,V.k*f));V.x=x-(x-V.x)*k/V.k;V.y=y-(y-V.y)*k/V.k;V.k=k;clamp();draw()};
-// the legend, top left: everyone who can be seen, or speaks, in this scene
+// the legend, top left: only the people who can be seen in the picture right now
 let legBox=[0,0,0,0],legOpen=null;try{legOpen=JSON.parse(localStorage.getItem('me-leg'))}catch{}
 const legShown=()=>legOpen??W>=600;
-function legend(v){const seen=p=>{if(!p)return false;const x=p[0]*v.k+v.x,y=p[1]*v.k+v.y;return x>-18&&x<W+18&&y>-18&&y<H+18},says=new Set(TALK[saga][beat].map(l=>speaker(l[0]))),m=new Map();
- for(const k in CREW[saga]){const t=trips[saga][k][beat],w=where(k,1),h=pt(ST[saga][beat][1]);if(ONCE.includes(k)?!t:!w||!(t?.length>1||seen(where(k))||Math.hypot(w[0]-h[0],w[1]-h[1])<40||crew(saga,k,beat).some(m=>says.has(NAME[m]))))continue;for(const c of crew(saga,k,beat))if(!DW.includes(c)||k==='fi'||says.has(NAME[c]))m.set(NAME[c],pic(c,COL[c]))}
- for(const[c,n]of cast(saga,beat))if(!m.has(n))m.set(n,pic(c,GUEST[n][1]));
- $('legl').innerHTML=[...m].map(([n,i])=>`<li>${i}${n}</li>`).join('');$('legl').hidden=!legShown();$('legb').setAttribute('aria-expanded',legShown());const e=$('leg');legBox=[0,0,e.offsetLeft+e.offsetWidth+6,e.offsetTop+e.offsetHeight+6]}
+function legend(v){const seen=p=>{if(!p)return false;const x=p[0]*v.k+v.x,y=p[1]*v.k+v.y;return x>-4&&x<W+4&&y>-4&&y<H+4},m=new Map();
+ for(const k in CREW[saga]){const w=where(k);if(!leg?.ks.includes(k)&&!seen(w)&&!(k==='go'&&lost('gollum')&&seen(LOST)))continue;for(const c of k==='go'?crew(saga,k,beat):onMap(saga,k,beat))if((!DW.includes(c)||k==='fi'||saying(NAME[c])))m.set(NAME[c],pic(c,COL[c]))}
+ for(const[c,n,w]of cast(saga,beat))if(!m.has(n)&&saying(n)&&seen(pt(w)))m.set(n,pic(c,GUEST[n][1]));
+ const L=[...m].map(([n,i])=>`<li>${i}${n}</li>`).join('');if($('legl').dataset.k!==L){$('legl').innerHTML=L;$('legl').dataset.k=L}$('legl').hidden=!legShown();$('legb').setAttribute('aria-expanded',legShown());const e=$('leg');legBox=[0,0,e.offsetLeft+e.offsetWidth+6,e.offsetTop+e.offsetHeight+6]}
 $('legb').onclick=()=>{legOpen=!legShown();try{localStorage.setItem('me-leg',JSON.stringify(legOpen))}catch{}legend(aim);draw()};
 const whole=()=>flyTo(fit(FULL,14,2));
 let first=true;const size=()=>{const c=[(W/2-V.x)/V.k,(H/2-V.y)/V.k];W=stage.clientWidth||1;H=stage.clientHeight||1;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const f=fit(FULL,14,2);kmin=f.k*.75;if(first){Object.assign(V,f);first=false}else{V.x=W/2-c[0]*V.k;V.y=H/2-c[1]*V.k;clamp()}aim={...V};draw()};
