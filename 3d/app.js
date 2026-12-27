@@ -1,6 +1,6 @@
 // Playback, camera and page. Story data is in story.js, the model in world.js.
 let saga='lotr',beat=0,talk=-1,prog=1,leg=null,PR={},STEPS=[],playing=false,speed=1,sel=null,follow=true,talkT=0,timer=0,W=1,H=1,anim=null;
-const pg=k=>PR[k]??1,ON={go:true,say:true,cr:true},over=$('over');
+const pg=k=>PR[k]??1,ON={go:true,say:true,cr:true,ic:true},over=$('over');
 $('faces').innerHTML='<clipPath id="disc"><circle r="11.6"/></clipPath><clipPath id="tile"><rect x="-11.6" y="-11.6" width="23.2" height="23.2" rx="3"/></clipPath>'+Object.entries(FACE).map(([k,d])=>`<symbol id="f-${k}" viewBox="-12 -12 24 24"><g clip-path="url(#${VILLAIN.has(k)?'tile':'disc'})">${d}</g></symbol>`).join('');
 const film=()=>FILMS[ST[saga][beat][0]];
 
@@ -31,15 +31,16 @@ const drop=(map,k)=>{const t=map.get(k);if(!t)return;if(t.o)scene.remove(t.o);if
 const SHARE=new Set(['sled','boat','ship','swan','uruks','ent','flock']),ALT={flock:13,black:5.4,fellbeast:3,sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,swan:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
 const chaserAt=()=>{const g=prog<.8?.13:.13*(1-(prog-.8)/.2);return cut(trips.hobbit.co[1],Math.max(0,along(prog,'co')-g)).at(-1)};
 const AFLOAT=()=>Math.min(S,1.15); // boats never grow wider than the river
-let S=1,floor=null; // floor: the underground stage, when there is one
-function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32,44)*(cam0.d>900?.8:1);S=(px+5)/(9.4*ppu());roadW.value=clip(S*.62,.3,5);
+let S=1,C=1,floor=null; // S: size of the people, larger when their icons are hidden; C: size of creatures and armies // floor: the underground stage, when there is one
+function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32,44)*(cam0.d>900?.8:1);S=C=(px+5)/(9.4*ppu());if(!ON.ic)S*=1.5;const GAP=ON.ic?9.4:7.7,ROW=ON.ic?15.5:10.6;roadW.value=clip(S*.62,.3,5);
  const L=[];const fl=leg?fleet(27*S,k=>pg(k)):null;for(const k in PARTY[saga]){const at=where(k);if(!at)continue;const ride=moving(k)||trips[saga][k][beat]?.length>1&&pg(k)>0&&pg(k)<1&&!halted(k)&&!(saga==='lotr'&&beat===13&&talk>0&&!leg)?pick(RIDE[saga][beat][k],k):null;let mem=onMap(saga,k,beat);
   for(const m of mem){let p=at,lag=false;const b=fl?.boats.find(b=>b.crew.some(q=>q[0]===k&&q[1]===m));if(b){L.push({key:k+':'+m,m,k,at:b.at,ride:null,boat:b.afloat?b:null,bad:VILLAIN.has(m)});continue}if(m==='co'&&chasing()){p=chaserAt();lag=true}L.push({key:k+':'+m,m,k,at:p,ride:lag?null:mount(m,ride,k),lag,bad:VILLAIN.has(m)})}}
  for(const[m,n,w]of cast(saga,beat))if(saying(n))L.push({key:'guest:'+n,m,at:pt(w),bad:VILLAIN.has(m),c:GUEST[n][1],guest:n});
  const cl=[];for(const t of L){const c=!t.lag&&cl.find(c=>!c.lag&&(c.boat||null)===(t.boat||null)&&Math.hypot(c.at[0]-t.at[0],c.at[1]-t.at[1])<24*S);if(c)c.t.push(t);else cl.push({at:t.at,t:[t],lag:t.lag,boat:t.boat})}
  const seen=new Set,used=new Set;
- for(const c of cl){let row=0;const act=floor?.act&&!c.boat&&Math.hypot(c.at[0]-floor.x,c.at[1]-floor.z)<20?floor.act:null,out=act?25*floor.s+(W<600?15:9)*S:0,most=W<600?4:act?9:6; // while there is a fight in an underground hall, everyone steps down in front of it so that it can be seen
-  for(const bad of[false,true]){const T=seated(c.t.filter(t=>t.bad===bad&&!(act==='hallbalrog'&&t.m==='ga')),t=>t.ride);for(let i=0;i<T.length;i+=most){const R=T.slice(i,i+most),gap=(R.some(t=>t.ride&&!SHARE.has(t.ride))?1.32:1)*9.4*S;R.forEach((t,j)=>{t.x=(j-(R.length-1)/2)*gap;t.z=out+row*15.5*S;t.seat=0});R.forEach((t,j)=>{const u=R[j+1];if(t.ride?.endsWith('+')&&!t.seat&&u?.ride===t.ride){t.x=u.x=(t.x+u.x)/2;const front=u.m==='pi'?-1:1;t.seat=front;u.seat=-front;t.side=-1;u.side=1}});c.w=Math.max(c.w||0,R.length*gap/2);row++}}c.rows=row;if(act==='hallbalrog')for(const t of c.t)if(t.m==='ga'){t.x=-13*floor.s;t.z=0} // Gandalf stays to face the Balrog
+ for(const c of cl){let row=0;if(!ON.ic&&!c.boat&&!c.t.some(t=>t.ride))c.t.sort((a,b)=>topOf(b.m)-topOf(a.m)); // without icons the tall ones stand at the back
+  const act=floor?.act&&!c.boat&&Math.hypot(c.at[0]-floor.x,c.at[1]-floor.z)<20?floor.act:null,out=act?25*floor.s+(W<600?15:9)*S:0,most=W<600?4:act?9:6; // while there is a fight in an underground hall, everyone steps down in front of it so that it can be seen
+  for(const bad of[false,true]){const T=seated(c.t.filter(t=>t.bad===bad&&!(act==='hallbalrog'&&t.m==='ga')),t=>t.ride);for(let i=0;i<T.length;i+=most){const R=T.slice(i,i+most),gap=(R.some(t=>t.ride&&!SHARE.has(t.ride))?1.32:1)*GAP*S;R.forEach((t,j)=>{t.x=(j-(R.length-1)/2)*gap;t.z=out+row*ROW*S;t.seat=0});R.forEach((t,j)=>{const u=R[j+1];if(t.ride?.endsWith('+')&&!t.seat&&u?.ride===t.ride){t.x=u.x=(t.x+u.x)/2;const front=u.m==='pi'?-1:1;t.seat=front;u.seat=-front;t.side=-1;u.side=1}});c.w=Math.max(c.w||0,R.length*gap/2);row++}}c.rows=row;if(act==='hallbalrog')for(const t of c.t)if(t.m==='ga'){t.x=-13*floor.s;t.z=0} // Gandalf stays to face the Balrog
   if(c.boat){const m=Math.hypot(...c.boat.dir)||1,n=c.t.length;c.t.forEach((t,j)=>{const d=((n-1)/2-j)*(n>3?14/n:5)*AFLOAT();t.sit=[c.boat.dir[0]/m*d,c.boat.dir[1]/m*d];t.nth=j-(n-1)/2});
    const key='boat:'+c.boat.i;let b=EXTRA.get(key);if(!b){b={o:beast('boat')};scene.add(b.o);EXTRA.set(key,b)}b.live=frameN;b.o.position.set(c.at[0],ground(...c.at)+.3,c.at[1]);b.o.scale.setScalar(AFLOAT());b.o.rotation.y=Math.atan2(...c.boat.dir)}}
  for(const c of cl)for(const t of c.t){let o=TOK.get(t.key);const wx=t.sit?t.sit[0]:c.at[0]+r[0]*t.x+f[0]*t.z-t.at[0],wz=t.sit?t.sit[1]:c.at[1]+r[1]*t.x+f[1]*t.z-t.at[1];
@@ -49,13 +50,14 @@ function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32
   if(t.sit){y=ground(...c.at)+.9*AFLOAT();to=Math.atan2(...c.boat.dir)}
   let da=((to-o.face+Math.PI*3)%(Math.PI*2))-Math.PI;o.face+=da*(calm.matches?1:Math.min(1,dt*6));
   const want=t.ride&&t.m!=='smaug'?t.ride.replace('+',''):null,own=want&&!SHARE.has(want)&&!(t.seat<0)?want:null;if(o.rk!==own){if(o.ride)scene.remove(o.ride);o.ride=own?beast(own,{ridden:1,gallop:1}):null;if(o.ride)scene.add(o.ride);o.rk=own}
-  let up=want?ALT[want]*S:0;if(want==='eagle')y+=(10+24*Math.sin(Math.PI*prog))*S;if(t.m==='smaug')y+=15*S;
-  const hop=go&&!t.ride&&!t.sit&&!calm.matches?Math.abs(Math.sin(clock*7+t.x))*.8*S:0,pop=calm.matches?1:clip((performance.now()-o.born)/350),s=(t.sit?AFLOAT()*.8:S)*pop;
+  const mt=want&&(own||t.seat)&&!SHARE.has(want)?1.3:1,sm=mt>1?.8:1;if(o.o.userData.base)o.o.userData.base.visible=!want&&!t.sit; // riders sit without their stand, on a mount large enough to be seen
+  let up=want?ALT[want]*S*mt*(mt>1?.94:1):0;if(want==='eagle')y+=(10+24*Math.sin(Math.PI*prog))*S;if(t.m==='smaug')y+=15*S;
+  const hop=calm.matches||t.ride||t.sit?0:go?Math.abs(Math.sin(clock*7+t.x))*.8*S:o.on&&!ON.ic?Math.abs(Math.sin(clock*4.5))*.7*S:0,pop=calm.matches?1:clip((performance.now()-o.born)/350),s=(t.sit?AFLOAT()*.8:S)*pop;
   if(want&&SHARE.has(want)&&!used.has(t.k)&&!(cl.some(q=>q===c&&[...used].some(u=>q.t.some(v=>v.k===u))))){used.add(t.k);const key='share:'+want;let b=EXTRA.get(key);if(!b){b={o:want==='uruks'?host('uruk',0,{na:12,flags:false}):beast(want,{ridden:1})};scene.add(b.o);EXTRA.set(key,b)}b.live=frameN;const n=c.t.length;b.o.position.set(c.at[0],ground(...c.at),c.at[1]);b.o.scale.setScalar(S*(want==='uruks'?.95:want==='ent'?1:Math.max(1.1,n*.36)));b.o.rotation.y=o.face-(want==='uruks'?Math.PI/2:0)}
-  {const d=(t.seat||0)*1.9*S;o.o.position.set(x+Math.sin(o.face)*d,y+up+hop,z+Math.cos(o.face)*d)}o.o.scale.setScalar(s*(t.m==='smaug'?1.15:1));o.o.rotation.y=o.face;o.o.userData.tick?.(clock);if(o.ride){o.ride.position.set(x,y,z);o.ride.scale.setScalar(s);o.ride.rotation.y=o.face;o.ride.userData.tick?.(clock)}
-  const top=(t.m==='smaug'?26:t.m==='treebeard'?33:(LOOK[t.m]?.h||9)+(LOOK[t.m]?.hat?3.4:.8))*S,q=project(x,y+up+top,z);o.px=px;o.sx=q[0]+(t.seat?t.side*px*.53:0); // two on one horse: faces side by side
-  o.sy=q[1]-px/2-1;if(t.sit){const h=project(c.at[0],ground(...c.at)+10*AFLOAT(),c.at[1]);o.sx=h[0]+t.nth*(px+3);o.sy=h[1]-px*.75}o.ok=q[2];o.m=t.m;o.name=NAME[t.m]||t.guest;o.k=t.k;o.guest=t.guest;o.c=c;o.foot=project(x,y,z)[1]}
- for(const k of[...TOK.keys()])if(!seen.has(k))drop(TOK,k);easeApart();
+  {const d=(t.seat||0)*2*S*mt;o.o.position.set(x+Math.sin(o.face)*d,y+up+hop,z+Math.cos(o.face)*d)}o.o.scale.setScalar(s*(t.m==='smaug'?1.15:sm));o.o.rotation.y=o.face;o.o.userData.tick?.(clock);if(o.ride){o.ride.position.set(x,y,z);o.ride.scale.setScalar(s*mt);o.ride.rotation.y=o.face;o.ride.userData.tick?.(clock)}
+  const top=(t.m==='smaug'?26:t.m==='treebeard'?33:topOf(t.m)*sm)*S,q=project(x,y+up+top,z);o.px=px;o.sx=q[0]+(t.seat?t.side*px*.53:0); // two on one horse: faces side by side
+  o.sy=q[1]-px/2-1;if(!ON.ic){o.px=5.4*S*ppu();o.sx=q[0];o.sy=q[1]+o.px/2}else if(t.sit){const h=project(c.at[0],ground(...c.at)+10*AFLOAT(),c.at[1]);o.sx=h[0]+t.nth*(px+3);o.sy=h[1]-px*.75}o.ok=q[2];o.m=t.m;o.name=NAME[t.m]||t.guest;o.k=t.k;o.guest=t.guest;o.c=c;o.foot=project(x,y,z)[1];o.fy=y}
+ for(const k of[...TOK.keys()])if(!seen.has(k))drop(TOK,k);if(ON.ic)easeApart();
  // an army files out behind its leader
  if(leg&&ON.cr)for(const k of leg.ks){const b=pick(ESCORT[saga][beat]?.[k],k);if(!b)continue;const q=trips[saga][k][beat],len=span(q),hs=S*(W<600?.75:.95),need=34*hs,far=along(prog,k)*len;if(far<need*.35)continue;let e=EXTRA.get('army:'+k);if(!e){e={o:creature(b,{march:1})};scene.add(e.o);EXTRA.set('army:'+k,e)}e.live=frameN;const p=Math.max(0,(far-need)/len),a=cut(q,p).at(-1),d=cut(q,Math.min(1,p+.02)).at(-1);e.o.position.set(a[0],ground(...a),a[1]);e.o.rotation.y=Math.atan2(-(d[1]-a[1]),d[0]-a[0]);e.o.scale.setScalar(hs*Math.min(1,far/need))}
  for(const[k,e]of EXTRA)if(e.live!==frameN){scene.remove(e.o);EXTRA.delete(k)}else e.o.userData.tick?.(clock);return cl}
@@ -66,7 +68,9 @@ function easeApart(){const L=[...TOK.values()].filter(t=>t.ok),d0=L.map(t=>[t.sx
 // Nothing hides the characters: the whole scene is drawn, and then the people, their mounts and the creatures once more on top of hills, walls, trees and paths
 const raise=o=>{if(!o||o.userData.raised)return;o.userData.raised=true;o.traverse(q=>q.layers.enable(1))};
 scene.traverse(o=>{if(o.isLight)o.layers.enable(1)});
-function draw(){for(const t of TOK.values()){raise(t.o);raise(t.ride)}for(const e of EXTRA.values())raise(e.o);for(const[k,b]of BEASTIES)if(!/^(hall|giant|dam)/.test(k))raise(b.o);
+// a gold ring on the ground marks whoever is talking
+const SPOT=mesh([['cyl','#ffd75e',0,.12,0,8.6,.3,8.6]],glow);scene.add(SPOT);
+function draw(){const T=leg?null:[...TOK.values()].find(t=>t.on&&t.ok);SPOT.visible=!!T;if(T){SPOT.position.set(T.o.position.x,T.fy,T.o.position.z);SPOT.scale.set(S,S,S);raise(SPOT)}for(const t of TOK.values()){raise(t.o);raise(t.ride)}for(const e of EXTRA.values())raise(e.o);for(const[k,b]of BEASTIES)if(!/^(hall|giant|dam)/.test(k))raise(b.o);
  gl.render(scene,cam);gl.autoClear=false;gl.shadowMap.autoUpdate=false;gl.clearDepth();cam.layers.set(1);gl.render(scene,cam);cam.layers.set(0);gl.autoClear=true;gl.shadowMap.autoUpdate=true}
 
 /* ---------- creatures and battles ---------- */
@@ -77,7 +81,7 @@ function lair(w,cl,yaw,s){const[k,,side,at]=w,fixed=Array.isArray(at),base=fixed
  const r=right(yaw),f=near2(yaw),c=cl?.find(c=>Math.hypot(c.at[0]-base[0],c.at[1]-base[1])<24*s),half=c?.w||9*s,wide=HOST[k]?22:SOLO.has(k)?16:13;if(!side){const d=(HOST[k]?20:k.startsWith('hall')?-17.6:17)*s+(c?(c.rows-1)*15.5*s:0);return[base[0]+f[0]*d,base[1]+f[1]*d]}const d=side*(half+wide*s*(W<600?.75:1));return[base[0]+r[0]*d,base[1]+r[1]*d]}
 function creatures(cl){const L=ON.cr?(WILD[saga][beat]||[]).filter(awake):[],live=new Set,giants=[];floor=null;
  L.forEach(w=>{const k=w[0];if([...TOK.values()].some(t=>t.rk===k&&k!=='warg')||(k==='smaug'&&[...TOK.values()].some(t=>t.m==='smaug'&&t.k)))return;const key=k+'/'+w[3]+'/'+w[2]+saga+beat;live.add(key);let b=BEASTIES.get(key);if(!b){b={o:creature(k),born:performance.now()};scene.add(b.o);BEASTIES.set(key,b)}
-  const big=HOST[k]||k.startsWith('hall'),sz=S*(big?(W<600&&HOST[k]?.62:.88):1),at=lair(w,cl,cam0.yaw,S),u=calm.matches?1:clip((performance.now()-b.born)/450),pop=1+2.2*(u-1)**3+1.2*(u-1)**2;if(!at)return;const s=(k==='giant'?1.3:sz)*Math.max(.01,pop),o=b.o;let y=ground(...at);
+  const big=HOST[k]||k.startsWith('hall'),sz=C*(big?(W<600&&HOST[k]?.62:.88):1),at=lair(w,cl,cam0.yaw,k.startsWith('hall')?C:S),u=calm.matches?1:clip((performance.now()-b.born)/450),pop=1+2.2*(u-1)**3+1.2*(u-1)**2;if(!at)return;const s=(k==='giant'?1.3:sz)*Math.max(.01,pop),o=b.o;let y=ground(...at);
   if(k.startsWith('hall')){const a=right(cam0.yaw);for(const q of[-24,-12,12,24])for(const e of[-10,4,18])y=Math.max(y,ground(at[0]+a[0]*q*sz+Math.sin(cam0.yaw)*e*sz,at[1]+a[1]*q*sz+Math.cos(cam0.yaw)*e*sz));y+=1.5;floor={x:at[0],z:at[1],s:sz,y:y+.2,act:k!=='hall'&&k}}
   o.position.set(at[0],y,at[1]);o.scale.setScalar(s);o.rotation.y=cam0.yaw+(big||['trolls','nazgul','crows','spider','giant'].includes(k)?0:w[2]?-w[2]*1.05:.5);o.userData.tick?.(clock);
   if(k==='giant'){o.rotation.y=0;giants.push(b)}
@@ -99,10 +103,10 @@ const measure=()=>PL.forEach(p=>{p.e.style.display='';p.w=p.e.offsetWidth;p.h=p.
 const BB=new Map(),bub=(cls,html,style='')=>{const key=cls+html;let b=BB.get(key);if(!b){const e=document.createElement('div');e.className='bub '+cls;e.style.cssText=style;e.innerHTML=html;over.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}b.live=frameN;return b};
 const inside2=t=>t.ok&&t.sx>-10&&t.sx<W+10&&t.foot>20&&t.sy<H-dockH+10;
 let frameN=0,focus='hobbiton';
-function words(){const hit=(a,L)=>L.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),taken=[[W-66,0,W,300],[0,0,W<600?W-66:440,topH],[0,H-dockH,W,H]],faces=[];
- for(const t of TOK.values()){const h=t.px,on=!leg&&TALK[saga][beat][talk]&&speaker(TALK[saga][beat][talk][0])===t.name;t.e.style.display=t.ok&&t.foot>topH*.8?'':'none';t.e.style.width=t.e.style.height=h+'px';t.e.style.transform=`translate(${t.sx-h/2}px,${t.sy-h/2}px)`;t.e.classList.toggle('on',on);t.e.style.zIndex=on?3:2;t.on=on;faces.push([t.sx-h/2,t.sy-h/2,t.sx+h/2,Math.max(t.sy+h/2,t.foot)])}
+function words(){const hit=(a,L)=>L.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]),taken=[[W-66,0,W,336],[0,0,W<600?W-66:440,topH],[0,H-dockH,W,H]],faces=[];
+ for(const t of TOK.values()){const h=t.px,on=!leg&&TALK[saga][beat][talk]&&speaker(TALK[saga][beat][talk][0])===t.name;t.e.style.display=ON.ic&&t.ok&&t.foot>topH*.8?'':'none';t.e.style.width=t.e.style.height=h+'px';t.e.style.transform=`translate(${t.sx-h/2}px,${t.sy-h/2}px)`;t.e.classList.toggle('on',on);t.e.style.zIndex=on?3:2;t.on=on;faces.push([t.sx-h/2,t.sy-h/2,t.sx+h/2,Math.max(t.sy+h/2,t.foot)])}
  if(floor?.act){const r=right(cam0.yaw),P=[-1,1].flatMap(n=>[0,13].map(h=>{const u=(floor.act==='hallbalrog'?8+n*9:n*21)*floor.s;return project(floor.x+r[0]*u,floor.y+h*floor.s,floor.z+r[1]*u)}));taken.push([Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))])} // keep words off a fight in a hall
- const place=(b,x,y,low)=>{let L=clip(x-b.w/2,8,W-b.w-8),T=y-b.h-10,under=false;if(T<308&&L+b.w>W-70)L=Math.max(8,W-70-b.w);const all=[...taken,...faces],ok=(l,t)=>t>4&&t+b.h<H-dockH-4&&!hit([l,t,l+b.w,t+b.h],all); // above the speaker, or slid sideways or up a little, or else below the group
+ const place=(b,x,y,low)=>{let L=clip(x-b.w/2,8,W-b.w-8),T=y-b.h-10,under=false;if(T<344&&L+b.w>W-70)L=Math.max(8,W-70-b.w);const all=[...taken,...faces],ok=(l,t)=>t>4&&t+b.h<H-dockH-4&&!hit([l,t,l+b.w,t+b.h],all); // above the speaker, or slid sideways or up a little, or else below the group
   find:{for(const up of[0,14,30,48])for(const s of[0,-.3,.3,-.42,.42]){const l=clip(x-b.w/2+s*b.w,8,W-b.w-8);if(ok(l,T-up)){L=l;T-=up;break find}}
    under=true;for(const dn of[12,28,44])for(const s of[0,-.3,.3]){const l=clip(x-b.w/2+s*b.w,8,W-b.w-8);if(ok(l,low+dn)){L=l;T=low+dn;break find}}
    // still nothing: the spot that covers least, preferring to stay near the speaker
@@ -147,20 +151,22 @@ function chrome(){const S0=ST[saga],b=S0[beat];for(const s of['hobbit','lotr'])$
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').toLowerCase();
 function drawer(){const D=$('drawer'),v=$('q')?.value||'',top=D.scrollTop;D.innerHTML=`<div class="head"><h2>Scenes and places</h2><button id="shut" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><input id="q" type="text" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><div id="hits"></div>
  ${Object.entries(FILMS).filter(f=>f[1][2]===saga).map(([k,f])=>`<h3>${f[0]}, ${f[1]}</h3>${ST[saga].map((x,i)=>x[0]===k?`<button class="row" data-i="${i}" aria-current="${i===beat&&!sel}"><span>${x[2]}</span><small>${P[x[1]][0]}</small></button>`:'').join('')}`).join('')}
- <h3>Options</h3>${[['follow','Move the camera with the story',follow],['go','Journey bubbles',ON.go],['say','Speech bubbles',ON.say],['cr','Creatures and battles',ON.cr]].map(([k,n,c])=>`<label class="check"><input type="checkbox" id="on-${k}" ${c?'checked':''}>${n}</label>`).join('')}
+ <h3>Options</h3>${[['follow','Move the camera with the story',follow],['go','Journey bubbles',ON.go],['say','Speech bubbles',ON.say],['cr','Creatures and battles',ON.cr],['ic','Icons above the characters',ON.ic]].map(([k,n,c])=>`<label class="check"><input type="checkbox" id="on-${k}" ${c?'checked':''}>${n}</label>`).join('')}
  <h3>Moving around</h3><p>Drag to move. Pinch or scroll to zoom. Turn and tilt with two fingers, the right mouse button, or Shift and drag.</p><p class="soft">Unofficial fan map. It follows the films, not the books; heights, distances and routes are approximate. Conversations mix famous lines, quoted from memory, with lines written for this map.</p>`;
  $('q').value=v;$('q').oninput=find;find();D.scrollTop=top}
 const find=()=>{const v=fold($('q').value.trim()),m=v?Object.entries(P).filter(([,p])=>fold(p[0]).includes(v)):[];$('hits').innerHTML=!v?'':m.length?m.map(([k,p])=>`<button class="row" data-k="${k}"><span>${p[0]}</span></button>`).join(''):'<p>No place by that name.</p>'};
 const shut=()=>{$('drawer').hidden=true;$('more').setAttribute('aria-expanded',false);$('more').focus({preventScroll:true})};
 $('more').onclick=()=>{$('drawer').hidden=false;$('more').setAttribute('aria-expanded',true);drawer();$('shut').focus()};
 $('drawer').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shut')return shut();if(b.dataset.i){stop();show(+b.dataset.i);if(W<820)shut()}if(b.dataset.k){openPlace(b.dataset.k);if(W<820)shut()}};
-$('drawer').onchange=e=>{const k=e.target.id.slice(3);if(k==='follow'){follow=e.target.checked;if(follow){held=true;const i=STEPS.findIndex(s=>s.say===talk);if(!leg&&i>=0)closeUp(talk)}}else if(k in ON)ON[k]=e.target.checked};
+$('drawer').onchange=e=>{const k=e.target.id.slice(3);if(k==='follow'){follow=e.target.checked;if(follow){held=true;const i=STEPS.findIndex(s=>s.say===talk);if(!leg&&i>=0)closeUp(talk)}}else if(k==='ic')icons(e.target.checked);else if(k in ON)ON[k]=e.target.checked};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)shut()});
 function openPlace(id){stop();clearTimeout(talkT);sel=id;const far=['doom','gundabad','baraddur','erebor','caradhras','isengard','minas'].includes(id);aim=limit({x:P[id][1],z:P[id][2]-(far?18:9),d:(W<600?200:175)*(far?1.35:1),yaw:aim.yaw,el:.6});chrome()}
 $('s-hobbit').onclick=()=>{stop();setSaga('hobbit')};$('s-lotr').onclick=()=>{stop();setSaga('lotr')};$('prev').onclick=()=>{stop();show(beat-1)};$('next').onclick=()=>{stop();show(beat+1)};
 $('go').onclick=()=>{if(playing)return stop();playing=true;const last=STEPS.length-1,done=!leg&&talk===TALK[saga][beat].length-1;sel||!done?(sel=null,chrome(),step(leg?STEPS.indexOf(leg):Math.max(0,STEPS.findIndex(s=>s.say===Math.max(0,talk))),true)):show(beat>=ST[saga].length-1?0:beat+1)};
 $('scrub').oninput=e=>{const i=+e.target.value;stop();show(i,{jump:1})};
 const SPEEDS=[1,1.5,2,.5],setSpeed=v=>{speed=SPEEDS.includes(v)?v:1;$('speed').textContent=(speed===.5?'½':speed)+'×';$('speed').setAttribute('aria-label',`Speed ${speed} times. Change speed`)};let sp=1;try{sp=+localStorage.getItem('me3d-speed')||1}catch{}setSpeed(sp);$('speed').onclick=()=>{setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%4]);try{localStorage.setItem('me3d-speed',speed)}catch{}};
+// the round icons above the figures can be hidden; the figures then stand a little larger
+const icons=v=>{ON.ic=v;$('ic').setAttribute('aria-pressed',v);$('ic').classList.toggle('off',!v);if($('on-ic'))$('on-ic').checked=v;try{localStorage.setItem('me3d-icons',v?1:0)}catch{}};let ic0=true;try{ic0=localStorage.getItem('me3d-icons')!=='0'}catch{}icons(ic0);$('ic').onclick=()=>icons(!ON.ic);
 const zoom=f=>{aim.d*=f;limit(aim);held=true},spin=a=>{turn+=a;aim.yaw+=a};
 $('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(1.43);$('left').onclick=()=>spin(-Math.PI/6);$('right').onclick=()=>spin(Math.PI/6);$('tilt').onclick=()=>{aim.el=aim.el>1.1?.42:aim.el>.6?1.3:.8;held=true};$('all').onclick=()=>{turn=0;whole();held=true};
 
