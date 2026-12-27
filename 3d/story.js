@@ -698,6 +698,8 @@ for(let i=G.length;i--;)if(G[i].t==='m'&&Math.hypot(G[i].x-P.erebor[1],G[i].y-P.
 G.sort((a,b)=>a.y-b.y);
 const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=null;trips[s][k]=ST[s].map(b=>{const w=b[4][k];if(!w)return null;const at=last&&!ONCE.includes(k)&&!ONLY[k]?[last]:[],q=smooth(at.concat(w.map(pt)));q.stop=n=>span(q.slice(0,(n-1+at.length)*10+1))/span(q);last=q.at(-1);return q})}}
 // stopped part way at a named place: they get off their horses
+// someone who stops half-way, in the open, has left the others behind: they do not step back into a group that is still near
+const outside=(k,p)=>!!k&&p>0&&p<1&&!!trips[saga][k]?.[beat]&&!ST[saga][beat][4][k].some((w,n)=>typeof w==='string'&&Math.abs(trips[saga][k][beat].stop(n+1)-p)<.01);
 const halted=k=>ST[saga][beat][4][k].some((w,n)=>typeof w==='string'&&Math.abs(trips[saga][k][beat].stop(n+1)-pg(k))<.01);
 const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+=Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0),g=L*t,i=Math.max(1,d.findIndex(v=>v>=g)),f=(g-d[i-1])/((d[i]-d[i-1])||1),a=q[i-1],b=q[i];return[...q.slice(0,i),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]]};
 const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,0);
