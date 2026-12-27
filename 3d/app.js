@@ -64,16 +64,16 @@ function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32
   if(t.sit){y=ground(...c.at)+.9*AFLOAT();to=Math.atan2(...c.boat.dir)}
   let da=((to-o.face+Math.PI*3)%(Math.PI*2))-Math.PI;o.face+=da*(calm.matches?1:Math.min(1,dt*6));
   const want=t.ride&&t.m!=='smaug'?t.ride.replace('+',''):null,own=want&&!SHARE.has(want)&&!(t.seat<0)?want:null;if(o.rk!==own){if(o.ride)scene.remove(o.ride);o.ride=own?beast(own,{ridden:1,gallop:1}):null;if(o.ride)scene.add(o.ride);o.rk=own}
-  const mt=want&&(own||t.seat)&&!SHARE.has(want)?1.3:1,sm=mt>1?.8:ON.ic?.88:1,seen3=ON.pg||t.m==='smaug'||t.m==='treebeard';o.o.visible=seen3;if(o.o.userData.base)o.o.userData.base.visible=!want&&!t.sit; // riders sit without their stand, on a mount large enough to be seen
+  const mt=want&&(own||t.seat)&&!SHARE.has(want)?want==='pony'?1.06:1.3:1,sm=mt>1?.8:ON.ic?.88:1,seen3=ON.pg||t.m==='smaug'||t.m==='treebeard';o.o.visible=seen3;if(o.o.userData.base)o.o.userData.base.visible=!want&&!t.sit; // riders sit without their stand, on a mount large enough to be seen
   let up=want?ALT[want]*S*mt*(mt>1?.94:1):0;if(want==='eagle')y+=(10+24*Math.sin(Math.PI*prog))*S;if(t.m==='smaug')y+=15*S;
   const hop=calm.matches||t.ride||t.sit?0:go?Math.abs(Math.sin(clock*7+t.x))*.8*S:o.on&&!ON.ic?Math.abs(Math.sin(clock*4.5))*.7*S:0,pop=calm.matches?1:clip((performance.now()-o.born)/350),s=(t.sit?AFLOAT()*.8:S)*pop;
-  if(want&&SHARE.has(want)&&!used.has(t.k)&&!(cl.some(q=>q===c&&[...used].some(u=>q.t.some(v=>v.k===u))))){used.add(t.k);const key='share:'+want;let b=EXTRA.get(key);if(!b){b={o:want==='uruks'?host('uruk',0,{na:12,flags:false}):beast(want,{ridden:1})};scene.add(b.o);EXTRA.set(key,b)}b.live=frameN;const n=c.t.filter(v=>v.ride===t.ride).length;b.o.position.set(c.at[0],ground(...c.at),c.at[1]);b.o.scale.setScalar(S*(want==='uruks'?.95:want==='ent'?1:Math.max(1.1,n*.36)));b.o.rotation.y=o.face-(want==='uruks'?Math.PI/2:0)}
-  {const d=(t.seat||0)*2*S*mt;o.o.position.set(x+Math.sin(o.face)*d,y+up+hop,z+Math.cos(o.face)*d)}o.o.scale.setScalar(s*(t.m==='smaug'?1.15:sm));o.o.rotation.y=o.face;o.o.userData.tick?.(clock);if(o.ride){o.ride.position.set(x,y,z);o.ride.scale.setScalar(s*mt);o.ride.rotation.y=o.face;o.ride.userData.tick?.(clock)}
-  const top=!seen3?(want?2:0):(t.m==='smaug'?26:t.m==='treebeard'?33:topOf(t.m)*sm)*S,q=project(x,y+up+top,z);o.px=px;o.sx=q[0]+(t.seat?t.side*px*.53:0); // two on one horse: faces side by side
+  if(want&&SHARE.has(want)&&!used.has(t.k)&&!(cl.some(q=>q===c&&[...used].some(u=>q.t.some(v=>v.k===u))))){used.add(t.k);const key='share:'+want;let b=EXTRA.get(key);if(!b){b={o:want==='uruks'?host('uruk',0,{na:12,flags:false}):beast(want,{ridden:1})};scene.add(b.o);EXTRA.set(key,b)}b.live=frameN;const n=c.t.filter(v=>v.ride===t.ride).length;b.o.position.set(c.at[0],ground(...c.at),c.at[1]);b.o.scale.setScalar(S*(want==='uruks'?.95:want==='ent'?1:clip(n*.36,1.1,1.5)));b.o.rotation.y=o.face-(want==='uruks'?Math.PI/2:0)}
+  {const d=(t.seat||0)*2*S*mt;o.o.position.set(x+Math.sin(o.face)*d,y+up+hop,z+Math.cos(o.face)*d)}o.o.scale.setScalar(s*(t.m==='smaug'?1.9:t.m==='treebeard'?1:sm));o.o.rotation.y=o.face;o.o.userData.tick?.(clock);if(o.ride){o.ride.position.set(x,y,z);o.ride.scale.setScalar(s*mt);o.ride.rotation.y=o.face;o.ride.userData.tick?.(clock)}
+  const top=!seen3?(want?2:0):(t.m==='smaug'?34:t.m==='treebeard'?33:topOf(t.m)*sm)*S,q=project(x,y+up+top,z);o.px=px;o.sx=q[0]+(t.seat?t.side*px*.53:0); // two on one horse: faces side by side
   o.sy=q[1]-px/2-1;if(!ON.ic){o.px=5.4*S*ppu();o.sx=q[0];o.sy=q[1]+o.px/2}else if(t.sit){const h=project(c.at[0],ground(...c.at)+(ON.pg?10:4)*AFLOAT(),c.at[1]);o.sx=h[0]+t.nth*(px+3);o.sy=h[1]-px*.75}o.ok=q[2];o.m=t.m;o.name=NAME[t.m]||t.guest;o.k=t.k;o.go=t.go;o.guest=t.guest;o.c=c;o.foot=project(x,y,z)[1];o.fy=y}
  for(const k of[...TOK.keys()])if(!seen.has(k)){drop(TOK,k);SLOT.delete(k)}if(ON.ic){easeApart();const q=TOK.get('cb:crebain');if(q?.ok)for(let i=0;i<40&&[...TOK.values()].some(t=>t!==q&&t.ok&&Math.hypot(t.sx-q.sx,t.sy-q.sy)<t.px);i++)q.sy-=5} // the crows' icon flies above the others
  // an army files out behind its leader
- if(leg&&ON.cr)for(const k of leg.ks){const b=pick(ESCORT[saga][beat]?.[k],k);if(!b)continue;const q=trips[saga][k][beat],len=span(q),hs=S*(W<600?.75:.95),need=34*hs,far=along(prog,k)*len;if(far<need*.35)continue;let e=EXTRA.get('army:'+k);if(!e){e={o:creature(b,{march:1})};scene.add(e.o);EXTRA.set('army:'+k,e)}e.live=frameN;const p=Math.max(0,(far-need)/len),a=cut(q,p).at(-1),d=cut(q,Math.min(1,p+.02)).at(-1);e.o.position.set(a[0],ground(...a),a[1]);e.o.rotation.y=Math.atan2(-(d[1]-a[1]),d[0]-a[0]);e.o.scale.setScalar(hs*Math.min(1,far/need))}
+ if(leg&&ON.cr)for(const k of leg.ks){const b=pick(ESCORT[saga][beat]?.[k],k);if(!b)continue;const q=trips[saga][k][beat],len=span(q),hs=C*(HOST[b]?W<600?.8:1.08:(GROW[b]||1.25)*(W<600?.85:1)),need=34*hs,far=along(prog,k)*len;if(far<need*.35)continue;let e=EXTRA.get('army:'+k);if(!e){e={o:creature(b,{march:1})};scene.add(e.o);EXTRA.set('army:'+k,e)}e.live=frameN;const p=Math.max(0,(far-need)/len),a=cut(q,p).at(-1),d=cut(q,Math.min(1,p+.02)).at(-1);e.o.position.set(a[0],ground(...a),a[1]);e.o.rotation.y=Math.atan2(-(d[1]-a[1]),d[0]-a[0]);e.o.scale.setScalar(hs*Math.min(1,far/need))}
  for(const[k,e]of EXTRA)if(e.live!==frameN){scene.remove(e.o);EXTRA.delete(k)}else e.o.userData.tick?.(clock);return cl}
 
 // faces that would cover each other are eased apart on the screen
@@ -84,12 +84,12 @@ const raise=o=>{if(!o||o.userData.raised)return;o.userData.raised=true;o.travers
 scene.traverse(o=>{if(o.isLight)o.layers.enable(1)});
 // a gold ring on the ground marks whoever is talking
 const SPOT=mesh([['cyl','#ffd75e',0,.12,0,8.6,.3,8.6]],glow);scene.add(SPOT);
-function draw(){const T=leg?null:[...TOK.values()].find(t=>t.on&&t.ok);SPOT.visible=!!T&&T.o.visible;if(T){SPOT.position.set(T.o.position.x,T.fy,T.o.position.z);SPOT.scale.set(S,S,S);raise(SPOT)}for(const t of TOK.values()){raise(t.o);raise(t.ride)}for(const e of EXTRA.values())raise(e.o);for(const[k,b]of BEASTIES)if(!/^(hall|giant|dam)/.test(k))raise(b.o);
+function draw(){const T=leg?null:[...TOK.values()].find(t=>t.on&&t.ok);SPOT.visible=!!T&&T.o.visible&&T.m!=='smaug';if(T){SPOT.position.set(T.o.position.x,T.fy,T.o.position.z);SPOT.scale.set(S,S,S);raise(SPOT)}for(const t of TOK.values()){raise(t.o);raise(t.ride)}for(const e of EXTRA.values())raise(e.o);for(const[k,b]of BEASTIES)if(!/^(hall|giant|dam)/.test(k))raise(b.o);
  gl.render(scene,cam);gl.autoClear=false;gl.shadowMap.autoUpdate=false;gl.clearDepth();cam.layers.set(1);gl.render(scene,cam);cam.layers.set(0);gl.autoClear=true;gl.shadowMap.autoUpdate=true}
 
 /* ---------- creatures and battles ---------- */
 // how much larger than life next to the people
-const GROW={flock:1,crows:1,giant:1,ship:1.1,smaug:1.1,nazgul:1.5,rider:1.6,bear:1.6,trolls:1.4,warg:1.45,whitewarg:1.45,shelob:1.35};
+const GROW={flock:1,crows:1,giant:1,ship:1.1,smaug:2,eagle:1.65,worm:1.6,watcher:1.5,nazgul:1.5,rider:1.6,bear:1.6,trolls:1.4,warg:1.45,whitewarg:1.45,shelob:1.35};
 const BEASTIES=new Map(),rock=mesh([['ball','#8f8a7c',0,0,0,7,6,6.4]]);rock.visible=false;scene.add(rock);
 const cue=()=>leg?leg.cue:talk,awake=w=>{const n=cue();return n>=w[4][0]&&n<=w[4][1]&&(!w[6]||!!leg?.ks.includes(w[6]))};
 // where a creature stands: beside its place (side -1 or 1), or in front of it (0). Everything keeps clear of the row of figures
@@ -97,7 +97,7 @@ function lair(w,cl,yaw,s){const[k,,side,at]=w,fixed=Array.isArray(at),base=fixed
  const r=right(yaw),f=near2(yaw),c=cl?.find(c=>Math.hypot(c.at[0]-base[0],c.at[1]-base[1])<24*s),half=(side<0?c?.wl:c?.wr)||9*s,wide=HOST[k]?22:k==='nazgul'?22:SOLO.has(k)?16:13;if(!side){const d=(HOST[k]?20:k.startsWith('hall')?-17.6:k==='trolls'?22:17)*s+(c?(c.rows-1)*15.5*s:0);return[base[0]+f[0]*d,base[1]+f[1]*d]}const d=side*(half+wide*s*(W<600?.75:1));return[base[0]+r[0]*d,base[1]+r[1]*d]}
 function creatures(cl){const L=ON.cr?(WILD[saga][beat]||[]).filter(awake):[],live=new Set,giants=[];floor=null;
  L.forEach(w=>{const k=w[0];if([...TOK.values()].some(t=>t.rk===k&&k!=='warg')||(k==='smaug'&&[...TOK.values()].some(t=>t.m==='smaug'&&t.k)))return;const key=k+'/'+w[3]+'/'+w[2]+saga+beat;live.add(key);let b=BEASTIES.get(key);if(!b){b={o:creature(k),born:performance.now()};scene.add(b.o);BEASTIES.set(key,b)}
-  const big=HOST[k]||k.startsWith('hall'),sz=C*(big?(W<600&&HOST[k]?.68:.95):GROW[k]||1.25),at=lair(w,cl,cam0.yaw,k.startsWith('hall')?C:Math.max(S,C*1.2)),u=calm.matches?1:clip((performance.now()-b.born)/450),pop=1+2.2*(u-1)**3+1.2*(u-1)**2;if(!at)return;const s=(k==='giant'?1.3:sz)*Math.max(.01,pop),o=b.o;let y=ground(...at);
+  const big=HOST[k]||k.startsWith('hall'),sz=C*(big?(HOST[k]?W<600?.76:1.08:.95):GROW[k]||1.25),at=lair(w,cl,cam0.yaw,k.startsWith('hall')?C:Math.max(S,C*1.2)),u=calm.matches?1:clip((performance.now()-b.born)/450),pop=1+2.2*(u-1)**3+1.2*(u-1)**2;if(!at)return;const s=(k==='giant'?1.8:sz)*Math.max(.01,pop),o=b.o;let y=ground(...at);
   if(k.startsWith('hall')){const a=right(cam0.yaw);for(const q of[-24,-12,12,24])for(const e of[-10,4,18])y=Math.max(y,ground(at[0]+a[0]*q*sz+Math.sin(cam0.yaw)*e*sz,at[1]+a[1]*q*sz+Math.cos(cam0.yaw)*e*sz));y+=1.5;floor={x:at[0],z:at[1],s:sz,y:y+.2,act:k!=='hall'&&k}}
   o.position.set(at[0],y,at[1]);o.scale.setScalar(s);o.rotation.y=cam0.yaw+(big||['trolls','nazgul','crows','spider','giant'].includes(k)?0:w[2]?-w[2]*1.05:.5);o.userData.tick?.(clock);
   if(k==='giant'){o.rotation.y=0;giants.push(b)}
@@ -106,7 +106,7 @@ function creatures(cl){const L=ON.cr?(WILD[saga][beat]||[]).filter(awake):[],liv
  for(const[k,b]of BEASTIES)if(!live.has(k)){scene.remove(b.o);BEASTIES.delete(k)}
  // the stone giants hurl boulders at each other in turn
  rock.visible=giants.length===2;if(rock.visible){const t=calm.matches?.6:clock/2.6,n=Math.floor(t)%2,u=t%1,A=giants[n].o,B=giants[1-n].o,s=B.position.z>A.position.z?1:-1;A.rotation.y=s>0?.4:Math.PI-.4;B.rotation.y=s>0?Math.PI-.4:.4;A.userData.arm.rotation.x=u<.35?-ease(0,.35,u)*2.9:-2.9+ease(.35,.5,u)*3.4-ease(.6,1,u)*.5;B.rotation.x=0;B.rotation.z=u>.72?Math.sin((u-.72)*22)*.14*(1-u)*3:0;
-  const a=A.position,b=B.position,f=ease(.42,.74,u)*(u>.42?1:0);rock.position.set(lerp(a.x+9,b.x,f),lerp(a.y+44,b.y+22,f)+Math.sin(f*Math.PI)*22,lerp(a.z,b.z,f));rock.scale.setScalar(u>.74?Math.max(.01,1-(u-.74)*6):ease(0,.2,u));rock.rotation.set(t*7,t*5,0)}}
+  const a=A.position,b=B.position,f=ease(.42,.74,u)*(u>.42?1:0);rock.position.set(lerp(a.x+12,b.x,f),lerp(a.y+61,b.y+30,f)+Math.sin(f*Math.PI)*22,lerp(a.z,b.z,f));rock.scale.setScalar(u>.74?Math.max(.01,1-(u-.74)*6):ease(0,.2,u));rock.rotation.set(t*7,t*5,0)}}
 
 /* ---------- roads ---------- */
 const RD=new THREE.Group;scene.add(RD);let roads=[];
