@@ -56,7 +56,7 @@ function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32
 
 /* ---------- creatures and battles ---------- */
 const BEASTIES=new Map(),rock=mesh([['ball','#8f8a7c',0,0,0,7,6,6.4]]);rock.visible=false;scene.add(rock);
-const cue=()=>leg?leg.cue:talk,awake=w=>{const n=cue();return n>=w[4][0]&&n<=w[4][1]};
+const cue=()=>leg?leg.cue:talk,awake=w=>{const n=cue();return n>=w[4][0]&&n<=w[4][1]&&(!w[6]||!!leg?.ks.includes(w[6]))};
 // where a creature stands: beside its place (side -1 or 1), or in front of it (0). Everything keeps clear of the row of figures
 function lair(w,cl,yaw,s){const[k,,side,at]=w,fixed=Array.isArray(at),base=fixed?warp(at):trips[saga][at]?where(at):pt(at||ST[saga][beat][1]);if(!base)return null;if(fixed)return base;
  const r=right(yaw),f=near2(yaw),c=cl?.find(c=>Math.hypot(c.at[0]-base[0],c.at[1]-base[1])<24*s),half=c?.w||9*s,wide=HOST[k]?22:SOLO.has(k)?16:13;if(!side){const d=(HOST[k]?20:k.startsWith('hall')?-17.6:17)*s+(c?(c.rows-1)*13.5*s:0);return[base[0]+f[0]*d,base[1]+f[1]*d]}const d=side*(half+wide*s*(W<600?.75:1));return[base[0]+r[0]*d,base[1]+r[1]*d]}

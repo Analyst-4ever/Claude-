@@ -148,22 +148,22 @@ const along=p=>leg.from+(leg.to-leg.from)*p; // how far along the whole journey
 const goText=k=>(leg?.from&&ONWARD[saga][beat]?.[k])||GO[saga][beat][k];
 const moving=k=>!!leg&&prog<1&&leg.ks.includes(k);
 const talker=(s,k,i)=>{const l=TALK[s][i].map(l=>DW.find(m=>NAME[m]===l[0])),m=!leg&&l[talk];return[m,...l].find(m=>m&&crew(s,k,i).includes(m))};
-const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>(!DW.includes(m)||m===t)&&!(m==='treebeard'&&(i===13?pg(k)<1:moving(k)&&ON.cr&&RIDE[s][i][k])))};
+const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>!away(s,i,m)&&(!DW.includes(m)||m===t)&&!(m==='treebeard'&&(i===13?pg(k)<1:moving(k)&&ON.cr&&RIDE[s][i][k])))};
 // everyone else who speaks in a scene, and where: [face, name, place]
 const cast=(s,i)=>{const o=[];for(const[n,,at]of TALK[s][i]){const w=speaker(n);if(GUEST[n]&&!o.some(q=>q[1]===n)&&!Object.keys(CREW[s]).some(k=>!ONCE.includes(k)&&crew(s,k,i).some(m=>NAME[m]===w)))o.push([GUEST[n][0],n,at||ST[s][i][1]])}return o};
 // they too are on the map only for their own lines, taking turns in one kept place per location (villains have their own, in the lower row)
 const RIDE={hobbit:{1:{co:'pony',ga:'white'},2:{az:'whitewarg'},3:{az:'whitewarg',bl:'warg'},4:{az:'whitewarg',bl:'warg'},5:{az:'whitewarg',bl:'warg'},6:{'co ga':'eagle'},7:{az:'whitewarg',bl:'warg'},8:{az:'whitewarg',bl:'warg'},9:{bl:'warg',ga:'white'},10:{bl:'warg',co:'barrel'},12:{co:'boat'},14:{bl:'warg',le:'horse',az:'whitewarg'},15:{ga:'white',th:'elk',az:'whitewarg'},16:{bl:'warg',le:'horse',az:'whitewarg'},13:{bl:'warg',sm:'smaug'},17:{co:'pony',ga:'white'}},
-lotr:{1:{ga:'horse'},2:{ga:'horse'},3:{ga:'horse'},6:{fr:'grey',ga:'eagle'},11:{'fr ar me pi bo':'boat'},12:{'me pi':'uruks'},13:{'me pi':'uruks'},15:{ga:'shadowfax',ar:'horse'},16:{ga:'shadowfax',ar:'horse'},18:{ar:'horse',ga:'shadowfax'},19:{'me pi':'ent'},21:{'ar me pi':'horse',ga:'shadowfax'},22:{'ga pi':'shadowfax'},24:{me:'pony',ar:'horse'},25:{me:'horse'},27:{me:'horse',ar:'ship'},28:{'ar me pi':'horse',ga:'shadowfax'},30:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},31:{'fr me pi':'pony',ga:'shadowfax'}}};
+lotr:{1:{ga:'horse'},2:{ga:'horse'},3:{ga:'horse'},6:{fr:'grey',ga:'eagle'},11:{'fr ar me pi bo':'boat'},12:{'me pi':'uruks'},13:{'me pi':'uruks'},15:{ga:'shadowfax',ar:'horse'},16:{ga:'shadowfax',ar:'horse'},18:{ar:'horse',ga:'shadowfax'},19:{'me pi':'ent',ar:'horse',ga:'shadowfax'},21:{'ar me pi':'horse',ga:'shadowfax'},22:{'ga pi':'shadowfax'},24:{me:'pony',ar:'horse'},25:{me:'horse'},27:{me:'horse',ar:'ship'},28:{'ar me pi':'horse',ga:'shadowfax'},30:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},31:{'fr me pi':'pony',ga:'shadowfax'}}};
 // who follows behind a party on its way
 const ESCORT={hobbit:{14:{az:'aorc'},15:{az:'aorc',th:'aelf'},16:{da:'adwarf',bl:'agund'}},lotr:{18:{ga:'riders'},25:{ar:'adead'},27:{me:'riders'},28:{ar:'agondor'}}};
 const WILD={hobbit:{1:[['trolls','Bert, Tom and William',0,0,[0,4]],['whitewarg','Azog’s white Warg',-1,'weathertop',[5,5]]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls',[0,0]],['warg','Wargs',1,'trolls',[0,0]]],3:[['giant','Stone giant',1,[441,-62],[2,4]],['giant','Stone giant',1,[434,30],[2,4]]],4:[['hall','',0,0,[-1,5.5]],['hallgoblin','The company fighting the Goblins',0,0,[6,6]],['hall','',0,0,[6.5,9]]],5:[['warg','Wargs',-1,0,[1,4]],['fpines','Azog’s Orcs attacking the Dwarves',0,0,[3,4],1],['eagle','Great Eagles',1,0,[4,4]]],6:[['eagle','Great Eagles',1,0,[0,1]]],7:[['bear','Beorn as a bear',1,0,[0,1],1]],8:[['warg','Wargs',1,0,[2,2]]],9:[['spider','Giant spiders',-1,'co',[1,2]]],10:[['friver','Elves fighting off Bolg’s Orcs, who came to kill Thorin',0,[712,-130],[0,1]]],12:[['smaug','Smaug',1,0,[0,3]],['friver','Legolas and Tauriel fighting Orcs',0,'laketown',[3.5,9],1]],13:[['smaug','Smaug',-1,0,[0,2]]],14:[['fcouncil','The White Council fighting the Ringwraiths',0,0,[0,1],1],['agund','Bolg’s army leaving Gundabad',1,'gundabad',[3,3]]],15:[['aelf','Thranduil’s Elves',1,[776,-152],[0,3]]],16:[['adwarf','Dáin’s Dwarves from the Iron Hills',1,0,[0,0]],['worm','A were-worm',1,[824,-196],[.5,1]],['ffive','The Battle of the Five Armies',0,[806,-164],[1,1]],['ffive','',0,[806,-164],[2,3]],['eagle','Great Eagles',1,0,[4,4]]]},
-lotr:{3:[['rider','A Black Rider',-1,[0,56],[1,2]]],4:[['nazgul','The Black Riders',1,0,[3,3]]],5:[['fweather','Strider driving off the Ringwraiths',0,0,[3,4],1]],6:[['nazgul','The Black Riders',-1,0,[0,1]]],8:[['crows','Crebain, Saruman’s spies',-1,0,[-1,1]]],9:[['hall','',0,0,[-1,1]],['halltroll','Goblins and a cave troll',0,0,[2,2]],['hallbalrog','The Balrog',0,0,[3,3]],['hall','',0,0,[4,9]],['watcher','The Watcher in the Water',-1,0,[1,1]]],11:[['famon','The Fellowship fighting the Uruk-hai',-1,0,[0,1],1]],13:[['feomer','Éomer’s riders destroying the Uruk-hai',0,[466,352],[-1,-.5]]],14:[['fellbeast','A fell beast',1,0,[2,2]]],16:[['aeast','An army of Easterlings marching into Mordor',-1,0,[0,1]]],17:[['fharad','Faramir’s Rangers ambushing the Haradrim and a Mûmak',0,0,[1,2],1]],18:[['auruk','Saruman’s Uruk-hai marching on Helm’s Deep',1,0,[3,4]],['fhelm','Elves and Men holding Helm’s Deep against the Uruk-hai',0,0,[5,7],1],['riders','Éomer’s riders, the Rohirrim',1,0,[7,7]]],19:[['fisengard','The Ents fighting Saruman’s Orcs',0,0,[1,1],1],['dam','The Ents breaking the dam and drowning Isengard',0,0,[2,3],1]],20:[['fosgiliath','Gondor fighting the Orcs',0,0,[0,1],1],['fellbeast','A fell beast',1,0,[0,0]]],23:[['fellbeast','The Witch-king’s fell beast',1,0,[0,1]],['amorgul','The Witch-king’s army marching out',-1,0,[0,2]]],24:[['adead','The Army of the Dead',-1,0,[2,3],1]],25:[['adead','The Army of the Dead',-1,0,[0,4],1],['ship','A black ship',1,0,[2,4],1]],26:[['shelob','Shelob',0,0,[0,1],1]],27:[['fpelennor','Rohan charging Sauron’s army on the Pelennor Fields',0,[664,668],[0,2]],['fellbeast','The Witch-king’s fell beast',1,0,[1,1]],['fpelennor2','The Army of the Dead and Rohan against Orcs, Haradrim and a Mûmak',0,[664,668],[3,3]]],28:[['agondor','The armies of Gondor and Rohan',-1,0,[0,3]],['fgate','The last battle, at the Black Gate',0,0,[4,4],1]]}};
+lotr:{3:[['rider','A Black Rider',-1,[0,56],[3,4]]],4:[['nazgul','The Black Riders',1,0,[3,3]]],5:[['fweather','Strider driving off the Ringwraiths',0,0,[3,4],1]],6:[['nazgul','The Black Riders',-1,'fr',[0,1]]],8:[['crows','Crebain, Saruman’s spies',-1,0,[-1,-.5]]],9:[['hall','',0,0,[-1,1]],['halltroll','Goblins and a cave troll',0,0,[2,2]],['hallbalrog','The Balrog',0,0,[3,3]],['hall','',0,0,[4,9]],['watcher','The Watcher in the Water',-1,0,[1,1]]],11:[['famon','The Fellowship fighting the Uruk-hai',-1,0,[1,1],1]],13:[['feomer','Éomer’s riders destroying the Uruk-hai',0,[466,352],[-1,-.5],0,'me']],14:[['fellbeast','A fell beast',1,0,[2,2]]],16:[['aeast','An army of Easterlings marching into Mordor',-1,0,[0,1]]],17:[['fharad','Faramir’s Rangers ambushing the Haradrim and a Mûmak',0,0,[1,1],1]],18:[['auruk','Saruman’s Uruk-hai marching on Helm’s Deep',1,0,[1,2]],['fhelm','Elves and Men holding Helm’s Deep against the Uruk-hai',0,0,[3,7],1],['riders','Éomer’s riders, the Rohirrim',1,0,[7,7]]],19:[['fisengard','The Ents fighting Saruman’s Orcs',0,0,[1,1],1],['dam','The Ents breaking the dam and drowning Isengard',0,0,[2,3],1]],20:[['fosgiliath','Gondor fighting the Orcs',0,0,[0,1],1],['fellbeast','A fell beast',1,0,[0,0]]],23:[['fellbeast','The Witch-king’s fell beast',1,0,[-1,0]],['amorgul','The Witch-king’s army marching out',-1,0,[-1,0]]],24:[['adead','The Army of the Dead',-1,0,[2,3],1]],25:[['adead','The Army of the Dead',-1,'dunharrow',[0,1],1],['adead','',-1,0,[2,4],1],['ship','A black ship',1,0,[2,4],1]],26:[['shelob','Shelob',0,0,[0,1],1]],27:[['fpelennor','Rohan charging Sauron’s army on the Pelennor Fields',0,[664,668],[1,2]],['fellbeast','The Witch-king’s fell beast',1,0,[1,1]],['fpelennor2','The Army of the Dead and Rohan against Orcs, Haradrim and a Mûmak',0,[664,668],[3,3]]],28:[['agondor','The armies of Gondor and Rohan',-1,0,[0,3]],['fgate','The last battle, at the Black Gate',0,0,[4,4],1]]}};
 
 // scenes with several journeys: who sets off, and before which line of dialogue (a number past the last line: once the talking is over). co:.5 means going only half the way, and the rest later. Everyone else travels at the start of the scene
 const WHEN={hobbit:{2:'az@0 co,ga@1',3:'co@0 az,bl@9',4:'co@0 ga@6 az,bl@9',5:'co,ga@0 az,bl@2',7:'co,ga@0 az,bl@0',9:'ga@0 co:.6@0 co@3 bl@9',10:'co:.64@0 bl:.6@0 co@2 le@4 bl@9',12:'co@0 bl@9',13:'bl@0 sm@0',14:'az@0 gl@0 bl@3 le@3',15:'ba@0 th@0 ga@2 az@9',16:'da@0 az@1 co@2 le@2 bl@2',17:'co,ga:.948@0 co@1'},
-lotr:{3:'fr,me,pi@0 ga@4',6:'fr@0 ar,me,pi@2 ga@2',12:'me,pi@0 fr@0 ar@4',13:'me,pi@0 ar@0',14:'fr@0 ga@3',16:'fr@0 ga@9 ar@9',18:'ar@2 ga@6',22:'ga,pi@0 fr@9',25:'ar@0 me@9',27:'me@0 ar@3',28:'ar,ga,me,pi@0 fr@4',30:'fr@0 ar,ga,me,pi@0'}};
+lotr:{3:'ga@0 fr:.6@2 me,pi:.6@2 fr,me,pi@4',6:'fr:.8@0 fr@2 ar,me,pi@2 ga@2',12:'me,pi@0 fr@0 ar@4',13:'me,pi@0 ar@0',14:'fr@0 ga@3',16:'fr@0 ga@9 ar@9',18:'ar@0 ga@6',19:'me,pi@0 ar,ga@3',22:'ga,pi@0 fr@9',25:'ar@2 me@9',27:'me@0 ar@3',28:'ar,ga,me,pi@0 fr@4',30:'fr@0 ar,ga,me,pi@0'}};
 // what the journey bubble says on the second half of such a journey
-const ONWARD={hobbit:{9:{co:'Taken prisoner by the Wood-elves'},10:{co:'Escaping the Orcs, down to Lake-town',bl:'Still hunting the Dwarves, down to Lake-town'},17:{co:'Going home to Bag End'}},lotr:{}};
+const ONWARD={hobbit:{9:{co:'Taken prisoner by the Wood-elves'},10:{co:'Escaping the Orcs, down to Lake-town',bl:'Still hunting the Dwarves, down to Lake-town'},17:{co:'Going home to Bag End'}},lotr:{3:{fr:'Running for the ferry to escape a Black Rider',me:'Running for the ferry to escape a Black Rider',pi:'Running for the ferry to escape a Black Rider'},6:{fr:'Over the ford to Rivendell, so Elrond can heal Frodo'}}};
 const speaker=n=>n==='Strider'?'Aragorn':n;
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
 const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
@@ -190,7 +190,7 @@ const ST={hobbit:[
  ['fotr','hobbiton','A long-expected party','Bilbo turns 111, makes a rude speech and vanishes. With some pushing from Gandalf he leaves his magic ring to Frodo and sets off for Rivendell.',{fr:['hobbiton'],ga:['hobbiton']}],
  ['fotr','minas','The scroll of Isildur','Uneasy about Bilbo’s ring, Gandalf rides to Minas Tirith. Deep in the archives he finds Isildur’s own account of the One Ring, and learns that fire will show its hidden writing.',{ga:['bree',[190,190],[280,395],'edoras',[530,500],'minas']}],
  ['fotr','hobbiton','The shadow of the past','Gandalf hurries back to Bag End and throws the ring in the fire. The letters appear. It is the One Ring, and Sauron is looking for it, so Frodo has to leave the Shire.',{ga:[[530,500],'edoras',[280,395],[190,190],'bree','hobbiton']}],
- ['fotr','buckland','A shortcut to mushrooms','Frodo and Sam run into Merry and Pippin in Farmer Maggot’s crop. A Black Rider hunts them to the ferry. Gandalf asks Saruman for help and ends up a prisoner on top of Orthanc.',{fr:['buckland'],me:[[30,18],'buckland'],pi:[[30,18],'buckland'],ga:['bree',...GAP,'isengard']},{ga:'Prisoner in Orthanc'}],
+ ['fotr','buckland','A shortcut to mushrooms','Gandalf asks Saruman for help and ends up a prisoner on top of Orthanc. Frodo and Sam run into Merry and Pippin in Farmer Maggot’s crop, and a Black Rider hunts them all to the ferry.',{fr:['buckland'],me:[[8,34],[30,15],'buckland'],pi:[[8,34],[30,15],'buckland'],ga:['bree',...GAP,'isengard']},{ga:'Prisoner in Orthanc'}],
  ['fotr','bree','The Prancing Pony','Gandalf is not there. The Ring slips onto Frodo’s finger in the crowded inn, and the Nazgûl feel it. A Ranger called Strider hides the hobbits and leads them into the wild.',{fr:['bree'],me:['bree'],pi:['bree'],ar:['bree']}],
  ['fotr','weathertop','A knife in the dark','Five Ringwraiths climb the ruined watchtower. Frodo puts on the Ring and the Witch-king stabs him with a Morgul blade. Strider drives them off with fire.',{fr:['weathertop'],me:['weathertop'],pi:['weathertop'],ar:['weathertop']}],
  ['fotr','rivendell','Flight to the ford','Arwen rides for Rivendell with the dying Frodo, all nine Riders behind her, and calls up the river to sweep them away. Gandalf escapes from Orthanc on the back of an Eagle.',{fr:['trolls','rivendell'],me:['trolls','rivendell'],pi:['trolls','rivendell'],ar:['trolls','rivendell'],ga:[[360,180],'rivendell']}],
@@ -206,9 +206,9 @@ const ST={hobbit:[
  ['ttt','blackgate','The Black Gate is closed','The gate opens only to let an army in. Frodo is ready to try anyway, until Gollum offers to lead him over the mountains instead.',{fr:['blackgate'],ga:[[430,400]],ar:[[352,452]]},{ga:'Out on the plains of Rohan',ar:'On the road to Helm’s Deep'}],
  ['ttt','henneth','The forbidden pool','Faramir’s Rangers ambush the Haradrim and their Mûmakil and capture the hobbits. To save Gollum’s life Frodo lures him into a trap, and loses his trust. Faramir learns about the Ring.',{fr:['henneth']}],
  ['ttt','helm','The battle of Helm’s Deep','Wargs attack the refugees on the road and Aragorn goes over a cliff, but he returns in time. Haldir brings Elven archers from Lothlórien, and falls when ten thousand Uruk-hai breach the wall. At dawn on the fifth day Gandalf comes, with Éomer’s riders.',{ar:['helm'],ga:[[400,410],[340,415],'helm']}],
- ['ttt','isengard','The last march of the Ents','The Ents decide not to fight, until Pippin steers Treebeard past the trees Saruman has cut down. They tear Isengard apart and break the dam over it.',{me:['isengard'],pi:['isengard']}],
+ ['ttt','isengard','The last march of the Ents','The Ents decide not to fight, until Pippin steers Treebeard past the trees Saruman has cut down. They tear Isengard apart and break the dam over it.',{me:['isengard'],pi:['isengard'],ar:['isengard'],ga:['isengard']}],
  ['ttt','osgiliath','The ruins of Osgiliath','Faramir takes the Ring towards his father. In the ruined city Frodo nearly gives it to a Nazgûl. Sam talks about the great stories, and Faramir lets them go.',{fr:[[684,548],'osgiliath']}],
- ['rotk','edoras','The palantír','The friends meet again at flooded Isengard. Back in Edoras, Pippin looks into Saruman’s seeing stone and Sauron looks back. Gandalf learns that Minas Tirith is the next target.',{ar:['isengard','edoras'],ga:['isengard','edoras'],me:['edoras'],pi:['edoras']}],
+ ['rotk','edoras','The palantír','The friends meet again at flooded Isengard. Back in Edoras, Pippin looks into Saruman’s seeing stone and Sauron looks back. Gandalf learns that Minas Tirith is the next target.',{ar:['edoras'],ga:['edoras'],me:['edoras'],pi:['edoras']}],
  ['rotk','minas','The beacons are lit','Gandalf takes Pippin to Minas Tirith, where the steward Denethor refuses to call for aid. Pippin climbs up and lights the beacon himself. Fire leaps from peak to peak to Rohan.',{ga:[[530,500],'minas'],pi:[[530,500],'minas'],fr:[[706,583]]},{fr:'On the road to Minas Morgul'}],
  ['rotk','morgul','The stairs beneath Minas Morgul','The Witch-king’s army marches out as Frodo and Sam climb past the dead city. Gollum turns Frodo against Sam with a few crumbs of lembas, and Sam is sent home.',{fr:['morgul']}],
  ['rotk','dunharrow','The Paths of the Dead','Elrond brings Aragorn the sword Andúril, forged from the shards of Narsil. With Legolas and Gimli he goes under the mountain to call on an army of oathbreakers. Éowyn hides Merry on her horse.',{ar:['dunharrow'],me:['dunharrow']}],
@@ -288,8 +288,8 @@ const GO={hobbit:{
  16:{co:'Charging out of Erebor to join the battle',le:'Racing back to warn Thorin about Bolg',az:'Attacking Dale and Erebor',bl:'Bringing the Gundabad army to finish the battle',da:'Bringing a Dwarf army to help his cousin Thorin'},17:{'co ga':'Travelling home to the Shire'}},
 lotr:{
  1:{ga:'Riding to Minas Tirith to find out what Bilbo’s ring is'},2:{ga:'Hurrying back to test the ring in Frodo’s fire'},
- 3:{'fr me pi':'Running for the ferry to escape a Black Rider',ga:'Riding to Isengard to ask Saruman for help'},4:{'fr me pi':'Walking to Bree to meet Gandalf'},
- 5:{'fr ar me pi':'Hiking to Weathertop, off the roads the Nazgûl are watching'},6:{fr:'Racing to Rivendell so Elrond can heal Frodo','ar me pi':'Following Arwen to Rivendell',ga:'Flying to Rivendell, free from Saruman’s tower'},
+ 3:{fr:'Leaving the Shire to keep the Ring safe','me pi':'Running from Farmer Maggot with his vegetables',ga:'Riding to Isengard to ask Saruman for help'},4:{'fr me pi':'Walking to Bree to meet Gandalf'},
+ 5:{'fr ar me pi':'Hiking to Weathertop, off the roads the Nazgûl are watching'},6:{fr:'Racing the Black Riders to the ford','ar me pi':'Following Arwen to Rivendell',ga:'Flying to Rivendell, free from Saruman’s tower'},
  8:{'fr ar ga me pi bo':'Climbing Caradhras to cross the mountains'},9:{'fr ar ga me pi bo':'Going through Moria because snow blocked the pass'},
  10:{'fr ar me pi bo':'Fleeing Moria to find safety in Lothlórien'},11:{'fr ar me pi bo':'Paddling down the Anduin towards Mordor'},
  12:{fr:'Crossing Emyn Muil to find a way into Mordor','me pi':'Being carried off to Isengard by Uruk-hai',ar:'Chasing the Uruk-hai to save Merry and Pippin'},
@@ -297,11 +297,11 @@ lotr:{
  14:{fr:'Crossing the marshes to reach the Black Gate',ga:'Back from the dead, and on his way to find Aragorn'},
  15:{'ar ga':'Riding to Edoras to free the king from Saruman'},16:{fr:'Going to the Black Gate to get into Mordor',ga:'Riding to find Éomer and bring his riders to Helm’s Deep',ar:'Leading Rohan’s people to safety at Helm’s Deep'},
  17:{fr:'Heading south to Gollum’s secret way into Mordor'},18:{ar:'Hurrying to Helm’s Deep to defend it from Saruman’s army',ga:'Bringing Éomer’s riders to save Helm’s Deep'},
- 19:{'me pi':'Marching on Isengard with the Ents to stop Saruman'},20:{fr:'Being taken to Osgiliath, because Faramir wants the Ring for Gondor'},
+ 19:{'me pi':'Marching on Isengard with the Ents to stop Saruman','ar ga':'Riding to Isengard to face Saruman'},20:{fr:'Being taken to Osgiliath, because Faramir wants the Ring for Gondor'},
  21:{'ar ga me pi':'Riding back to Edoras to celebrate the victory'},22:{'ga pi':'Riding to Minas Tirith to warn of Sauron’s attack',fr:'Going to Minas Morgul, where Gollum knows a way in'},
  23:{fr:'Going to the secret stairs, to climb into Mordor'},24:{'ar me':'Riding to Dunharrow, where Rohan is gathering for war'},
  25:{ar:'Leading the Army of the Dead through the mountains to capture the black ships',me:'Riding with Éowyn to defend Minas Tirith'},26:{fr:'Climbing to the tunnel that leads into Mordor'},
- 27:{me:'Charging with Rohan to break the siege',ar:'Sailing to Minas Tirith to join the battle'},28:{'ar ga me pi':'Marching on the Black Gate to draw Sauron’s eye from Frodo',fr:'Crossing Mordor in Orc armour to reach Mount Doom'},
+ 27:{me:'Riding with Rohan to break the siege',ar:'Sailing to Minas Tirith to join the battle'},28:{'ar ga me pi':'Marching on the Black Gate to draw Sauron’s eye from Frodo',fr:'Crossing Mordor in Orc armour to reach Mount Doom'},
  29:{fr:'Climbing Mount Doom to destroy the Ring'},30:{fr:'Flown out of Mordor by the Eagles','ar ga me pi':'Riding back to crown Aragorn King'},31:{'fr ga me pi':'Going home, then to the ships at the Grey Havens'}}};
 for(const s in GO)GO[s]=ST[s].map((_,i)=>Object.fromEntries(Object.entries(GO[s][i]||{}).flatMap(([k,t])=>k.split(' ').map(q=>[q,t]))));
 // what is said in each scene, in order: Speaker|line (or Speaker|line|place, if spoken elsewhere), scenes separated by a dash. Famous lines are from memory, the rest written for the map
@@ -422,12 +422,12 @@ Gandalf|It is the One Ring, and Sauron wants it back.
 Frodo|Then you take it, Gandalf!
 Gandalf|Don’t tempt me, Frodo.
 -
+Saruman|We must join with Sauron, Gandalf. It would be wise.|isengard
+Gandalf|When did Saruman the Wise abandon reason for madness?
 Pippin|Look, mushrooms!
 Frodo|Get off the road!
 Merry|That Black Rider was looking for someone. Frodo?
 Frodo|I have to leave the Shire. Sam and I must get to Bree.
-Saruman|We must join with Sauron, Gandalf. It would be wise.|isengard
-Gandalf|When did Saruman the Wise abandon reason for madness?
 -
 Frodo|We’re supposed to meet Gandalf here.
 Strider|Are you frightened?
@@ -471,6 +471,8 @@ Galadriel|I pass the test. I will diminish, and go into the West.
 Frodo|I cannot do this alone.
 Galadriel|Even the smallest person can change the course of the future.
 -
+Boromir|If you would but lend me the Ring…
+Aragorn|Run, Frodo! The Uruk-hai are here!
 Boromir|I tried to take the Ring. Forgive me.
 Aragorn|You fought bravely. You kept your honour.
 Boromir|I would have followed you, my brother, my captain, my king.
@@ -509,12 +511,12 @@ Sam|Boil ’em, mash ’em, stick ’em in a stew.
 Faramir|The Ring of Power, within my grasp.
 Sam|We’ve got to destroy it! That’s where we’re going.
 -
-Treebeard|The Ents will not go to war.
-Merry|But you’re part of this world, aren’t you?
 Haldir|Elves and Men were allies once. We come to honour that.
 Gimli|What’s happening out there?
 Legolas|Shall I describe it to you? Or find you a box?
 Théoden|So it begins.
+Treebeard|The Ents will not go to war.
+Merry|But you’re part of this world, aren’t you?
 Gandalf|Théoden King stands alone.
 Éomer|Not alone. Rohirrim!
 -
@@ -550,7 +552,7 @@ Aragorn|I summon you to fulfil your oath.
 Merry|My lady!
 -
 Aragorn|Fight for us, and regain your honour.
-King of the Dead|We fight!
+King of the Dead|We fight!|dunharrow
 Aragorn|Legolas, fire a warning shot past the bosun’s ear.
 Gimli|Mind your aim!
 Gimli|That’s it. We warned them. Prepare to be boarded!
@@ -624,7 +626,7 @@ const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=
 const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+=Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0),g=L*t,i=Math.max(1,d.findIndex(v=>v>=g)),f=(g-d[i-1])/((d[i]-d[i-1])||1),a=q[i-1],b=q[i];return[...q.slice(0,i),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]]};
 const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,0);
 const where=(k,at)=>{const pr=at??pg(k);if(ONCE.includes(k)&&(!trips[saga][k][beat]||!leg?.ks.includes(k)))return null;if(saga==='lotr'?(k==='bo'&&beat>11)||(k==='ga'&&beat>9&&beat<14):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&(at??pg('co'))<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
-const folk=ks=>{const n=ks.flatMap(k=>k==='co'?[...(chasing()?[]:['Bilbo']),...(beat===17?[]:['the Dwarves'])]:crew(saga,k,beat).filter(m=>m!=='treebeard').map(m=>NAME[m]));if(ks.includes('bo'))return'The Fellowship';const t=n.length>4?n[0]+' and the others':n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0];return t[0].toUpperCase()+t.slice(1)};
+const folk=ks=>{const n=ks.flatMap(k=>k==='co'?[...(chasing()?[]:['Bilbo']),...(beat===17?[]:['the Dwarves'])]:crew(saga,k,beat).filter(m=>m!=='treebeard'&&!away(saga,beat,m)).map(m=>NAME[m]));if(ks.includes('bo'))return'The Fellowship';const t=n.length>4?n[0]+' and the others':n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0];return t[0].toUpperCase()+t.slice(1)};
 const hue=n=>{const w=speaker(n),ks=Object.keys(CREW[saga]),has=l=>l.some(m=>NAME[m]===w),k=ks.find(k=>has(crew(saga,k,beat)))||ks.find(k=>has(CREW[saga][k]));return k?COL[crew(saga,k,beat).find(m=>NAME[m]===w)||CREW[saga][k].find(m=>NAME[m]===w)]:GUEST[n][1]};
 const ink=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),l=.2126*r+.7152*g+.0722*b;return 1.05/(l+.05)>(l+.05)/.055?'#ffffff':'#0d1512'};
 const voice=n=>`--c:${hue(n)};--t:${ink(hue(n))}`;
@@ -634,6 +636,9 @@ function plan(){const T=TALK[saga][beat],go=GO[saga][beat],movers=Object.keys(tr
  const legs=w?w.split(' ').map(l=>{const[a,n]=l.split('@'),[ks,to]=a.split(':');return{ks:ks.split(','),to:+(to||1),n:Math.min(T.length,+n)}}):movers.length?[{ks:movers,to:1,n:0}]:[];
  const far={};for(const l of legs){l.from=far[l.ks[0]]||0;for(const k of l.ks)far[k]=l.to}
  STEPS=[];for(let i=0;i<=T.length;i++){for(const l of legs)if(l.n===i)STEPS.push({...l,cue:i-.5});if(i<T.length)STEPS.push({say:i})}}
+// who is missing from a scene, and during which lines: the fallen, and Sam after he is sent home
+const AWAY={hobbit:{16:{az:[3,99],bolg:[3,99]}},lotr:{9:{ga:[5,99]},11:{bo:[5,99]},24:{sam:[-1,99]},25:{sam:[-1,99]},26:{sam:[-1,.5],gollum:[0,99]},29:{gollum:[5,99]}}};
+const away=(s,i,m)=>{const a=AWAY[s][i]?.[m],n=leg?leg.cue:talk;return!!a&&n>=a[0]&&n<=a[1]};
 // how far everyone is when step n begins
 const before=n=>{const o={};STEPS.forEach((s,j)=>s.ks?.forEach(k=>{o[k]??=0;if(j<n)o[k]=s.to}));return o};
 const setTo=n=>{PR=before(n)};
