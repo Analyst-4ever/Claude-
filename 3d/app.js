@@ -17,7 +17,7 @@ let ride=false; // on a phone a long journey does not fit the screen, so the cam
 function look(pts,min,el=.86,me){ride=false;if(!follow||sel)return;let n=fit(pts,min,el,sway()+turn);const cap=W<600?560:1900;if(!me&&n.d>cap){ride=true;n.d=clip(n.d*.7,470,840)}
  if(me){const r=right(n.yaw),f=near2(n.yaw),h=Math.tan(FOV/2)*n.d,dx=me[0]-n.x,dz=me[1]-n.z,u=dx*r[0]+dz*r[1],v=dx*f[0]+dz*f[1],mu=h*W/H*(W<600?.12:.42),mv=h*.28,a=u-clip(u,-mu,mu),b=v-clip(v,-mv,mv);n.x+=r[0]*a+f[0]*b;n.z+=r[1]*a+f[1]*b}
  limit(n);if(ride){travel(n);if(held)aim=n;else aim={...n};held=false;return}if(!held&&Math.hypot(n.x-aim.x,n.z-aim.z)<n.d*.05&&Math.abs(n.d/aim.d-1)<.08)return;held=false;aim=n}
-const travel=a=>{const at=leg.ks.map(k=>cut(trips[saga][k][beat],along(prog)).at(-1));a.x=at.reduce((s,p)=>s+p[0],0)/at.length;a.z=at.reduce((s,p)=>s+p[1],0)/at.length;limit(a)};
+const travel=a=>{const at=leg.ks.map(k=>cut(trips[saga][k][beat],along(prog,k)).at(-1));a.x=at.reduce((s,p)=>s+p[0],0)/at.length;a.z=at.reduce((s,p)=>s+p[1],0)/at.length;limit(a)};
 const whole=()=>{aim=fit([[-300,-330],[1130,-330],[1130,900],[-300,900]],600,1.02,0);aim.d=Math.min(1900,aim.d*.93)};
 function camera(dt){const k=calm.matches?1:1-Math.exp(-dt*2.6);for(const q of['x','z','el'])cam0[q]+=(aim[q]-cam0[q])*k;cam0.d*=Math.pow(aim.d/cam0.d,k);cam0.yaw+=(aim.yaw-cam0.yaw)*k;
  const{x,z,d,yaw,el}=cam0,y=clip(height(x,z),0,20)*.6,f=near2(yaw);cam.position.set(x+f[0]*Math.cos(el)*d,y+Math.sin(el)*d,z+f[1]*Math.cos(el)*d);const g=height(cam.position.x,cam.position.z)+8;if(cam.position.y<g)cam.position.y=g;cam.lookAt(x,y,z);cam.near=Math.max(4,d*.08);cam.far=d+3200;cam.setViewOffset(W,H,0,(dockH-topH*.6)/2,W,H);cam.updateMatrixWorld();cam.updateProjectionMatrix();
@@ -28,11 +28,11 @@ const ppu=()=>H/(2*Math.tan(FOV/2)*cam0.d); // screen pixels to a mile, at the p
 /* ---------- figures ---------- */
 const TOK=new Map(),EXTRA=new Map(),faceE=m=>{const e=document.createElement('div');e.className='face'+(VILLAIN.has(m)?' sq':'');e.style.background=COL[m]||'';e.innerHTML=`<svg viewBox="0 0 24 24"><use href="#f-${m}" width="24" height="24"/></svg>`;over.append(e);return e};
 const drop=(map,k)=>{const t=map.get(k);if(!t)return;if(t.o)scene.remove(t.o);if(t.ride)scene.remove(t.ride);t.e?.remove();map.delete(k)};
-const SHARE=new Set(['boat','ship','uruks','ent']),ALT={sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
-const chaserAt=()=>{const g=prog<.8?.13:.13*(1-(prog-.8)/.2);return cut(trips.hobbit.co[1],Math.max(0,along(prog)-g)).at(-1)};
+const SHARE=new Set(['sled','boat','ship','uruks','ent']),ALT={sled:2,pony:4.2,horse:5.4,white:5.4,grey:5.4,shadowfax:5.4,elk:6.6,warg:4.6,whitewarg:4.6,eagle:3,boat:1.6,ship:4.4,barrel:1.6,uruks:6.5,ent:17},SOLO=new Set(['trolls','giant','bear','eagle','ship']);
+const chaserAt=()=>{const g=prog<.8?.13:.13*(1-(prog-.8)/.2);return cut(trips.hobbit.co[1],Math.max(0,along(prog,'co')-g)).at(-1)};
 let S=1,floor=null; // floor: the underground stage, when there is one
 function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32,44)*(cam0.d>900?.8:1);S=(px+5)/(9.4*ppu());roadW.value=clip(S*.62,.3,5);
- const L=[];for(const k in PARTY[saga]){const at=where(k);if(!at)continue;const ride=moving(k)||trips[saga][k][beat]?.length>1&&pg(k)>0&&pg(k)<1?RIDE[saga][beat][k]:null;let mem=onMap(saga,k,beat);
+ const L=[];for(const k in PARTY[saga]){const at=where(k);if(!at)continue;const ride=moving(k)||trips[saga][k][beat]?.length>1&&pg(k)>0&&pg(k)<1?pick(RIDE[saga][beat][k],k):null;let mem=onMap(saga,k,beat);
   for(const m of mem){let p=at,lag=false;if(m==='co'&&chasing()){p=chaserAt();lag=true}L.push({key:k+':'+m,m,k,at:p,ride:lag?null:mount(m,ride),lag,bad:VILLAIN.has(m)})}}
  for(const[m,n,w]of cast(saga,beat))if(saying(n))L.push({key:'guest:'+n,m,at:pt(w),bad:VILLAIN.has(m),c:GUEST[n][1],guest:n});
  const cl=[];for(const t of L){const c=!t.lag&&cl.find(c=>!c.lag&&Math.hypot(c.at[0]-t.at[0],c.at[1]-t.at[1])<24*S);if(c)c.t.push(t);else cl.push({at:t.at,t:[t],lag:t.lag})}
@@ -41,7 +41,7 @@ function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32
  for(const c of cl)for(const t of c.t){let o=TOK.get(t.key);const wx=c.at[0]+r[0]*t.x+f[0]*t.z-t.at[0],wz=c.at[1]+r[1]*t.x+f[1]*t.z-t.at[1];
   if(!o){o={o:figure(t.m,t.c),e:faceE(t.m),dx:wx,dz:wz,born:performance.now(),face:cam0.yaw,rk:null};if(t.c)o.e.style.background=COL[t.m]||t.c;scene.add(o.o);TOK.set(t.key,o)}
   seen.add(t.key);const e=calm.matches?1:1-Math.exp(-dt*7);o.dx+=(wx-o.dx)*e;o.dz+=(wz-o.dz)*e;const x=t.at[0]+o.dx,z=t.at[1]+o.dz,go=t.k&&moving(t.k);let y=Math.min(ground(x,z),ground(...c.at)+5*S),to=cam0.yaw;if(floor){const u=(x-floor.x)*r[0]+(z-floor.z)*r[1],v=(x-floor.x)*f[0]+(z-floor.z)*f[1];if(Math.abs(u)<29*floor.s&&v>-13*floor.s&&v<25*floor.s)y=floor.y}
-  if(go){const q=trips[saga][t.k][beat],p=along(prog),A=cut(q,Math.max(0,p-.015)).at(-1),B=cut(q,Math.min(1,p+.015)).at(-1);if(Math.hypot(B[0]-A[0],B[1]-A[1])>.01)to=Math.atan2(B[0]-A[0],B[1]-A[1])}
+  if(go){const q=trips[saga][t.k][beat],p=along(prog,t.k),A=cut(q,Math.max(0,p-.015)).at(-1),B=cut(q,Math.min(1,p+.015)).at(-1);if(Math.hypot(B[0]-A[0],B[1]-A[1])>.01)to=Math.atan2(B[0]-A[0],B[1]-A[1])}
   let da=((to-o.face+Math.PI*3)%(Math.PI*2))-Math.PI;o.face+=da*(calm.matches?1:Math.min(1,dt*6));
   const want=t.ride&&t.m!=='smaug'?t.ride:null,own=want&&!SHARE.has(want)?want:null;if(o.rk!==own){if(o.ride)scene.remove(o.ride);o.ride=own?beast(own,{ridden:1,gallop:1}):null;if(o.ride)scene.add(o.ride);o.rk=own}
   let up=want?ALT[want]*S:0;if(want==='eagle')y+=(10+24*Math.sin(Math.PI*prog))*S;if(t.m==='smaug')y+=15*S;
@@ -51,7 +51,7 @@ function people(dt){const r=right(cam0.yaw),f=near2(cam0.yaw),px=clip(28+W/90,32
   const top=(t.m==='smaug'?26:t.m==='treebeard'?33:(LOOK[t.m]?.h||9)+(LOOK[t.m]?.hat?3.4:.8))*S,q=project(x,y+up+top,z);o.px=px;o.sx=q[0];o.sy=q[1]-px/2-1;o.ok=q[2];o.m=t.m;o.name=NAME[t.m]||t.guest;o.k=t.k;o.guest=t.guest;o.c=c;o.foot=project(x,y,z)[1]}
  for(const k of[...TOK.keys()])if(!seen.has(k))drop(TOK,k);
  // an army files out behind its leader
- if(leg&&ON.cr)for(const k of leg.ks){const b=ESCORT[saga][beat]?.[k];if(!b)continue;const q=trips[saga][k][beat],len=span(q),hs=S*(W<600?.75:.95),need=34*hs,far=along(prog)*len;if(far<need*.35)continue;let e=EXTRA.get('army:'+k);if(!e){e={o:creature(b,{march:1})};scene.add(e.o);EXTRA.set('army:'+k,e)}e.live=frameN;const p=Math.max(0,(far-need)/len),a=cut(q,p).at(-1),d=cut(q,Math.min(1,p+.02)).at(-1);e.o.position.set(a[0],ground(...a),a[1]);e.o.rotation.y=Math.atan2(-(d[1]-a[1]),d[0]-a[0]);e.o.scale.setScalar(hs*Math.min(1,far/need))}
+ if(leg&&ON.cr)for(const k of leg.ks){const b=pick(ESCORT[saga][beat]?.[k],k);if(!b)continue;const q=trips[saga][k][beat],len=span(q),hs=S*(W<600?.75:.95),need=34*hs,far=along(prog,k)*len;if(far<need*.35)continue;let e=EXTRA.get('army:'+k);if(!e){e={o:creature(b,{march:1})};scene.add(e.o);EXTRA.set('army:'+k,e)}e.live=frameN;const p=Math.max(0,(far-need)/len),a=cut(q,p).at(-1),d=cut(q,Math.min(1,p+.02)).at(-1);e.o.position.set(a[0],ground(...a),a[1]);e.o.rotation.y=Math.atan2(-(d[1]-a[1]),d[0]-a[0]);e.o.scale.setScalar(hs*Math.min(1,far/need))}
  for(const[k,e]of EXTRA)if(e.live!==frameN){scene.remove(e.o);EXTRA.delete(k)}else e.o.userData.tick?.(clock);return cl}
 
 /* ---------- creatures and battles ---------- */
@@ -109,8 +109,8 @@ function closeUp(i){const T=TALK[saga][beat],all=T.map((_,j)=>spokenAt(j)),near=
  look(q.concat(q.map(p=>[p[0],p[1]-14])),W<600?185:185,.74,me)}
 function step(n,force){clearTimeout(talkT);clearTimeout(timer);anim=null;const s=STEPS[n],T=TALK[saga][beat];setTo(n);if(force)held=true;
  const next=ms=>{if(n<STEPS.length-1)talkT=setTimeout(()=>step(n+1),ms/speed);else if(playing)timer=setTimeout(()=>{if(!playing)return;beat>=ST[saga].length-1?stop():show(beat+1)},(ms+900)/speed)};
- if(s.ks){leg=s;prog=0;for(const k of s.ks)PR[k]=along(0);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(q,W<600?230:260,.84);
-  const said=Math.max(...s.ks.map(k=>goText(k)?.length||0)),ms=Math.min(10500,4600+Math.max(...s.ks.map(k=>span(trips[saga][k][beat])))*9*(s.to-s.from)),move=p=>{prog=p;for(const k of s.ks)PR[k]=along(p);drawRoads();if(ride&&!held&&follow)travel(aim)};if(calm.matches){move(1);next(1800+said*70);return}
+ if(s.ks){leg=s;prog=0;for(const k of s.ks)PR[k]=along(0,k);const q=s.ks.flatMap(k=>[...Array(13).keys()].map(n=>cut(trips[saga][k][beat],along(n/12,k)).at(-1))),to=ST[saga][beat][4][s.ks[0]].at(-1);focus=typeof to==='string'?to:ST[saga][beat][1];look(q,W<600?230:260,.84);
+  const said=Math.max(...s.ks.map(k=>goText(k)?.length||0)),ms=Math.min(10500,4600+Math.max(...s.ks.map(k=>span(trips[saga][k][beat])))*9*(s.to-s.from)),move=p=>{prog=p;for(const k of s.ks)PR[k]=along(p,k);drawRoads();if(ride&&!held&&follow)travel(aim)};if(calm.matches){move(1);next(1800+said*70);return}
   let t=0;move(0);anim=dt=>{t=Math.min(1,t+dt*1000*speed/ms);move(t<.5?2*t*t:1-2*(1-t)*(1-t));if(t>=1){anim=null;next(Math.max(2300,1800+said*70-ms))}};return}
  leg=null;prog=1;talk=s.say;closeUp(talk);drawRoads();next(Math.max(1800+T[talk][1].length*50,(WILD[saga][beat]||[]).some(w=>w[1]&&w[4][0]===talk)?4600:0)+700)}
 function show(i,o={}){clearTimeout(talkT);clearTimeout(timer);beat=clip(i,0,ST[saga].length-1);sel=null;talk=-1;leg=null;PR={};anim=null;plan();routes();fires();chrome();try{localStorage.setItem('me3d-at',JSON.stringify([saga,beat]))}catch{}step(o.jump?STEPS.findIndex(s=>s.say===0):0,true)}

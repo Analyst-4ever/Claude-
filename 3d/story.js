@@ -21,6 +21,8 @@ const P={
  pines:['Pine slopes',466,-40,3,'The eastern foot of the mountains, just outside Goblin-town. Azog’s Wargs chase the company up the last pines here, until the Eagles come.'],
  carrock:['Carrock',496,-72,3,'A great rock in the Anduin where the Eagles set down Thorin’s company.'],
  beorn:['Beorn’s house',520,-32,3,'The homestead of the skin-changer Beorn, at the edge of Mirkwood.','Paradise, near Glenorchy'],
+ rhosgobel:['Rhosgobel',560,98,3,'Radagast’s crooked house, grown around a tree on the edge of Mirkwood.'],
+ ravenhill:['Ravenhill',714,-173,3,'An old Dwarf watchtower on a frozen height above Dale, where Azog commands his army.'],
  fells:['High Fells',476,-135,4,'The mountain tombs of the Nazgûl, invented for the films. Its place on this map is a guess.'],
  gundabad:['Gundabad',430,-238,2,'A northern Orc fortress where a second army is waiting.'],
  elvenking:['Woodland Realm',678,-122,2,'Thranduil’s underground halls in the north of Mirkwood.','Pelorus River, Marlborough, for much of the barrel escape'],
@@ -52,7 +54,7 @@ const P={
 for(const k in P)[P[k][1],P[k][2]]=warp(P[k].slice(1,3));
 const REG=[['Lindon',-275,-70,19],['The Shire',-30,55,20],['Eriador',170,95,30],['Angmar',310,-215,21],['Misty Mountains',455,40,19],['Mirkwood',632,30,24],['Rhovanion',800,60,28],['Sea of Rhûn',1000,208,18],['Rohan',455,415,28],['Gondor',500,625,30],['Mordor',890,620,32],['Ithilien',668,545,15],['White Mountains',215,585,18],['Enedwaith',170,400,22],['Belegaer',-160,470,32],['Bay of Belfalas',510,800,22],['Harad',800,860,30],['Grey Mountains',600,-265,18],['Rhûn',1090,60,28],['Umbar',650,935,20],['Blue Mountains',-235,-170,16]].map(([n,x,y,s])=>[n,...warp([x,y]),s]);
 const PARTY={ // key: [name, colour]
- hobbit:{co:['Bilbo and Thorin’s company','#f0b13c'],ga:['Gandalf','#ffffff'],le:['Legolas and Tauriel','#4aa864'],az:['Azog the Defiler','#231c2b'],bl:['Bolg','#74408f'],gg:['Great Goblin','#6b4426'],go:['Gollum','#41566b'],sm:['Smaug','#e39a2c'],gl:['Galadriel','#709bb8'],ra:['Radagast','#8fa06a'],ba:['Bard','#799dab'],th:['Thranduil','#496756'],da:['Dáin','#8a99a9']},
+ hobbit:{co:['Bilbo and Thorin’s company','#f0b13c'],ga:['Gandalf','#ffffff'],le:['Legolas and Tauriel','#4aa864'],az:['Azog the Defiler','#231c2b'],bl:['Bolg','#74408f'],gg:['Great Goblin','#6b4426'],go:['Gollum','#41566b'],sm:['Smaug','#e39a2c'],gl:['Galadriel','#709bb8'],ra:['Radagast','#8fa06a'],fi:['Kíli, Fíli, Óin and Bofur','#366581'],bi:['Bilbo','#f0b13c'],ba:['Bard','#799dab'],th:['Thranduil','#496756'],da:['Dáin','#8a99a9']},
  lotr:{fr:['Frodo and Sam','#226598'],ar:['Aragorn, Legolas and Gimli','#2f5d50'],ga:['Gandalf','#ffffff'],me:['Merry','#f2b632'],pi:['Pippin','#705399'],bo:['Boromir','#94303f']}};
 // every character's own colour, for the ring round the face and the speech bubble; a group's path takes its leader's
 const COL={radagast:'#8fa06a',smaug:'#e39a2c',galadriel:'#709bb8',bard:'#799dab',thranduil:'#496756',dain:'#8a99a9',treebeard:'#c4dba0',co:'#f0b13c',thorin:'#27508f',balin:'#954937',dwalin:'#4f5b4a',fili:'#c58a37',kili:'#366581',dori:'#72567d',nori:'#a3bcae',ori:'#9295b9',oin:'#5e623d',gloin:'#8fb0bd',bifur:'#57606e',bofur:'#c18d56',bombur:'#41694e',ga:'#ffffff',le:'#4aa864',legolas:'#4aa864',tauriel:'#d67f55',az:'#231c2b',bolg:'#74408f',greatgoblin:'#6b4426',gollum:'#41566b',fr:'#226598',sam:'#d3b548',arwen:'#a9bfe0',ar:'#2f5d50',gimli:'#a7bccb',me:'#f2b632',pi:'#705399',bo:'#94303f'};
@@ -135,59 +137,62 @@ const NAME={radagast:'Radagast',smaug:'Smaug',galadriel:'Galadriel',bard:'Bard',
 FACE.legolas=FACE.le;
 const DW=['balin','dwalin','fili','kili','dori','nori','ori','oin','gloin','bifur','bofur','bombur'],STAY=['kili','fili','oin','bofur'];
 // full membership; the first is the leader. The twelve in DW show in the panel only, to keep the map readable
-const CREW={hobbit:{co:['co','thorin',...DW],ga:['ga'],le:['le','tauriel'],az:['az'],bl:['bolg'],gg:['greatgoblin'],go:['gollum'],sm:['smaug'],gl:['galadriel'],ra:['radagast'],ba:['bard'],th:['thranduil'],da:['dain']},lotr:{fr:['fr','sam','gollum','arwen'],ar:['ar','legolas','gimli'],ga:['ga'],me:['me'],pi:['pi'],bo:['bo']}};
+const CREW={hobbit:{bi:[],co:['co','thorin',...DW],ga:['ga'],le:['le','tauriel'],az:['az'],bl:['bolg'],gg:['greatgoblin'],go:['gollum'],sm:['smaug'],gl:['galadriel'],ra:['radagast'],fi:['kili','fili','oin','bofur'],ba:['bard'],th:['thranduil'],da:['dain']},lotr:{fr:['fr','sam','gollum','arwen'],ar:['ar','legolas','gimli'],ga:['ga'],me:['me'],pi:['pi'],bo:['bo']}};
 // who is really with each party in a given scene
 // these make one journey each: on the map while they travel, and after that only for their own lines, like any other speaker
-const ONCE=['sm','gl','ra','ba','th','da'];
+const ONCE=['sm','gl','ra','fi','ba','th','da'];
 const crew=(s,k,i)=>{const all=CREW[s][k];
  if(s==='lotr'){if(k==='ar'&&i<7)return i===6?['ar','sam']:['ar'];if(k==='pi'&&i>12&&i<21)return['pi','treebeard'];if(k==='fr')return i===6?['fr','arwen']:(i>11&&i<27)||i===29?['fr','sam','gollum']:['fr','sam']}
- else{if(k==='ga'&&i===11)return['ga','radagast'];if(k==='gl'&&i===14)return['galadriel','radagast'];if(k==='co'&&i===17)return['co'];if(k==='le'&&i===17)return['le'];if(i===12||i===13){if(k==='co')return all.filter(m=>!STAY.includes(m));if(k==='le')return[...all,...STAY]}}
+ else{if(k==='bi')return i===15?['co']:[];if(k==='co'&&i===10)return[...all,'bard'];if(k==='ga'&&(i===11||i===14))return['ga','radagast'];if(k==='gl'&&i===14)return['galadriel','radagast'];if(k==='co'&&i===17)return['co'];if(k==='le'&&i===17)return['le'];if(i===12||i===13){if(k==='co')return all.filter(m=>!STAY.includes(m));if(k==='le')return[...all,...STAY]}}
  return all};
 // Besides Bilbo and Thorin, a Dwarf is on the map only while saying a line. The one place kept for the speaker stays empty in between, so nobody else has to move
-const along=p=>leg.from+(leg.to-leg.from)*p; // how far along the whole journey
-const goText=k=>(leg?.from&&ONWARD[saga][beat]?.[k])||GO[saga][beat][k];
+const along=(p,k)=>leg.at[k][0]+(leg.at[k][1]-leg.at[k][0])*p; // how far along the whole journey
+// which of its journeys in this scene a party is on, or made last: 0 for the first. Rides may differ: 'pony>' means ponies first, then on foot
+const legNo=k=>{let n=-1;for(const s of STEPS){if(!leg&&s.say===talk)break;if(s.ks?.includes(k))n++;if(s===leg)break}return Math.max(0,n)};
+const pick=(v,k)=>v?.includes('>')?v.split('>')[legNo(k)]:v;
+const goText=k=>{const n=leg?legNo(k):0;return(n&&[ONWARD[saga][beat]?.[k]].flat()[n-1])||GO[saga][beat][k]};
 const moving=k=>!!leg&&prog<1&&leg.ks.includes(k);
 const talker=(s,k,i)=>{const l=TALK[s][i].map(l=>DW.find(m=>NAME[m]===l[0])),m=!leg&&l[talk];return[m,...l].find(m=>m&&crew(s,k,i).includes(m))};
-const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>!away(s,i,m,k)&&(!DW.includes(m)||m===t)&&!(m==='treebeard'&&(i===13?pg(k)<1:moving(k)&&ON.cr&&RIDE[s][i][k])))};
+const onMap=(s,k,i)=>{const t=talker(s,k,i);return crew(s,k,i).filter(m=>!away(s,i,m,k)&&(!DW.includes(m)||m===t||k==='fi')&&!(m==='treebeard'&&(i===13?pg(k)<1:moving(k)&&ON.cr&&RIDE[s][i][k])))};
 // everyone else who speaks in a scene, and where: [face, name, place]
 const cast=(s,i)=>{const o=[];for(const[n,,at]of TALK[s][i]){const w=speaker(n);if(GUEST[n]&&!o.some(q=>q[1]===n)&&!Object.keys(CREW[s]).some(k=>!ONCE.includes(k)&&crew(s,k,i).some(m=>NAME[m]===w)))o.push([GUEST[n][0],n,at||ST[s][i][1]])}return o};
 // they too are on the map only for their own lines, taking turns in one kept place per location (villains have their own, in the lower row)
-const RIDE={hobbit:{1:{co:'pony',ga:'white'},2:{az:'whitewarg'},3:{az:'whitewarg',bl:'warg'},4:{az:'whitewarg',bl:'warg'},5:{az:'whitewarg',bl:'warg'},6:{'co ga':'eagle'},7:{az:'whitewarg',bl:'warg'},8:{az:'whitewarg',bl:'warg'},9:{bl:'warg',ga:'white'},10:{bl:'warg',co:'barrel'},11:{ga:'white',ra:'sled'},12:{co:'boat'},14:{gl:'white',bl:'warg',le:'horse',az:'whitewarg'},15:{ga:'white',th:'elk',az:'whitewarg'},16:{bl:'warg',le:'horse',az:'whitewarg'},13:{bl:'warg',sm:'smaug'},17:{co:'pony',ga:'white'}},
+const RIDE={hobbit:{1:{co:'pony',ga:'white'},2:{ra:'sled',az:'whitewarg'},3:{az:'whitewarg',bl:'warg'},4:{az:'whitewarg',bl:'warg'},5:{az:'whitewarg',bl:'warg'},6:{'co ga':'eagle'},7:{az:'whitewarg',bl:'warg'},8:{az:'whitewarg',bl:'warg'},9:{bl:'warg',ga:'white',co:'pony>'},10:{bl:'warg',co:'barrel>barrel>boat'},11:{ga:'white',ra:'sled'},12:{co:'boat'},14:{ga:'sled',gl:'white',bl:'warg',le:'horse',az:'whitewarg'},15:{ga:'white',th:'elk',az:'whitewarg'},16:{bl:'warg',le:'horse',az:'whitewarg'},13:{bl:'warg',sm:'smaug',fi:'boat'},17:{co:'pony',ga:'white',le:'horse'}},
 lotr:{1:{ga:'horse'},2:{ga:'horse'},3:{ga:'horse'},6:{fr:'grey',ga:'eagle'},11:{'fr ar me pi bo':'boat'},12:{'me pi':'uruks'},13:{'me pi':'uruks'},15:{ga:'shadowfax',ar:'horse'},16:{ga:'shadowfax',ar:'horse'},18:{ar:'horse',ga:'shadowfax'},19:{'me pi':'ent',ar:'horse',ga:'shadowfax'},21:{'ar me pi':'horse',ga:'shadowfax'},22:{'ga pi':'shadowfax'},24:{me:'pony',ar:'horse'},25:{me:'horse'},27:{me:'horse',ar:'ship'},28:{'ar me pi':'horse',ga:'shadowfax'},30:{fr:'eagle','ar me pi':'horse',ga:'shadowfax'},31:{'fr me pi':'pony',ga:'shadowfax'}}};
 // Radagast has his own way of travelling
 const mount=(m,b)=>b&&m==='radagast'?'sled':b;
 // who follows behind a party on its way
-const ESCORT={hobbit:{14:{az:'aorc'},15:{az:'aorc',th:'aelf'},16:{da:'adwarf',bl:'agund'}},lotr:{18:{ga:'riders'},25:{ar:'adead'},27:{me:'riders'},28:{ar:'agondor'}}};
-const WILD={hobbit:{1:[['trolls','Bert, Tom and William',0,0,[0,4]],['whitewarg','Azog’s white Warg',-1,'weathertop',[5,5]]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls',[0,0]],['warg','Wargs',1,'trolls',[0,0]]],3:[['giant','Stone giant',1,[441,-62],[2,4]],['giant','Stone giant',1,[434,30],[2,4]]],4:[['hall','',0,0,[-1,5.5]],['hallgoblin','The company fighting the Goblins',0,0,[6,6]],['hall','',0,0,[6.5,9]]],5:[['warg','Wargs',-1,0,[1,4]],['fpines','Azog’s Orcs attacking the Dwarves',0,0,[3,4],1],['eagle','Great Eagles',1,0,[4,4]]],6:[['eagle','Great Eagles',1,0,[0,1]]],7:[['bear','Beorn as a bear',1,0,[0,1],1]],8:[['warg','Wargs',1,0,[2,2]]],9:[['spider','Giant spiders',-1,'co',[1,2]]],10:[['friver','Elves fighting off Bolg’s Orcs, who came to kill Thorin',0,[712,-130],[0,1]]],12:[['smaug','Smaug',1,0,[0,3]],['friver','Legolas and Tauriel fighting Orcs',0,'laketown',[3.5,9],1]],13:[['smaug','Smaug',-1,0,[0,2]]],14:[['fcouncil','The White Council fighting the Ringwraiths',0,0,[0,1],1],['agund','Bolg’s army leaving Gundabad',1,'gundabad',[3,3]]],15:[['aelf','Thranduil’s Elves',1,[776,-152],[0,3]]],16:[['adwarf','Dáin’s Dwarves from the Iron Hills',1,0,[0,0]],['worm','A were-worm',1,[824,-196],[.5,1]],['ffive','The Battle of the Five Armies',0,[806,-164],[1,1]],['ffive','',0,[806,-164],[2,3]],['eagle','Great Eagles',1,0,[4,4]]]},
+const ESCORT={hobbit:{2:{ra:'>warg'},14:{az:'aorc'},15:{az:'aorc',th:'aelf'},16:{da:'adwarf',bl:'agund'}},lotr:{18:{ga:'riders'},25:{ar:'adead'},27:{me:'riders'},28:{ar:'agondor'}}};
+const WILD={hobbit:{1:[['trolls','Bert, Tom and William',0,0,[0,4]],['whitewarg','Azog’s white Warg',-1,'weathertop',[5,5]]],2:[['rabbits','Radagast’s rabbit sled',-1,'trolls',[0,1]],['warg','Wargs',1,'trolls',[1,1]]],3:[['giant','Stone giant',1,[441,-62],[2,4]],['giant','Stone giant',1,[434,30],[2,4]]],4:[['hall','',0,0,[-1,5.5]],['hallgoblin','The company fighting the Goblins',0,0,[6,6]],['hall','',0,0,[6.5,9]]],5:[['warg','Wargs',-1,0,[1,4]],['fpines','Azog’s Orcs attacking the Dwarves',0,0,[3,4],1],['eagle','Great Eagles',1,0,[4,4]]],6:[['eagle','Great Eagles',1,0,[0,1]]],7:[['bear','Beorn as a bear',1,0,[0,1],1]],8:[['warg','Wargs',1,0,[2,2]]],9:[['spider','Giant spiders',-1,'co',[2,3]]],10:[['friver','Elves fighting off Bolg’s Orcs, who came to kill Thorin',0,[712,-130],[0,1]]],12:[['smaug','Smaug',1,0,[0,3]],['friver','Legolas and Tauriel fighting Orcs',0,'laketown',[3.5,9],1]],13:[['smaug','Smaug',-1,0,[0,2]]],14:[['fcouncil','The White Council fighting the Ringwraiths',0,0,[0,1],1],['agund','Bolg’s army leaving Gundabad',1,'gundabad',[4,4]]],15:[['aelf','Thranduil’s Elves',1,[776,-152],[0,3]]],16:[['adwarf','Dáin’s Dwarves from the Iron Hills',1,0,[0,0]],['worm','A were-worm',1,[824,-196],[.5,1]],['ffive','The Battle of the Five Armies',0,[806,-164],[1,1]],['ffive','',0,[806,-164],[2,3]],['eagle','Great Eagles',1,'ravenhill',[5,5]]]},
 lotr:{3:[['rider','A Black Rider',-1,[0,56],[3,4]]],4:[['nazgul','The Black Riders',1,0,[3,3]]],5:[['fweather','Strider driving off the Ringwraiths',0,0,[3,4],1]],6:[['nazgul','The Black Riders',-1,'fr',[0,1]]],8:[['crows','Crebain, Saruman’s spies',-1,0,[-1,-.5]]],9:[['hall','',0,0,[-1,1]],['halltroll','Goblins and a cave troll',0,0,[2,2]],['hallbalrog','The Balrog',0,0,[3,3]],['hall','',0,0,[4,9]],['watcher','The Watcher in the Water',-1,0,[1,1]]],11:[['famon','The Fellowship fighting the Uruk-hai',-1,0,[1,1],1]],13:[['feomer','Éomer’s riders destroying the Uruk-hai',0,[466,352],[-1,-.5],0,'me']],14:[['fellbeast','A fell beast',1,0,[2,2]]],16:[['aeast','An army of Easterlings marching into Mordor',-1,0,[0,1]]],17:[['fharad','Faramir’s Rangers ambushing the Haradrim and a Mûmak',0,0,[1,1],1]],18:[['auruk','Saruman’s Uruk-hai marching on Helm’s Deep',1,0,[1,2]],['fhelm','Elves and Men holding Helm’s Deep against the Uruk-hai',0,0,[3,7],1],['riders','Éomer’s riders, the Rohirrim',1,0,[7,7]]],19:[['fisengard','The Ents fighting Saruman’s Orcs',0,0,[1,1],1],['dam','The Ents breaking the dam and drowning Isengard',0,0,[2,3],1]],20:[['fosgiliath','Gondor fighting the Orcs',0,0,[0,1],1],['fellbeast','A fell beast',1,0,[0,0]]],23:[['fellbeast','The Witch-king’s fell beast',1,0,[-1,0]],['amorgul','The Witch-king’s army marching out',-1,0,[-1,0]]],24:[['adead','The Army of the Dead',-1,0,[2,3],1]],25:[['adead','The Army of the Dead',-1,'dunharrow',[0,1],1],['adead','',-1,0,[2,4],1],['ship','A black ship',1,0,[2,4],1]],26:[['shelob','Shelob',0,0,[0,1],1]],27:[['fpelennor','Rohan charging Sauron’s army on the Pelennor Fields',0,[664,668],[1,2]],['fellbeast','The Witch-king’s fell beast',1,0,[1,1]],['fpelennor2','The Army of the Dead and Rohan against Orcs, Haradrim and a Mûmak',0,[664,668],[3,3]]],28:[['agondor','The armies of Gondor and Rohan',-1,0,[0,3]],['fgate','The last battle, at the Black Gate',0,0,[4,4],1]]}};
 
-// scenes with several journeys: who sets off, and before which line of dialogue (a number past the last line: once the talking is over). co:.5 means going only half the way, and the rest later. Everyone else travels at the start of the scene
-const WHEN={hobbit:{2:'az@0 co,ga@1',3:'co@0 az,bl@9',4:'co@0 ga@6 az,bl@9',5:'co,ga@0 az,bl@2',7:'co,ga@0 az,bl@0',9:'ga@0 co:.6@0 co@3 bl@9',10:'co:.64@0 bl:.6@0 co@2 le@4 bl@9',11:'ga@2 ra@5',12:'co@0 bl@9',13:'bl@0 sm@0',14:'az@0 gl@0 bl@3 le@3',15:'ba@0 th@0 ga@2 az@9',16:'da@0 az@1 co@2 le@2 bl@2',17:'co,ga:.948@0 co@1'},
+// scenes with several journeys: who sets off, and before which line of dialogue (a number past the last line: once the talking is over). co:.5 means going only half the way, and the rest later; co:#2 means as far as the second stop. Everyone else travels at the start of the scene
+const WHEN={hobbit:{2:'ra:#3@0 az@1 ra@2 co,ga@2',3:'co@0 az,bl@9',4:'co@0 ga@6 az,bl@9',5:'co,ga@0 az,bl@2',7:'co,ga@0 az,bl@0',9:'co:#1,ga:#1@0 ga@1 co:#2@1 co,le@5 bl@9',10:'co:.64@0 bl:.6@0 co:.82@2 co@4 le@4 bl@9',11:'ga@2 ra@5',12:'co@0 bl@9',13:'bl@0 sm@0 fi@4',14:'az@0 gl@0 ga@2 bl@4 le@4',15:'ba@0 th@0 ga@2 bi@4 az@9',16:'da@0 az@1 co:#1@2 co@3 le@3 bl@3',17:'le@1 co:#6,ga:#6@1 co@2'},
 lotr:{3:'ga@0 fr:.6@2 me,pi:.6@2 fr,me,pi@4',6:'fr:.8@0 fr@2 ar,me,pi@2 ga@2',12:'me,pi@0 fr@0 ar@4',13:'me,pi@0 ar@0',14:'fr@0 ga@3',16:'fr@0 ga@9 ar@9',18:'ar@0 ga@6',19:'me,pi@0 ar,ga@3',22:'ga,pi@0 fr@9',25:'ar@2 me@9',27:'me@0 ar@3',28:'ar,ga,me,pi@0 fr@4',30:'fr@0 ar,ga,me,pi@0'}};
 // what the journey bubble says on the second half of such a journey
-const ONWARD={hobbit:{9:{co:'Taken prisoner by the Wood-elves'},10:{co:'Escaping the Orcs, down to Lake-town',bl:'Still hunting the Dwarves, down to Lake-town'},17:{co:'Going home to Bag End'}},lotr:{3:{fr:'Running for the ferry to escape a Black Rider',me:'Running for the ferry to escape a Black Rider',pi:'Running for the ferry to escape a Black Rider'},6:{fr:'Over the ford to Rivendell, so Elrond can heal Frodo'}}};
+const ONWARD={hobbit:{2:{ra:'Leading the Wargs away from the Dwarves'},9:{co:['Crossing Mirkwood, the quickest way to Erebor','Going to the Elvenking’s halls, the Dwarves as prisoners'],ga:'Riding to the High Fells to see if the Nazgûl’s tombs are empty'},10:{co:['Escaping the Orcs, down to the lake','Hiding on Bard’s barge to get into Lake-town'],bl:'Still hunting the Dwarves, down to Lake-town'},16:{co:'Going up to Ravenhill to kill Azog'},17:{co:'Going home to Bag End'}},lotr:{3:{fr:'Running for the ferry to escape a Black Rider',me:'Running for the ferry to escape a Black Rider',pi:'Running for the ferry to escape a Black Rider'},6:{fr:'Over the ford to Rivendell, so Elrond can heal Frodo'}}};
 const speaker=n=>n==='Strider'?'Aragorn':n;
 // [film, place, title, text, {party:[waypoints]}, {party: status note}]
 const EAST=[[60,4],'bree','weathertop',[330,-4]],GAP=[[230,250],[290,385]];
 const ST={hobbit:[
  ['auj','hobbiton','An unexpected party','Gandalf marks Bilbo’s door, and thirteen Dwarves empty his pantry. Thorin Oakenshield means to take back Erebor from the dragon Smaug, and he needs a burglar. Bilbo signs the contract and runs after them.',{co:['hobbiton'],ga:['hobbiton']}],
  ['auj','trolls','Three hungry trolls','Bert, Tom and William argue over how to cook the company until Gandalf lets in the dawn and turns them to stone. In the troll hoard they find Glamdring, Orcrist and the small blade that Bilbo later names Sting.',{co:EAST.slice(0,3).concat('trolls'),ga:EAST.slice(0,3).concat('trolls'),az:['weathertop']}],
- ['auj','rivendell','Moon-runes in Rivendell','Chased by Warg riders, the company slips into the hidden valley. Radagast and his rabbits lead the Wargs away. Elrond reads the moon-letters on Thorin’s map, and the White Council calls Gandalf in to explain himself.',{co:['rivendell'],ga:['rivendell'],az:[[300,-35]]},{az:'East of Weathertop'}],
+ ['auj','rivendell','Moon-runes in Rivendell','Chased by Warg riders, the company slips into the hidden valley. Radagast and his rabbits lead the Wargs away. Elrond reads the moon-letters on Thorin’s map, and the White Council calls Gandalf in to explain himself.',{co:['rivendell'],ga:['rivendell'],az:[[300,-35]],ra:['rhosgobel','highpass','trolls',[290,62]]},{az:'East of Weathertop'}],
  ['auj','highpass','The battle of the stone giants','Gandalf stays behind to keep the White Council talking while the Dwarves slip away. High in the pass a storm breaks, and the mountains stand up and fight. The company is standing on one of them.',{co:['highpass'],az:[[372,-62]],bl:[[300,-35],[372,-62]]},{ga:'Still in Rivendell',az:'North of Rivendell',bl:'North of Rivendell'}],
  ['auj','goblin','Riddles in the dark','The floor of a cave drops the company into Goblin-town. Gandalf catches up just in time, and kills the Great Goblin on the way out. Lost below, Bilbo finds a gold ring and wins a riddle game against Gollum. He could kill him, and does not.',{co:['goblin'],ga:['highpass','goblin'],gg:['goblin'],go:['goblin'],az:[[412,-84]],bl:[[412,-84]]},{az:'In the foothills',bl:'In the foothills'}],
  ['auj','pines','Out of the frying pan','The company runs out of the mountains and straight into Azog and his Wargs. They climb the last pine trees at the edge of a cliff and throw burning pine cones. Bilbo stands over the fallen Thorin, and then the Eagles come.',{co:['pines'],ga:['pines'],az:[[446,-102],'pines'],bl:[[446,-102],'pines']}],
  ['auj','carrock','The flight of the Eagles','The Eagles carry everyone out of the fire and set them down on the Carrock, in sight of the Lonely Mountain. Gandalf wakes Thorin, who finally embraces the burglar he doubted.',{co:['carrock'],ga:['carrock']}],
  ['dos','beorn','The skin-changer','The company shelters with Beorn, who is a man by day and a huge bear by night. Azog and his Wargs watch the house from the dark, until Bolg brings a message: his father is summoned to Dol Guldur.',{co:['beorn'],ga:['beorn'],az:[[498,-22],[527,-6]],bl:[[498,-22],[527,-6]]},{az:'Watching Beorn’s house',bl:'Watching Beorn’s house'}],
  ['dos','dolguldur','The hunt changes hands','Azog and Bolg ride to Dol Guldur, where an army is gathering for war. Azog must stay to lead it, so he gives the hunt for Thorin to his son.',{az:[[535,60],'dolguldur'],bl:[[535,60],'dolguldur']}],
- ['dos','elvenking','Spiders in Mirkwood','Gandalf leaves to inspect the tombs in the High Fells. Without him the company loses the path. Bilbo frees them from giant spiders, only for Legolas and Tauriel to march them to Thranduil’s dungeons.',{co:[[565,-60],[620,-95],'elvenking'],ga:['fells'],le:['elvenking'],bl:[[680,110],[715,-10],[708,-88],'elvenking']}],
+ ['dos','elvenking','Spiders in Mirkwood','Gandalf leaves to inspect the tombs in the High Fells. Without him the company loses the path. Bilbo frees them from giant spiders, only for Legolas and Tauriel to march them to Thranduil’s dungeons.',{co:[[546,-76],[620,-95],'elvenking'],ga:[[546,-76],'fells'],le:[[620,-95],'elvenking'],bl:[[680,110],[715,-10],[708,-88],'elvenking']}],
  ['dos','laketown','Barrels out of bond','Bilbo sends the Dwarves down the river in barrels, with Bolg’s Orcs and the Elves fighting along the banks. Kíli takes a Morgul arrow. Bard, a bargeman, smuggles them into Lake-town.',{co:[[715,-118],'laketown'],le:[[715,-118],'laketown'],bl:[[712,-119]]},{bl:'On the river, just short of Lake-town'}],
  ['dos','dolguldur','The Necromancer revealed','Gandalf meets Radagast at the empty tombs of the High Fells, and they ride to Dol Guldur. He sends Radagast to fetch Galadriel and goes in alone. He finds an army, and then the thing behind it: Sauron, returned. His staff is destroyed and he is locked in a cage.',{ga:[[520,-40],[545,80],'dolguldur'],ra:['dolguldur','lorien']},{ga:'Prisoner in Dol Guldur'}],
  ['dos','erebor','Inside the Mountain','The last light of Durin’s Day shows the keyhole. Bilbo goes in for the Arkenstone and wakes Smaug. The Dwarves try to drown him in molten gold, but he shakes it off and flies to burn Lake-town.',{co:[[746,-140],'erebor'],bl:['laketown']}],
- ['bfa','laketown','Fire over the water','Smaug destroys Lake-town in a night. Bard rests the last black arrow on his son’s shoulder and shoots through the gap in the dragon’s armour. The survivors walk to the ruins of Dale.',{bl:[[712,-140],[695,-172]],sm:['erebor','laketown']},{bl:'On the road to Gundabad'}],
- ['bfa','dolguldur','The White Council strikes','Galadriel, Elrond, Saruman and Radagast free Gandalf and drive Sauron into the East. Far to the north, Legolas and Tauriel scout Gundabad and see a second army ready to march.',{le:[[690,-180],[560,-215],'gundabad'],bl:[[560,-222],'gundabad'],az:[[660,170],[725,20]],gl:['lorien','dolguldur']},{az:'Marching on Erebor',ga:'Free again, in Dol Guldur'}],
- ['bfa','dale','Dragon-sickness','Thorin has his gold and will not share it. Men and Elves gather in Dale. To buy peace, Bilbo secretly hands the Arkenstone to Bard and Thranduil.',{ga:[[640,120],[720,-20],'dale'],az:[[715,-150]],ba:['laketown','dale'],th:['elvenking',[715,-165],'dale']},{az:'At the edge of Dale'}],
- ['bfa','dale','The Battle of the Five Armies','Dáin’s Dwarves arrive from the Iron Hills, and then Azog’s Orcs break out of the ground. Thorin comes to his senses and climbs Ravenhill. Fíli, Kíli and Thorin all die there, and so do Azog and Bolg.',{co:['dale'],da:['ironhills','dale'],le:[[560,-215],[690,-180],'dale'],az:['dale'],bl:[[560,-232],[680,-200],'dale']},{az:'Killed by Thorin on Ravenhill',bl:'Killed by Legolas on Ravenhill'}],
- ['bfa','hobbiton','There and back again','Bilbo rides home with a chest of memories to find his furniture being auctioned. He still has the ring. Sixty years later, there is a knock at the door.',{co:[[640,-190],'beorn','rivendell','weathertop','bree','buckland','hobbiton'],ga:[[640,-190],'beorn','rivendell','weathertop','bree','buckland','hobbiton']},{ga:'Parts from Bilbo at the Shire’s edge',az:'Dead',bl:'Dead',le:'Legolas rides north to find Strider'}]
+ ['bfa','laketown','Fire over the water','Smaug destroys Lake-town in a night. Bard rests the last black arrow on his son’s shoulder and shoots through the gap in the dragon’s armour. The survivors walk to the ruins of Dale.',{bl:[[712,-140],[695,-172]],sm:['erebor','laketown'],fi:['laketown','erebor']},{bl:'On the road to Gundabad'}],
+ ['bfa','dolguldur','The White Council strikes','Galadriel, Elrond, Saruman and Radagast free Gandalf and drive Sauron into the East. Far to the north, Legolas and Tauriel scout Gundabad and see a second army ready to march.',{le:[[690,-180],[560,-215],'gundabad'],bl:[[560,-222],'gundabad'],az:[[660,170],[725,20]],gl:['lorien','dolguldur'],ga:['rhosgobel']},{az:'Marching on Erebor',ga:'Free again, at Radagast’s house'}],
+ ['bfa','dale','Dragon-sickness','Thorin has his gold and will not share it. Men and Elves gather in Dale. To buy peace, Bilbo secretly hands the Arkenstone to Bard and Thranduil.',{ga:[[640,120],[720,-20],'dale'],az:[[715,-150]],ba:['laketown','dale'],th:['elvenking',[715,-165],'dale'],bi:['erebor','dale']},{az:'At the edge of Dale'}],
+ ['bfa','dale','The Battle of the Five Armies','Dáin’s Dwarves arrive from the Iron Hills, and then Azog’s Orcs break out of the ground. Thorin comes to his senses and climbs Ravenhill. Fíli, Kíli and Thorin all die there, and so do Azog and Bolg.',{co:['dale','ravenhill'],da:['ironhills','dale'],le:[[560,-215],[690,-180],'dale','ravenhill'],az:['ravenhill'],bl:[[560,-232],[680,-200],'ravenhill']},{az:'Killed by Thorin on Ravenhill',bl:'Killed by Legolas on Ravenhill'}],
+ ['bfa','hobbiton','There and back again','Bilbo rides home with a chest of memories to find his furniture being auctioned. He still has the ring. Sixty years later, there is a knock at the door.',{co:[[640,-190],'beorn','rivendell','weathertop','bree','buckland','hobbiton'],ga:[[640,-190],'beorn','rivendell','weathertop','bree','buckland','hobbiton'],le:['ravenhill',[640,-222],[560,-212]]},{ga:'Parts from Bilbo at the Shire’s edge',az:'Dead',bl:'Dead',le:'Legolas rides north to find Strider'}]
 ],lotr:[
  ['fotr','hobbiton','A long-expected party','Bilbo turns 111, makes a rude speech and vanishes. With some pushing from Gandalf he leaves his magic ring to Frodo and sets off for Rivendell.',{fr:['hobbiton'],ga:['hobbiton']}],
  ['fotr','minas','The scroll of Isildur','Uneasy about Bilbo’s ring, Gandalf rides to Minas Tirith. Deep in the archives he finds Isildur’s own account of the One Ring, and learns that fire will show its hidden writing.',{ga:['bree',[190,190],[280,395],'edoras',[530,500],'minas']}],
@@ -277,17 +282,17 @@ lotr:[
  {fr:'Saying goodbye',ga:'Sailing west','me pi':'Waving from the quay',ar:'Ruling Gondor'}]};
 // how each party travelled into a scene, by scene number; every route needs an entry
 const GO={hobbit:{
- 1:{'co ga':'Riding east to win back Erebor'},2:{'co ga':'Running to Rivendell to escape the Wargs',az:'Following the trail to catch Thorin'},
+ 1:{'co ga':'Riding east to win back Erebor'},2:{ra:'Racing to warn Gandalf about Dol Guldur','co ga':'Running to Rivendell to escape the Wargs',az:'Following the trail to catch Thorin'},
  3:{co:'Slipping out of Rivendell before the White Council can stop them','az bl':'Tracking the Dwarves into the mountains'},
  4:{co:'Falling through a cave floor into Goblin-town',ga:'Hurrying after the Dwarves to rescue them','az bl':'Closing in to catch the Dwarves'},
  5:{'co ga':'Running down the mountain to escape the Goblins','az bl':'Crossing the mountains to trap the Dwarves'},6:{'co ga':'Flying to the Carrock, safe from Azog'},
  7:{'co ga':'Running to Beorn’s house to hide from the Orcs','az bl':'Hunting the Dwarves to Beorn’s door'},8:{'az bl':'Riding to Dol Guldur, where the Necromancer has called them'},
- 9:{co:'Crossing Mirkwood, the quickest way to Erebor',ga:'Riding to the High Fells to see if the Nazgûl’s tombs are empty',bl:'Riding around Mirkwood to catch the Dwarves'},
+ 9:{'co ga':'Riding Beorn’s ponies to the edge of Mirkwood',le:'Going to the Elvenking’s halls, the Dwarves as prisoners',bl:'Riding around Mirkwood to catch the Dwarves'},
  10:{co:'Escaping down the river in barrels',le:'Racing to Lake-town to heal Kíli',bl:'Riding after the barrels to kill Thorin'},11:{ga:'Riding to Dol Guldur to unmask the Necromancer',ra:'Taking Gandalf’s message to Galadriel in Lothlórien'},
- 12:{co:'Sailing to Erebor to find the secret door by Durin’s Day',bl:'Sneaking into Lake-town to finish the Dwarves'},13:{bl:'Riding to Gundabad to fetch a second army',sm:'Flying to burn Lake-town for helping the Dwarves'},
- 14:{bl:'Riding on to Gundabad to lead out its army',le:'Riding to Gundabad to see what Bolg is planning',az:'Marching his army north to take Erebor',gl:'Coming to Dol Guldur to rescue Gandalf'},
- 15:{ga:'Riding to Dale to warn them about Azog’s army',az:'Bringing his army to the edge of Dale',ba:'Leading Lake-town’s survivors to shelter in Dale',th:'Marching to Dale to claim his people’s white gems'},
- 16:{co:'Charging out of Erebor to join the battle',le:'Racing back to warn Thorin about Bolg',az:'Attacking Dale and Erebor',bl:'Bringing the Gundabad army to finish the battle',da:'Bringing a Dwarf army to help his cousin Thorin'},17:{'co ga':'Travelling home to the Shire'}},
+ 12:{co:'Sailing to Erebor to find the secret door by Durin’s Day',bl:'Sneaking into Lake-town to finish the Dwarves'},13:{bl:'Riding to Gundabad to fetch a second army',sm:'Flying to burn Lake-town for helping the Dwarves',fi:'Crossing the lake to find Thorin in Erebor'},
+ 14:{bl:'Riding on to Gundabad to lead out its army',le:'Riding to Gundabad to see what Bolg is planning',az:'Marching his army north to take Erebor',gl:'Coming to Dol Guldur to rescue Gandalf',ga:'Escaping to Radagast’s house, where Gandalf can recover'},
+ 15:{ga:'Riding to Dale to warn them about Azog’s army',az:'Bringing his army to the edge of Dale',bi:'Sneaking out to give Bard and Thranduil the Arkenstone',ba:'Leading Lake-town’s survivors to shelter in Dale',th:'Marching to Dale to claim his people’s white gems'},
+ 16:{co:'Charging out of Erebor to join the battle',le:'Racing to Ravenhill to warn Thorin about Bolg',az:'Taking Ravenhill, to command his army from there',bl:'Bringing the Gundabad army to finish the battle',da:'Bringing a Dwarf army to help his cousin Thorin'},17:{'co ga':'Travelling home to the Shire',le:'Going north to find a Ranger called Strider'}},
 lotr:{
  1:{ga:'Riding to Minas Tirith to find out what Bilbo’s ring is'},2:{ga:'Hurrying back to test the ring in Frodo’s fire'},
  3:{fr:'Leaving the Shire to keep the Ring safe','me pi':'Running from Farmer Maggot with his vegetables',ga:'Riding to Isengard to ask Saruman for help'},4:{'fr me pi':'Walking to Bree to meet Gandalf'},
@@ -319,6 +324,7 @@ Gandalf|The dawn will take you all!
 Thorin|Look what the trolls were hiding. Elvish swords!
 Azog|The Dwarves came this way. I can smell them.
 -
+Radagast|Gandalf! A dark power has woken in Dol Guldur.|trolls
 Radagast|I’ll draw the Wargs off. These are Rhosgobel rabbits!|trolls
 Elrond|There is a hidden message here, written in moonlight.
 Thorin|Then read it. We have little time.
@@ -361,6 +367,7 @@ Azog|I must lead the armies now, Bolg.
 Azog|Do you still thirst for Dwarf blood?
 Bolg|I will bring you the Dwarf king’s head.
 -
+Gandalf|I must leave you here. Stay on the path!
 Thorin|Where is the path? We’ve lost the path!
 Bilbo|Spiders! Hold on, I’m coming!
 Bilbo|That’s a good name. Sting.
@@ -394,23 +401,28 @@ Bilbo|What have we done?
 Smaug|Who are you, that would stand against me?
 Bard|Look at me, son. Not at the dragon.
 Balin|The dragon is dead! Soon everyone will know.
+Bilbo|You all need to leave. Thorin isn’t himself.
 -
 Galadriel|I have come for Mithrandir, and I will have him.
 Saruman|Leave Sauron to me.
 Gandalf|I must get to Dale. War is coming.
+Radagast|Then take my staff, and a horse.|rhosgobel
 Legolas|A second army! We have to warn them.
 -
 Bard|You promised my people a share of that gold.
 Thorin|I will not part with a single coin.
 Gandalf|Forget the gold! An army of Orcs is coming.
 Bilbo|If he won’t share, I’ll give them the Arkenstone.
+Bilbo|I took it as my share of the treasure.
 -
 Dáin|Good morning! How are we all?
 Thorin|Will you follow me, one last time?
+Thorin|Azog is up on Ravenhill. I’m going to kill him.
 Azog|Your line ends here.
 Thorin|If more people valued home above gold, this world would be a merrier place.
 Bilbo|Stay with me, Thorin. Look, the Eagles are here!
 -
+Thranduil|Go north, Legolas. Find a Ranger called Strider.|ravenhill
 Gandalf|Magic rings should not be used lightly, Bilbo.
 Bilbo|Stop! That’s my furniture you’re selling!
 Auctioneer|And who is this Thorin you went off to work for?
@@ -629,10 +641,10 @@ const G=[],near=(x,y,r)=>Object.values(P).some(p=>Math.abs(p[1]-x)<r*1.25&&y-p[2
 WOOD.forEach(([k,p,n])=>{const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;let i=0,g=0;while(i<n&&g++<n*6){const x=x0+R()*w,y=y0+R()*h;if(inside(x,y,p)){i++;if(!near(x,y,13))G.push({t:k,x,y,s:4.5+R()*3})}}});
 [[[[420,-250],[440,-140],[446,-50],[432,50],[424,140],[395,230],[352,300],[326,345]],98,26,17],[[[470,-245],[600,-240],[720,-255],[820,-245]],34,20,12],[[[300,-255],[370,-245],[430,-235]],14,18,12],[[[-262,-310],[-240,-200],[-240,-60]],26,17,13],[[[-262,72],[-240,130],[-190,185]],15,14,11],[[[80,615],[190,575],[290,505],[350,500],[440,510],[520,532],[600,560],[632,578]],64,24,13],[[[722,428],[800,412],[900,424],[1025,418]],32,20,9,1],[[[708,462],[722,520],[735,560],[738,620],[756,685],[810,735],[900,750],[1030,744]],52,21,9,1],[[[880,-180],[1010,-165]],12,13,12],[[[612,372],[640,380],[632,405]],9,9,9,1],[[[60,-90],[120,-70]],7,9,8],[[[200,-20],[230,-60]],6,8,7]].forEach(([l0,n0,s,w,d])=>{const l=warp(l0),len=p=>p.reduce((t,a,i)=>i?t+Math.hypot(a[0]-p[i-1][0],a[1]-p[i-1][1]):0,0),n=Math.round(n0*len(l)/len(l0)),q=smooth(l,20);for(let i=0;i<n;i++){const a=q[Math.min(q.length-1,Math.floor((i+R())/n*q.length))],x=a[0]+(R()-.5)*w*2,y=a[1]+(R()-.5)*w*1.4;if(!near(x,y,14))G.push({t:'m',x,y,s:s*(.7+R()*.55),d,j:R()})}});
 G.sort((a,b)=>a.y-b.y);
-const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=null;trips[s][k]=ST[s].map(b=>{const w=b[4][k];if(!w)return null;const q=smooth((last?[last]:[]).concat(w.map(pt)));last=q.at(-1);return q})}}
+const trips={};for(const s in ST){trips[s]={};for(const k in PARTY[s]){let last=null;trips[s][k]=ST[s].map(b=>{const w=b[4][k];if(!w)return null;const at=last&&!ONCE.includes(k)?[last]:[],q=smooth(at.concat(w.map(pt)));q.stop=n=>span(q.slice(0,(n-1+at.length)*10+1))/span(q);last=q.at(-1);return q})}}
 const cut=(q,t)=>{if(t>=1||q.length<2)return q;let L=0;const d=q.map((a,i)=>i?L+=Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0),g=L*t,i=Math.max(1,d.findIndex(v=>v>=g)),f=(g-d[i-1])/((d[i]-d[i-1])||1),a=q[i-1],b=q[i];return[...q.slice(0,i),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]]};
 const span=q=>q.reduce((n,a,i)=>i?n+Math.hypot(a[0]-q[i-1][0],a[1]-q[i-1][1]):0,0);
-const where=(k,at)=>{const pr=at??pg(k);if(ONCE.includes(k)&&(!trips[saga][k][beat]||!leg?.ks.includes(k)))return null;if(saga==='lotr'?(k==='bo'&&beat>11)||(k==='ga'&&beat>9&&beat<14):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&(at??pg('co'))<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
+const where=(k,at)=>{const pr=at??pg(k);if(k==='bi'&&beat!==15)return null;if(ONCE.includes(k)&&(!trips[saga][k][beat]||!leg?.ks.includes(k)))return null;if(saga==='lotr'?(k==='bo'&&beat>11)||(k==='ga'&&beat>9&&beat<14):(beat===17&&(k==='az'||k==='bl'))||(k==='az'&&beat===1&&(at??pg('co'))<1)||((k==='gg'||k==='go')&&beat!==4))return null;const t=trips[saga][k];if(t[beat])return cut(t[beat],pr).at(-1);for(let i=beat;i--;)if(t[i])return t[i].at(-1);return null};
 const folk=ks=>{const n=ks.flatMap(k=>k==='co'?[...(chasing()?[]:['Bilbo']),...(beat===17?[]:['the Dwarves'])]:crew(saga,k,beat).filter(m=>m!=='treebeard'&&!away(saga,beat,m,k)).map(m=>NAME[m]));if(ks.includes('bo'))return'The Fellowship';const t=n.length>4?n[0]+' and the others':n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0];return t[0].toUpperCase()+t.slice(1)};
 const hue=n=>{const w=speaker(n),ks=Object.keys(CREW[saga]),has=l=>l.some(m=>NAME[m]===w),k=ks.find(k=>has(crew(saga,k,beat)))||ks.find(k=>has(CREW[saga][k]));return k?COL[crew(saga,k,beat).find(m=>NAME[m]===w)||CREW[saga][k].find(m=>NAME[m]===w)]:GUEST[n][1]};
 const ink=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),l=.2126*r+.7152*g+.0722*b;return 1.05/(l+.05)>(l+.05)/.055?'#ffffff':'#0d1512'};
@@ -640,14 +652,14 @@ const voice=n=>`--c:${hue(n)};--t:${ink(hue(n))}`;
 const pic=(m,c)=>`<i ${VILLAIN.has(m)?'class="sq" ':''}style="background:${COL[m]||c}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#f-${m}" width="24" height="24"/></svg></i>`;
 // break the scene into its steps
 function plan(){const T=TALK[saga][beat],go=GO[saga][beat],movers=Object.keys(trips[saga]).filter(k=>trips[saga][k][beat]?.length>1&&(ONCE.includes(k)||where(k,1))),w=WHEN[saga][beat];
- const legs=w?w.split(' ').map(l=>{const[a,n]=l.split('@'),[ks,to]=a.split(':');return{ks:ks.split(','),to:+(to||1),n:Math.min(T.length,+n)}}):movers.length?[{ks:movers,to:1,n:0}]:[];
- const far={};for(const l of legs){l.from=far[l.ks[0]]||0;for(const k of l.ks)far[k]=l.to}
+ const legs=w?w.split(' ').map(l=>{const[a,n]=l.split('@'),p=a.split(',').map(q=>q.split(':')),last=p.at(-1)[1]||'1',at={};for(const[k,t=last]of p)at[k]=[0,t[0]==='#'?trips[saga][k][beat].stop(+t.slice(1)):+t];return{ks:p.map(q=>q[0]),at,n:Math.min(T.length,+n)}}):movers.length?[{ks:movers,at:Object.fromEntries(movers.map(k=>[k,[0,1]])),n:0}]:[];
+ const far={};for(const l of legs){for(const k of l.ks){l.at[k][0]=far[k]||0;far[k]=l.at[k][1]}[l.from,l.to]=l.at[l.ks[0]]}
  STEPS=[];for(let i=0;i<=T.length;i++){for(const l of legs)if(l.n===i)STEPS.push({...l,cue:i-.5});if(i<T.length)STEPS.push({say:i})}}
 // who is missing from a scene, during which lines, and from which party if not all: the fallen, and Sam after he is sent home
-const AWAY={hobbit:{11:{radagast:[4.5,99,'ga']},16:{az:[3,99],bolg:[3,99]}},lotr:{9:{ga:[5,99]},11:{bo:[5,99]},24:{sam:[-1,99]},25:{sam:[-1,99]},26:{sam:[-1,.5],gollum:[0,99]},29:{gollum:[5,99]}}};
-const away=(s,i,m,k)=>{const a=AWAY[s][i]?.[m],n=leg?leg.cue:talk;return!!a&&n>=a[0]&&n<=a[1]&&(!a[2]||a[2]===k)};
+const AWAY={hobbit:{9:{legolas:[-9,3.9],tauriel:[-9,3.9],le:[-9,3.9]},10:{bard:[-9,1.9]},11:{radagast:[4.5,99,'ga']},14:{radagast:[-9,1.4,'ga']},15:{co:[[-9,3.4,'bi'],[3.5,99,'co']]},16:{az:[4,99],bolg:[4,99]}},lotr:{9:{ga:[5,99]},11:{bo:[5,99]},24:{sam:[-1,99]},25:{sam:[-1,99]},26:{sam:[-1,.5],gollum:[0,99]},29:{gollum:[5,99]}}};
+const away=(s,i,m,k)=>{const a=AWAY[s][i]?.[m],n=leg?leg.cue:talk;return!!a&&(a[0][0]?a:[a]).some(([from,to,p])=>n>=from&&n<=to&&(!p||p===k))};
 // how far everyone is when step n begins
-const before=n=>{const o={};STEPS.forEach((s,j)=>s.ks?.forEach(k=>{o[k]??=0;if(j<n)o[k]=s.to}));return o};
+const before=n=>{const o={};STEPS.forEach((s,j)=>s.ks?.forEach(k=>{o[k]??=0;if(j<n)o[k]=s.at[k][1]}));return o};
 const setTo=n=>{PR=before(n)};
 // where line i is spoken
 function spokenAt(i){const[n,,at]=TALK[saga][beat][i],me=speaker(n),k=Object.keys(CREW[saga]).find(k=>!ONCE.includes(k)&&crew(saga,k,beat).some(m=>NAME[m]===me)),done=STEPS.findIndex(s=>s.say===i);return(k&&where(k,before(done)[k]??1))||pt(at||ST[saga][beat][1])}
