@@ -95,6 +95,9 @@ function terrain(){const n=NX*NY,pos=new Float32Array(n*3),uv=new Float32Array(n
 /* ---------- building blocks: a model is a list of [shape, colour, x,y,z, width,height,depth, turn x,y,z] ---------- */
 const unit=(g,up)=>{g=g.index?g.toNonIndexed():g;if(up)g.translate(0,.5,0);return g.attributes.position.array};
 const SHAPE={box:unit(new THREE.BoxGeometry(1,1,1),1),cyl:unit(new THREE.CylinderGeometry(.5,.5,1,9),1),tap:unit(new THREE.CylinderGeometry(.36,.5,1,8),1),sq:unit(new THREE.CylinderGeometry(.42,.6,1,4).rotateY(Math.PI/4),1),cone:unit(new THREE.ConeGeometry(.5,1,8),1),pyr:unit(new THREE.ConeGeometry(.71,1,4).rotateY(Math.PI/4),1),ball:unit(new THREE.IcosahedronGeometry(.5,1)),dome:unit(new THREE.SphereGeometry(.5,10,5,0,7,0,Math.PI/2)),ring:unit(new THREE.TorusGeometry(.5,.07,5,18).rotateX(Math.PI/2)),roof:(()=>{const a=[-.5,0,.5],b=[.5,0,.5],c=[0,1,.5],d=[-.5,0,-.5],e=[.5,0,-.5],f=[0,1,-.5];return[a,b,c,e,d,f,b,e,f,b,f,c,d,a,c,d,c,f,a,d,e,a,e,b].flat()})()};
+// a wall that runs out to a sharp edge, like the bow of a ship: x is its length, the edge leans out a little at the top
+SHAPE.prow=(()=>{const T=[[-.5,1,-.5],[-.5,1,.5],[.5,1,0]],B=[[-.5,0,-.5],[-.5,0,.5],[.36,0,0]],f=[[T[0],T[1],T[2]],[B[0],B[1],B[2]],...[[0,1],[1,2],[2,0]].flatMap(([i,j])=>[[T[i],T[j],B[i]],[T[j],B[j],B[i]]])];
+ return f.flatMap(t=>{const[a,b,c]=t,u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],m=[0,1,2].map(i=>(a[i]+b[i]+c[i])/3-[-.17,.5,0][i]);return(n[0]*m[0]+n[1]*m[1]+n[2]*m[2]>0?[a,b,c]:[a,c,b]).flat()})})();
 const matte=new THREE.MeshLambertMaterial({vertexColors:true}),skinny=new THREE.MeshLambertMaterial({vertexColors:true}),peglight={value:.3},glow=new THREE.MeshBasicMaterial({vertexColors:true}),ghost=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.72,emissive:'#1c8a63',emissiveIntensity:.6});
 const M4=new THREE.Matrix4,V3=()=>new THREE.Vector3;
 // a thin rod from one point to another
@@ -129,7 +132,19 @@ const LAND={
  havens:[-6,-8,[...tower3(W1,-6,0,4,12,'#7fa6b8'),...tower3(W1,1,-4,4.5,17,'#7fa6b8'),...tower3(W1,8,0,3.6,10,'#7fa6b8'),['box','#8a6a4a',-12,-1,9,3,2,14],['tap','#6a4b34',-22,-1.2,8,5,2.4,14,0,.4],['cyl','#5b4229',-22,1,8,.6,13,.6],['box',W1,-22,3,8,.4,9,9,0,.4]]],
  bree:[0,-9,[...house(-8,0),...house(0,-4,1.2),...house(8,0,1,'#e4d3ae','#6d4a35'),...house(-3,4,.8),...house(5,5,.8,'#eadfc4','#a0603c'),['ring','#7a5a38',0,.6,0,28,9,20]]],
  weathertop:[0,-9,[['ring',W3,0,14.5,0,11,8,11],...[0,1,2,3,4,5,6].map(i=>['box',i%2?W2:W3,Math.cos(i*.9)*5.4,14,Math.sin(i*.9)*5.4,1.8,[6,3,7.5,2.4,5,3.6,2][i],1.5,0,-i*.9])]],
- rivendell:[0,-10,[...tower3(W1,-8,0,4,10,'#5d8fa8'),...tower3(W1,0,-4,5,15,'#5d8fa8'),...tower3(W1,8,-1,4,9,'#5d8fa8'),['box','#efe6cf',-3,0,3,14,4,5],['roof','#5d8fa8',-3,4,3,5.4,3,15,0,1.571],['box',W2,13,0,4,9,1,2.4]]],
+ // terraces under a cliff, with waterfalls, slender spires, open pavilions and trees that are always turning gold
+ rivendell:[0,-10,[['sq','#a9aa9d',-14,-1,-11,20,19,13],['sq','#bab9ac',0,-1,-13,24,27,14],['sq','#9fa094',14,-1,-11,20,22,13],['sq','#8f9187',-22,-1,-7,11,11,12],['sq','#b0b0a3',22,-1,-8,11,13,12],
+  ...[[-14,18,-11,11,3,8],[0,26,-13,13,3.4,9],[14,21,-11,11,3.2,8],[-22,10,-7,6,2,7],[22,12,-8,6,2.2,7]].map(q=>['dome','#6f9a4a',...q]),
+  ...[[-7.4,20,1.9],[8,22,2.3]].flatMap(([x,h,w])=>[['box','#e6f6f8',x,0,-5.2,w,h,1.1,-.12],['box','#a9d9e2',x+w*.2,0,-4.9,w*.3,h*.97,1,-.12],['ball','#f4fbfc',x,3.4,-3.4,w*2.1,2.2,2.6]]),
+  ['box','#cfc8b2',0,-1,-.6,37,3.6,9.6],['box',W1,0,2.4,-.6,37.8,.6,10.2],['box','#d9d3bf',0,3,-2,23,3,7],['box',W1,0,5.8,-2,23.8,.6,7.6],['cyl','#58aab4',-13.4,2.7,1.4,6.4,.5,5],['cyl','#58aab4',13.6,2.7,1.4,6,.5,5],
+  ['box','#f3ead2',0,6,-2.4,9,9,5.4],['roof','#4f87a3',0,14.6,-2.4,11.4,8.6,7],['box','#33566a',0,6,.4,2.6,5.4,.4],['cyl','#33566a',0,11.3,.4,2.6,.4,2.6,1.571],['cyl','#ffe7a3',0,16.6,1.2,2.2,.3,2.2,1.571],
+  ...[-1,1].flatMap(s=>[['box','#efe6cf',s*7.6,6,-2.6,6.4,6,4.6],['roof','#5d95b0',s*7.6,11.7,-2.6,7.8,5.2,6],...[-1,1].map(q=>['box','#33566a',s*7.6+q*1.5,6.6,-.2,1.1,3.6,.3]),
+   ...tower3(W1,s*12.6,-3,3.4,17,'#4f87a3',2),['cyl','#cbb67a',s*12.6,17.6,-3,3.6,.6,3.6],
+   ...[0,1,2,3,4,5].map(i=>['cyl',W1,s*15.4+Math.cos(i*1.047)*2.5,3,1.6+Math.sin(i*1.047)*2.1,.55,5.4,.55]),['cyl',W2,s*15.4,8.3,1.6,6.6,.6,5.8],['dome','#5d95b0',s*15.4,8.8,1.6,6.2,3.4,5.4],['cone','#cbb67a',s*15.4,11.9,1.6,.8,2.4,.8]]),
+  ...tower3('#fbf8ee',-3.6,-5,3.2,27,'#4f87a3',4),...tower3('#fbf8ee',3.8,-5.4,2.8,22,'#5d95b0',4),['cyl','#cbb67a',-3.6,29.6,-5,3.2,.7,3.2],['cyl','#cbb67a',3.8,24.8,-5.4,2.8,.7,2.8],
+  ...[...Array(9).keys()].map(i=>['cyl',W1,-9.6+i*2.4,3,2.6,.5,3.4,.5]),['box',W1,0,6.2,2.6,20.6,.6,1],
+  ...[0,1,2].map(i=>['box',W2,0,i*.9-.9,5.6-i*.9,5,1,1.4]),
+  ...[[-19.4,2.6,3,5.4],[-10.6,3,4.2,3.4],[10.8,3,4.2,3.6],[19.6,2.6,2.6,5.6],[-24,0,2,5],[24.4,0,1,5],[-18,3,-4,4.6],[18.4,3,-4.4,4.8]].flatMap(([x,y,z,r],i)=>[['cyl','#6b4a2c',x,y-1,z,.7,r*.7+1,.7],['ball',['#e0a63a','#c9702c','#edc35a','#a9b14c'][i%4],x,y+r*.95,z,r,r*1.05,r],['ball',['#edc35a','#dc8c36','#f3d57c','#c4c860'][i%4],x+r*.2,y+r*1.3,z+r*.15,r*.6]])]],
  carrock:[0,-8,[['tap','#8b867c',0,0,0,11,14,10],['tap','#7a756c',2,0,3,8,8,8]]],
  beorn:[2,-9,[['box','#8a5f38',0,0,0,12,4,7],['roof','#c9a35a',0,4,0,8.4,5,13,0,1.571],['ring','#7a5a38',0,.6,2,26,8,18]]],
  goblin:[0,-8,[['box','#6d4b2d',-5,3,0,8,.7,3,0,.4],['box','#7a5533',4,6,-1,9,.7,3,0,-.3],['cyl','#4b3423',-8,0,1,.8,7,.8],['cyl','#4b3423',0,0,-1,.8,9,.8],['cyl','#4b3423',8,0,0,.8,9,.8],['box','#8a5f38',5,6.5,-1,4,3,3]]],
@@ -154,7 +169,11 @@ const LAND={
  edoras:[0,-11,[['box','#7c4a2b',0,10,0,16,4.4,7],['roof','#f2c02f',0,14.4,0,9,6,18,0,1.571],...house(-11,8,.8,'#a87a4a','#cda24a').map(p=>[p[0],p[1],p[2],p[3]+4,...p.slice(4)]),...house(11,7,.8,'#a87a4a','#cda24a').map(p=>[p[0],p[1],p[2],p[3]+4,...p.slice(4)]),['cyl','#5b4229',13,8,0,.4,12,.4],['box','#2f7a48',15,16,0,4,3,.3]]],
  dunharrow:[4,-9,[['box','#4b4a4c',0,0,-2,10,12,3],['box',BL,0,0,-.4,4,8,1],...[-9,-5,5,9].map(x=>['pyr','#d9cdae',x,0,5,4,4,4])]],
  pelargir:[-6,-8,[...tower3(W1,-7,0,4,9,'#b85f3a'),...house(0,0,1.1,W1,'#b85f3a'),...house(7,1,1,W1,'#b85f3a'),...house(-1,6,.8,W1,'#b85f3a'),['box','#8a6a4a',9,0,7,10,1,2.6]]],
- minas:[-4,-13,[...[[26,5],[22,5],[18,5],[14,4.5],[10.5,4.5],[7.5,4]].flatMap(([w,h],i)=>{const y=[0,5,10,15,19.5,24][i];return[['cyl',i%2?'#e8e6dc':W1,0,y,-i*.9,w,h,w*.86],['cyl',W2,0,y+h-.9,-i*.9,w+.9,.9,w*.86+.9]]}),['tap',W1,0,28,-4.6,3.4,15,3.4],['cone',W2,0,43,-4.6,3.6,7,3.6],['box',W1,0,0,3,2.6,28,15],['box','#4b4038',0,0,11.4,4,4,1]]],
+ // built against Mindolluin in the west; the great pier of rock runs out of the mountain, through every wall, and points east over the Pelennor
+ minas:[-4,-13,[...[[26,5],[22.4,5],[18.8,5],[15,4.5],[11.6,4.5],[8.6,4]].flatMap(([w,h],i)=>{const y=[0,5,10,15,19.5,24][i],x=-i*.9;return[['cyl',i%2?'#e8e6dc':W1,x,y,0,w,h,w*.9],['cyl',W2,x,y+h-.9,0,w+.9,.9,w*.9+.9],...[-.95,-.5,-.1,.45,.85].map(a=>['pyr','#cfd3d6',x+Math.cos(a+.7)*w*.41,y+h,Math.sin(a+.7)*w*.37,1.7,2.6,1.7])]}),
+  ['prow','#c3c0b5',4,-1,0,30,28,4.6],['prow',W1,4,26.8,0,31,.9,5.6],['prow','#e9e6da',4.4,27.4,0,29.6,1.2,4.4],['tap',W1,-5,28,0,3.6,16,3.6],['cone',W2,-5,44,0,3.8,8,3.8],['box','#ece9de',-9,28,0,5,5,6],['pyr','#9aa1a6',-9,33,0,6,3,7],['ball','#f4f1ea',5,31.4,0,2.4],['cyl','#6b4a2c',5,29,0,.4,1.6,.4],
+  ['box','#4b4038',9.6,0,8,4,4.6,1.2,0,.62],['box',W1,7.6,0,9.4,1.7,7,2,0,.62],['box',W1,11.5,0,6.6,1.7,7,2,0,.62],
+  ['pyr','#e6e2d6',-20,-2,-2,29,47,26],['pyr','#d2cec3',-14,-2,-10,21,36,17,0,.5],['pyr','#c6c2b8',-15,-2,8,18,27,14,0,.3],['pyr','#dedace',-29,-2,2,24,34,24,0,.4],['pyr','#fbfaf6',-20,32.2,-2,8.8,13.2,7.9]]],
  osgiliath:[-13.4,-8,[['box',W2,-9,0,0,5,8,5],['box',W3,-3,0,-3,4,5,4],['dome',W2,3,3,-2,9,7,9],['cyl',W3,3,0,-2,9,3,9],['box',W2,10,0,1,4,10,4],['box',W3,10,10,2,4,2,1.6],['box',W2,1,1.6,6,24,1.2,3],['box',W3,-6,0,6,2,2,3],['box',W3,6,0,6,2,2,3]]],
  morgul:[0,-9,[['tap','#a9ecc8',0,0,0,8,18,8],['cyl','#5fb591',0,18,0,8,2,8],...[0,1,2,3,4].map(i=>['cone','#8fd6b0',Math.cos(i*1.257)*3.2,20,Math.sin(i*1.257)*3.2,1.8,6,1.8]),['box','#5fa98a',-7,0,2,7,7,3],['box','#5fa98a',7,0,2,7,7,3]]],
  cirith:[3,-9,[['tap','#3a2d33',5,0,-2,6,20,6],['cone','#1a1217',5,20,-2,6,6,6],['ball',BL,-5,2.4,2,8,7,4]]],
@@ -373,10 +392,26 @@ function host(a,b,o={}){const g=group(),men=[],fl=[],A=list(a),B=b?list(b):[],bi
  o={rows:3,na:9,nb:9,...o};line(A,b?-1:1,o.na);if(b)line(B,1,o.nb);
  if(o.beast){const[k,x,z,s=1,ry=-Math.PI/2]=o.beast,m=mesh(once('b-'+k,()=>geo(BODY[k]())));m.position.set(x,0,z);m.scale.setScalar(s);m.rotation.y=ry;m.userData.big=true;g.add(m);men.push({m,x,z,y:0,s:1,i:3,big:1})}
  const sparks=b?[0,1,2].map(()=>{const s=burst();g.add(s);return s}):[],shots=men.some(q=>q.shoot)&&b?[...Array(7).keys()].map(()=>{const q=mesh(arrowG());g.add(q);return q}):[];
- g.userData.men=men;g.userData.tick=t=>{for(const q of men){if(q.big){q.m.rotation.z=Math.sin(t*1.8)*.06;continue}if(!b){q.m.position.y=q.y+Math.abs(Math.sin(t*(o.still?1.4:6)+q.i*1.3))*(o.still?.15:.7);continue}
+ g.userData.men=men;g.userData.fx=[...sparks,...shots];g.userData.tick=t=>{for(const q of men){if(q.big){q.m.rotation.z=Math.sin(t*1.8)*.06;continue}if(!b){q.m.position.y=q.y+Math.abs(Math.sin(t*(o.still?1.4:6)+q.i*1.3))*(o.still?.15:.7);continue}
    const u=Math.sin(t*(q.front?5:3.4)+q.i*1.9);q.m.position.x=q.x-q.s*(q.front?Math.max(0,u)*1.9:u*.4);q.m.position.y=q.y+Math.abs(u)*(q.front?.8:.35);q.m.rotation.z=q.s*(q.front?u*.2:u*.05)}
   fl.forEach((f,i)=>f.rotation.y=Math.sin(t*2.4+i)*.35);sparks.forEach((s,i)=>{const u=(t*1.7+i*.37)%1;s.position.set(Math.sin(i*4+Math.floor(t*1.7+i*.37)*2.3)*2,5+i%2*2,Math.cos(i*3+Math.floor(t*1.7+i*.37)*1.7)*6);s.scale.setScalar(Math.max(.01,Math.sin(u*Math.PI)*1.1))});
   shots.forEach((q,i)=>{const u=(t*.6+i/7)%1,s=men.find(m=>m.shoot)?.s||-1;q.position.set(s*lerp(18,-14,u),8+Math.sin(u*Math.PI)*11,(i-3)*2.6);q.rotation.set(0,s<0?Math.PI/2:-Math.PI/2,0);q.rotateX(-Math.cos(u*Math.PI)*.8)})};return g}
+// the Eagles sweep over the battle again and again: Orcs are thrown down, the rest run, and the winners cheer
+function eagles(){const g=host(...HOST.feagles),T0=performance.now()-(talk>8?1e5:0),was=g.userData.tick,foe=g.userData.men.filter(q=>q.s>0),birds=[],poles=g.children.filter(c=>c.userData.f&&c.position.x>0),END=6.6;
+ g.userData.tick=t=>{was(t);const T=calm.matches?99:(performance.now()-T0)/1000,won=clip((T-END)/.6);
+  if(!birds.length)for(let i=0;i<5;i++){const b=beast('eagle');b.scale.setScalar(1.45);birds.push(b);g.add(b)}
+  foe.forEach((q,i)=>{const at=q.big?4.4:1.5+(i*7%foe.length)*.2,u=clip((T-at)/.9),m=q.m;if(u<=0)return;
+   if(q.big){m.rotation.z=-1.5*u*u;m.scale.setScalar(1.3*(1-clip((T-9)/1.5)*.999));return}
+   if(i%3){m.position.set(q.x+u*(9+i%4*3),Math.sin(u*Math.PI)*11+(u===1?.9:0),q.z+(i%2?1:-1)*u*3);m.rotation.z=u*4.71;m.scale.setScalar(Math.max(.001,1-clip((T-10-i*.1)/1.2)))}
+   else{const r=clip((T-at)/3.4);m.rotation.y=Math.PI/2;m.rotation.z=0;m.position.x=q.x+r*46;m.scale.setScalar(Math.max(.001,1-clip((r-.75)*4)))}});
+  poles.forEach((p,i)=>{p.rotation.z=-1.5*clip((T-3-i)/.7)**2;p.scale.setScalar(Math.max(.001,1-clip((T-10)/1.2)))});
+  for(const s of g.userData.fx)if(won>0)s.scale.setScalar(.001);else if(s.geometry===arrowG())s.scale.setScalar(1);
+  if(won>0)for(const q of g.userData.men)if(q.s<0){q.m.position.x=q.x;q.m.position.y=Math.abs(Math.sin(t*5+q.i*1.7))*1.7*won;q.m.rotation.z=0}
+  birds.forEach((b,i)=>{const s=(T-i*.62)/2.2,n=Math.floor(s),u=s-n,z=(i-2)*7,a=t*.55+i*1.257,c=[14+Math.cos(a)*36,30+i%2*7,Math.sin(a)*20-6];
+   if(s<0){b.visible=false;return}b.visible=true;
+   if(n<3&&T<END+1){const d=Math.sin(u*Math.PI);b.position.set(-58+u*142,30-d*d*38+2,z);b.rotation.set(0,Math.PI/2,0);b.rotation.order='YXZ';b.rotation.x=Math.cos(u*Math.PI)*Math.sin(u*Math.PI)*.9;b.from=0}
+   else{b.from||=T;const k=ease(0,1.8,T-b.from),o=b.from===T?(b.at0=b.position.clone()):b.at0;b.position.set(lerp(o.x,c[0],k),lerp(o.y,c[1],k),lerp(o.z,c[2],k));b.rotation.set(0,Math.atan2(-Math.sin(a)*36,Math.cos(a)*20),0)}
+   b.userData.tick(t+i)})};return g}
 // a stage cut into the mountain, for fights that happen underground
 function hall(lit='#ff9a3c'){const m=mesh(once('hall',()=>geo([['box','#4a4650',0,-3,6,58,4,38],['box','#2b2830',0,1,-13,58,24,2],...[-24,-12,0,12,24].flatMap(x=>[['sq','#5b5662',x,1,-9.6,4,20,4],['box','#6b6672',x,20,-9.6,6,2.4,6]]),['box','#38343e',0,22,-9.6,58,2.4,7]]))),g=group(m);for(const x of[-18,18]){const f=flame(2,.55);f.position.set(x,1,-6);g.add(f)}g.userData.tick=t=>g.children.slice(1).forEach(f=>f.userData.tick?.(t));return g}
 // the Doors of Durin in the cliff: shut and shining, then open
@@ -387,7 +422,7 @@ function doors(open){const L='#c9f0ff',st=(x,y,a,l,z=-9.2)=>['box',L,x-Math.cos(
 const both=(a,b,y=1)=>{const g=group(a,b);b.position.y=y;if(y)b.position.z=-2;g.userData.tick=t=>{a.userData.tick?.(t);b.userData.tick?.(t)};return g};
 const PUFF=new THREE.MeshLambertMaterial({color:'#5a5450',transparent:true,opacity:.6,depthWrite:false});
 const HOST={afolk:['folk folkb folkc folkb',0,{na:12,flags:false}],aithil:['ithil',0,{na:9,flags:false}],charge:['rider',0,{na:12}],guards:['orc',0,{na:3,rows:1,flags:false}],hunters:['orc',0,{na:5,rows:2,flags:false}],fcirith:['orc','elf',{na:6,nb:0,rows:2,flags:false}],fgoblin:['goblin*6','dwarf',{na:8,nb:0,rows:2,flags:false}],ftown:['orc','elf',{na:6,nb:0,rows:2,flags:false}],fpines:['orc*5','dwarf',{na:8,nb:0,rows:2,flags:false}],friver:['orc','elf',{na:6,nb:0,rows:2,flags:false}],fcouncil:['wraith','mage whiteelf mage',{na:9,nb:0,flags:false}],fweather:['wraith','strider',{na:5,nb:0,rows:3,flags:false}],fmoria:['goblin','ranger dwarf elf mage',{na:9,nb:0,rows:2,flags:false,beast:['troll',-19,0,1.1,Math.PI/2]}],famon:['uruk','ranger',{na:9,nb:0,flags:false}],
- ffive:['dwarf elf gondor','orc goblin',{na:18,nb:18,beast:['troll',26,-9,1.3]}],feomer:['rider','uruk orc',{na:9,nb:12}],fisengard:['ent','orc',{na:4,nb:15,rows:2,flags:false}],fosgiliath:['gondor','orc',{na:12,nb:15}],fharad:['ithil','harad',{na:9,nb:9,beast:['mumak',34,-5,1.5]}],fpelennor:['rider','orc uruk',{na:12,nb:18,beast:['troll',28,-8,1.3]}],fpelennor2:['harad orc','dead',{na:15,nb:18,beast:['mumak',-34,-3,1.35,Math.PI/2]}],fgate:['gondor rohan','orc',{na:15,nb:21,beast:['troll',28,-9,1.4]}],
+ ffive:['dwarf elf gondor','orc goblin',{na:18,nb:18,beast:['troll',26,-9,1.3]}],feagles:['dwarf elf gondor','orc goblin',{na:18,nb:18,beast:['troll',26,-9,1.3]}],feomer:['rider','uruk orc',{na:9,nb:12}],fisengard:['ent','orc',{na:4,nb:15,rows:2,flags:false}],fosgiliath:['gondor','orc',{na:12,nb:15}],fharad:['ithil','harad',{na:9,nb:9,beast:['mumak',34,-5,1.5]}],fpelennor:['rider','orc uruk',{na:12,nb:18,beast:['troll',28,-8,1.3]}],fpelennor2:['harad orc','dead',{na:15,nb:18,beast:['mumak',-34,-3,1.35,Math.PI/2]}],fgate:['gondor rohan','orc',{na:15,nb:21,beast:['troll',28,-9,1.4]}],
  aorc:['orc',0,{na:15}],agund:['orc goblin',0,{na:15}],auruk:['uruk',0,{na:18}],aeast:['east',0,{na:18}],aelf:['elf',0,{na:15}],adwarf:['dwarf',0,{na:15}],agondor:['gondor rohan',0,{na:15}],adead:['dead',0,{na:15}],amorgul:['orc',0,{na:18}],riders:['rider',0,{na:9}]};
 // three stone tombs with candles, the Arkenstone shining on Thorin's
 BODY.tomb=()=>[['box','#6f7780',0,0,-1,31,1.4,16],...[[0,0,1.15],[-10.4,1,.95],[10.4,1,.95]].flatMap(([x,z,s],i)=>[['box','#8d959c',x,1.4,z,7.4*s,4.4*s,12*s],['box','#b9c0c4',x,1.4+4.4*s,z,8.2*s,1*s,12.8*s],['box',i?'#7c6a3a':'#2f4f86',x,1.4+5.4*s,z,5*s,1.4*s,10*s],['ball',i?'#caa25a':'#1f2430',x,1.4+6.8*s,z-4*s,2.6*s],bone('#dfe6ea',[x,1.6+6.9*s,z-2*s],[x,1.6+6.9*s,z+4.6*s],.8),['box','#c99a3a',x-1.2,1.5+6.8*s,z-1.8*s,2.4,.7,.7]])];
@@ -430,6 +465,7 @@ function creature(k,o={}){let g;if(k==='smaugsit')g=perched();else if(k==='fhelm
  else if(k==='orthtop'||k==='orthfall'){const R=o=>{o.scale.setScalar(.8);return o},w=R(figure('wormtongue')),a=R(figure('saruman')),q=group(w,a,mesh([['cyl','#3f93a2',0,.4,4,31,1,25],['ring','#7a5a3a',9.5,2.2,7,8,12,8],['cyl','#7a5a3a',9.5,2.4,7,7.4,.8,.9],['cyl','#7a5a3a',9.5,2.4,7,.9,.8,7.4],['cone','#a9adb3',9.5,3,7,1.2,4,1.2]])),T0=performance.now();w.userData.base.visible=a.userData.base.visible=false;g=q;
   g.userData.tick=()=>{const t=k==='orthtop'?0:calm.matches?9:(performance.now()-T0)/1000,stab=ease(1.1,1.4,t)*(1-ease(1.6,2.2,t)),f=clip((t-1.7)/1.5);w.position.set(-3.2+stab*2,24.5,2);w.rotation.y=1.2;a.position.set(lerp(2.6,9.5,Math.min(1,f*1.15)),24.5*(1-f*f)+4.5*f,lerp(2,7,Math.min(1,f*1.15)));a.rotation.set(-f*1.57,k==='orthtop'?.2:-.9*(1-f),0)}}
  else if(k==='charge'){const h=host(...HOST.charge),T0=performance.now();h.rotation.y=Math.PI;g=group(h);g.userData.tick=t=>{h.userData.tick(t);h.position.x=calm.matches?0:34*(1-ease(0,3.2,(performance.now()-T0)/1000))}}
+ else if(k==='feagles')g=eagles();
  else if(HOST[k]){const[a,b,q]=HOST[k];g=host(a,b,{...q,still:STILL.has(k)&&!o.march})}else g=beast(k,{pack:1});return g}
 
 /* ---------- roads on the ground ---------- */
