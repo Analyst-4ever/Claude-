@@ -8,7 +8,7 @@ const lerp=(a,b,t)=>a+(b-a)*t,clip=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(
 const BIG=1.75,CRAG=1.4,SIZE={dunharrow:1.2,laketown:1.35,osgiliath:1.4,goblin:1.3,carrock:1.4,ravenhill:1.5,dale:1.5,henneth:1.5},bulk=k=>SIZE[k]||BIG,ONTOP=['weathertop','amonhen','edoras','dolguldur','baraddur','hobbiton'];
 
 /* ---------- heights ---------- */
-const CELL=small?5:4,NX=Math.round((X1-X0)/CELL)+1,NY=Math.round((Y1-Y0)/CELL)+1,H0=new Float32Array(NX*NY),ROCK=new Float32Array(NX*NY),DARK=new Float32Array(NX*NY);
+const CELL=small?5:4,NX=Math.round((X1-X0)/CELL)+1,NY=Math.round((Y1-Y0)/CELL)+1,H0=new Float32Array(NX*NY),ROCK=new Float32Array(NX*NY),DARK=new Float32Array(NX*NY),WET=new Float32Array(NX*NY);
 // paint shapes small and read them back as numbers from 0 to 1, softened by blur
 function mask(draw,blur=0){const c=document.createElement('canvas');c.width=NX;c.height=NY;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1/CELL,0,0,1/CELL,-X0/CELL,-Y0/CELL);x.fillStyle=x.strokeStyle='#fff';x.lineCap=x.lineJoin='round';draw(x);
  const d=x.getImageData(0,0,NX,NY).data;let a=new Float32Array(NX*NY);for(let i=0;i<a.length;i++)a[i]=d[i*4+3]/255;
@@ -17,7 +17,7 @@ const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.fl
 const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(0,1,x-i),v=ease(0,1,y-j);return lerp(lerp(hash(i,j),hash(i+1,j),u),lerp(hash(i,j+1),hash(i+1,j+1),u),v)};
 // hills and peaks that belong to a place: [place, dx, dy, radius, height, bare rock 0-1, dark 0-1, flat top 0-1]
 const HILLS=[['hobbiton',0,-9,15,5,0],['weathertop',0,-8,22,15,.25,0,.35],['amonhen',0,-9,16,10,.1,0,.3],['edoras',0,-9,19,11,.15,0,.4],['erebor',0,-27,38,56,1,0],['caradhras',4,-22,26,44,1,0],['doom',0,-30,40,46,1,1,.42],['gundabad',0,-26,30,42,1,0],['minas',-24,-14,26,38,1,0],['dolguldur',0,-9,17,9,.7,1,.4],['moria',-2,-24,26,40,1,0],['baraddur',0,-10,18,6,1,1,.5],['helm',-6,-26,24,32,1,0],['dunharrow',-6,-20,20,28,1,0],['emynmuil',4,-12,14,10,1,.3],['cirith',2,-20,18,28,1,1],['carrock',0,-8,8,9,1,0,.5],['fells',0,-18,18,28,1,0],['isengard',-22,-16,20,32,1,0]];
-{const L=mask(x=>x.fill(land),small?2:3),river=mask(x=>RIV.forEach((r,i)=>{x.lineWidth=i===8?9:i?5:11;x.stroke(r)}),1),lake=mask(x=>LAKES.forEach(l=>x.fill(l)),1),mord=mask(x=>x.fill(T.find(t=>t[0]==='mordor')[1]),4);
+{const L=mask(x=>x.fill(land),small?2:3),river=mask(x=>RIV.forEach((r,i)=>{x.lineWidth=i===8?9:i?5:11;x.stroke(r)}),1),big=mask(x=>{x.lineWidth=11;x.stroke(RIV[0])},1),lake=mask(x=>LAKES.forEach(l=>x.fill(l)),1),mord=mask(x=>x.fill(T.find(t=>t[0]==='mordor')[1]),4);
  const put=(px,py,r,h,seed,rock,dark,flat=0)=>{const n=Math.ceil(r/CELL)+1,ci=(px-X0)/CELL,cj=(py-Y0)/CELL;for(let j=Math.max(0,Math.floor(cj-n));j<=Math.min(NY-1,cj+n);j++)for(let i=Math.max(0,Math.floor(ci-n));i<=Math.min(NX-1,ci+n);i++){
    const dx=i-ci,dy=j-cj,a=Math.atan2(dy,dx),ridge=1+.17*Math.sin(a*5+seed*9)+.1*Math.sin(a*9+seed*23),d=Math.hypot(dx,dy)*CELL/r/ridge;if(d>=1)continue;const f=Math.min(1,(1-d)/(1-flat)),v=h*(rock>.5?Math.pow(f,1.15):f*f*(3-2*f)),q=j*NX+i;
    if(v>H0[q]){H0[q]=v+.18*Math.min(H0[q],14);DARK[q]=dark}ROCK[q]=Math.max(ROCK[q],rock*ease(0,.3,f))}};
@@ -29,10 +29,13 @@ const HILLS=[['hobbiton',0,-9,15,5,0],['weathertop',0,-8,22,15,.25,0,.35],['amon
  // and a dip in the ridge to the south, so that the viewer can look in: [place, half width, length, how much]
  for(const[k,w0,len0,m]of[['moria',34,62,.9],['gundabad',34,60,.85],['goblin',28,60,.88],['pines',30,50,.92],['highpass',16,50,.7],['helm',40,58,.9],['edoras',30,48,.7],['dunharrow',24,55,.85],['caradhras',26,50,.75],['cirith',26,44,.85],['morgul',30,42,.9],['doom',34,40,.9],['fells',26,50,.85],['minas',34,40,.9],['isengard',34,44,.85],['erebor',44,30,.9],['fangorn',26,40,.8],['rivendell',30,40,.85],['osgiliath',26,40,.8],['henneth',26,40,.8]]){const tight=['goblin','highpass'].includes(k),w=w0*(tight?.8:1.2),len=len0*(tight?.85:1.45);for(let j=Math.max(0,Math.floor((P[k][2]-22-Y0)/CELL));j<=(P[k][2]+len-Y0)/CELL;j++)for(let i=Math.floor((P[k][1]-w*1.4-X0)/CELL);i<=(P[k][1]+w*1.4-X0)/CELL;i++){const q=j*NX+i,dx=Math.abs(X0+i*CELL-P[k][1]),dy=Y0+j*CELL-P[k][2],f=(1-ease(w*.7,w*1.35,dx))*ease(-14,-1,dy)*(1-ease(len*.65,len,dy));H0[q]*=1-f*m}}
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=j*NX+i,x=X0+i*CELL,y=Y0+j*CELL,l=L[q],up=ease(.45,.8,l);
-  const roll=(noise(x/60,y/60)*4+noise(x/21,y/21)*1.6)*up+mord[q]*noise(x/9+7,y/9)*2.5,wet=Math.max(river[q],lake[q]*1.2);
+  const roll=(noise(x/60,y/60)*4+noise(x/21,y/21)*1.6)*up+mord[q]*noise(x/9+7,y/9)*2.5,wet=Math.max(river[q],lake[q]*1.2);WET[q]=Math.max(big[q],lake[q],river[q]*.2,l<.5?1:0);
   H0[q]=l<.45?lerp(-9,-.6,l/.45):lerp(.5,1.8+roll+H0[q],up)*(1-clip(wet)*.8)+.35;if(wet>.5&&ROCK[q])ROCK[q]*=.3}}
 // the crater of Mount Doom: a bowl of fire, with a ledge of rock reaching out over it. Whoever is up there stands on the ledge
 const PIT={x:P.doom[1],z:P.doom[2]-30*CRAG,r:21,y:0};{const C=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const d=Math.hypot(X0+i*CELL-PIT.x,Y0+j*CELL-PIT.z);if(d<PIT.r+CELL*1.5)C.push([j*NX+i,d])}const rim=C.filter(c=>c[1]>=PIT.r-CELL).map(c=>H0[c[0]]).sort((a,b)=>a-b);PIT.y=rim[rim.length>>1];for(const[q,d]of C)H0[q]=d<PIT.r-CELL?PIT.y-12:PIT.y+hash(q,3)*2-1}
+// 1 in the middle of a river, a lake or the sea, 0 on dry land
+const POOLS=[[-17,-9,13,8],[4,-15,15,8],[19,-4,11,9],[-20,8,12,8],[-3,13,16,8],[17,12,12,7],[-34,-2,10,7],[34,5,9,8]],PUDDLE=(x,y)=>POOLS.some(([a,b,w,d])=>Math.hypot((x-P.marshes[1]-a*BIG)/(w*BIG/2+3),(y-P.marshes[2]-b*BIG)/(d*BIG/2+3))<1);
+const water=(x,y)=>PUDDLE(x,y)?1:WET[Math.round(clip((y-Y0)/CELL,0,NY-1))*NX+Math.round(clip((x-X0)/CELL,0,NX-1))];
 const height=(x,y)=>{const u=clip((x-X0)/CELL,0,NX-1.001),v=clip((y-Y0)/CELL,0,NY-1.001),i=Math.floor(u),j=Math.floor(v),q=j*NX+i;return lerp(lerp(H0[q],H0[q+1],u-i),lerp(H0[q+NX],H0[q+NX+1],u-i),v-j)};
 const ground=(x,y)=>Math.hypot(x-PIT.x,y-PIT.z)<PIT.r?PIT.y+.6:Math.max(.3,height(x,y));
 
@@ -121,7 +124,7 @@ const house=(x,z,s=1,wall='#eadfc4',top='#8d4f35',r=0)=>[['box',wall,x,0,z,4*s,3
 const tower3=(c,x,z,w,h,cap,y=0)=>[['tap',c,x,y,z,w,h,w],['cone',cap,x,y+h,z,w*1.05,w*1.5,w*1.05]];
 const W1='#f6f4ea',W2='#c9ccce',W3='#8f969c',BL='#1d1a22';
 const LAND={
- marshes:[0,0,[[-17,-9,13,8],[4,-15,15,8],[19,-4,11,9],[-20,8,12,8],[-3,13,16,8],[17,12,12,7],[-34,-2,10,7],[34,5,9,8]].flatMap(([x,z,w,d],i)=>[['cyl','#5d6b45',x,0,z,w+2.4,.9,d+2.2],['cyl',i%2?'#3f7f86':'#356f78',x,.3,z,w,.8,d],['cyl','#8fc4c0',x-w*.12,.4,z-d*.1,w*.4,.78,d*.3],['ball','#cfe6d6',x+w*.14,.98,z+d*.08,2.3,.5,3],['ball','#3d5a5c',x+w*.14-.5,1.2,z+d*.08-.3,.6,.3,.5],['ball','#3d5a5c',x+w*.14+.5,1.2,z+d*.08-.3,.6,.3,.5],['box','#3d5a5c',x+w*.14,1.15,z+d*.08+.75,.9,.12,.3],['cyl','#6b7a3c',x+w*.5,0,z+1,.35,5,.35],['cyl','#6b7a3c',x+w*.56,0,z-.6,.35,3.8,.35]])],
+ marshes:[0,0,POOLS.flatMap(([x,z,w,d],i)=>[['cyl','#5d6b45',x,0,z,w+2.4,.9,d+2.2],['cyl',i%2?'#3f7f86':'#356f78',x,.3,z,w,.8,d],['cyl','#8fc4c0',x-w*.12,.4,z-d*.1,w*.4,.78,d*.3],['ball','#cfe6d6',x+w*.14,.98,z+d*.08,2.3,.5,3],['ball','#3d5a5c',x+w*.14-.5,1.2,z+d*.08-.3,.6,.3,.5],['ball','#3d5a5c',x+w*.14+.5,1.2,z+d*.08-.3,.6,.3,.5],['box','#3d5a5c',x+w*.14,1.15,z+d*.08+.75,.9,.12,.3],['cyl','#6b7a3c',x+w*.5,0,z+1,.35,5,.35],['cyl','#6b7a3c',x+w*.56,0,z-.6,.35,3.8,.35]])],
  hobbiton:[0,-8,[['dome','#6aa84a',0,-1,0,26,13,18],['cyl','#f4e3a1',-4,1.2,8.3,5,1,5,1.35],['cyl','#1f7a3d',-4,1.2,8.6,4,1,4,1.35],['ball','#ffd75e',-4,1.4,9.6,.6],['cyl','#ffe9a0',4,2,8,2.2,.8,2.2,1.35],['cyl','#5b4229',3,8,-1,1.4,6,1.4],['ball','#4c8a3a',3,15,-1,9,8,9],['box','#b8925a',5,5,2,1.4,4,1.4],['dome','#7ab656',-18,-1,6,12,7,10],['cyl','#c23b2e',-18,.8,10.6,2.6,.8,2.6,1.35]]],
  havens:[-6,-8,[...tower3(W1,-6,0,4,12,'#7fa6b8'),...tower3(W1,1,-4,4.5,17,'#7fa6b8'),...tower3(W1,8,0,3.6,10,'#7fa6b8'),['box','#8a6a4a',-12,-1,9,3,2,14],['tap','#6a4b34',-22,-1.2,8,5,2.4,14,0,.4],['cyl','#5b4229',-22,1,8,.6,13,.6],['box',W1,-22,3,8,.4,9,9,0,.4]]],
  bree:[0,-9,[...house(-8,0),...house(0,-4,1.2),...house(8,0,1,'#e4d3ae','#6d4a35'),...house(-3,4,.8),...house(5,5,.8,'#eadfc4','#a0603c'),['ring','#7a5a38',0,.6,0,28,9,20]]],
@@ -152,7 +155,7 @@ const LAND={
  dunharrow:[4,-9,[['box','#4b4a4c',0,0,-2,10,12,3],['box',BL,0,0,-.4,4,8,1],...[-9,-5,5,9].map(x=>['pyr','#d9cdae',x,0,5,4,4,4])]],
  pelargir:[-6,-8,[...tower3(W1,-7,0,4,9,'#b85f3a'),...house(0,0,1.1,W1,'#b85f3a'),...house(7,1,1,W1,'#b85f3a'),...house(-1,6,.8,W1,'#b85f3a'),['box','#8a6a4a',9,0,7,10,1,2.6]]],
  minas:[-4,-13,[...[[26,5],[22,5],[18,5],[14,4.5],[10.5,4.5],[7.5,4]].flatMap(([w,h],i)=>{const y=[0,5,10,15,19.5,24][i];return[['cyl',i%2?'#e8e6dc':W1,0,y,-i*.9,w,h,w*.86],['cyl',W2,0,y+h-.9,-i*.9,w+.9,.9,w*.86+.9]]}),['tap',W1,0,28,-4.6,3.4,15,3.4],['cone',W2,0,43,-4.6,3.6,7,3.6],['box',W1,0,0,3,2.6,28,15],['box','#4b4038',0,0,11.4,4,4,1]]],
- osgiliath:[0,-8,[['box',W2,-9,0,0,5,8,5],['box',W3,-3,0,-3,4,5,4],['dome',W2,3,3,-2,9,7,9],['cyl',W3,3,0,-2,9,3,9],['box',W2,10,0,1,4,10,4],['box',W3,10,10,2,4,2,1.6],['box',W2,1,1.6,6,24,1.2,3],['box',W3,-6,0,6,2,2,3],['box',W3,6,0,6,2,2,3]]],
+ osgiliath:[-13.4,-8,[['box',W2,-9,0,0,5,8,5],['box',W3,-3,0,-3,4,5,4],['dome',W2,3,3,-2,9,7,9],['cyl',W3,3,0,-2,9,3,9],['box',W2,10,0,1,4,10,4],['box',W3,10,10,2,4,2,1.6],['box',W2,1,1.6,6,24,1.2,3],['box',W3,-6,0,6,2,2,3],['box',W3,6,0,6,2,2,3]]],
  morgul:[0,-9,[['tap','#a9ecc8',0,0,0,8,18,8],['cyl','#5fb591',0,18,0,8,2,8],...[0,1,2,3,4].map(i=>['cone','#8fd6b0',Math.cos(i*1.257)*3.2,20,Math.sin(i*1.257)*3.2,1.8,6,1.8]),['box','#5fa98a',-7,0,2,7,7,3],['box','#5fa98a',7,0,2,7,7,3]]],
  cirith:[3,-9,[['tap','#3a2d33',5,0,-2,6,20,6],['cone','#1a1217',5,20,-2,6,6,6],['ball',BL,-5,2.4,2,8,7,4]]],
  baraddur:[0,-9,[['sq','#1c1419',0,4,0,20,16,18],['sq','#251a20',0,18,0,13,24,12],['sq','#1c1419',0,40,0,8.6,20,8],['cone','#120c12',-3.6,58,0,2.8,15,2.8,0,0,.1],['cone','#120c12',3.6,58,0,2.8,15,2.8,0,0,-.1],...[[-9,6],[9,6],[-8,-6],[8,-6]].flatMap(([x,z])=>[['sq','#251a20',x,4,z,5,19,5],['cone','#120c12',x,23,z,4,8,4]])]],
