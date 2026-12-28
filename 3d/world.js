@@ -33,6 +33,8 @@ const HILLS=[['hobbiton',0,-9,15,5,0],['weathertop',0,-8,22,15,.25,0,.35],['amon
   H0[q]=l<.45?lerp(-9,-.6,l/.45):lerp(.5,1.8+roll+H0[q],up)*(1-clip(wet)*.8)+.35;if(wet>.5&&ROCK[q])ROCK[q]*=.3}}
 // Ravenhill: a broad, level height under snow, an arm of the Lonely Mountain
 const ICY={x:P.ravenhill[1],z:P.ravenhill[2]+12,r:46};{let y=0;const Q=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const d=Math.hypot((X0+i*CELL-ICY.x)/1.1,Y0+j*CELL-ICY.z);if(d<ICY.r*1.45)Q.push([j*NX+i,d])}y=8.5;for(const[q,d]of Q){const f=1-ease(ICY.r*.98,ICY.r*1.45,d);H0[q]=lerp(H0[q],Y0+Math.floor(q/NX)*CELL<ICY.z-ICY.r*.62?Math.max(y,H0[q]):y,f);ROCK[q]=Math.max(ROCK[q],f);WET[q]*=1-f}ICY.y=y}
+// the pass of Caradhras: a snowy shelf between the two peaks, north of Moria, where the Fellowship has to turn back
+{const p=[P.caradhras[1]-11,P.caradhras[2]-10];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=X0+i*CELL-p[0],y=Y0+j*CELL-p[1],d=Math.hypot(x/33,y/(y>0?21:15));if(d<1.6){const q=j*NX+i;H0[q]=lerp(H0[q],34,1-ease(.9,1.6,d))}}}
 // the crater of Mount Doom: a bowl of fire, with a ledge of rock reaching out over it. Whoever is up there stands on the ledge
 const PIT={x:P.doom[1],z:P.doom[2]-30*CRAG,r:21,y:0};{const C=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const d=Math.hypot(X0+i*CELL-PIT.x,Y0+j*CELL-PIT.z);if(d<PIT.r+CELL*1.5)C.push([j*NX+i,d])}const rim=C.filter(c=>c[1]>=PIT.r-CELL).map(c=>H0[c[0]]).sort((a,b)=>a-b);PIT.y=rim[rim.length>>1];for(const[q,d]of C)H0[q]=d<PIT.r-CELL?PIT.y-12:PIT.y+hash(q,3)*2-1}
 // 1 in the middle of a river, a lake or the sea, 0 on dry land
