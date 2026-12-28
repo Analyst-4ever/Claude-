@@ -25,6 +25,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .bub{width:max-content;max-width:250px;padding:7px 13px 8px;border-radius:14px;box-shadow:0 3px 0 #0004}
 .bub.say{background:var(--c);color:var(--t);font:italic 400 19px/1.14 var(--display);box-shadow:0 0 0 1.5px #1c2a2266,0 3px 0 #0004}
 .bub.say b{display:block;font:700 14px/1.2 "Alegreya Sans",sans-serif;margin-top:3px}
+.bub .deed{font:500 .92em/1.2 "Alegreya Sans",sans-serif}.bub.say .deed b{margin:0 0 1px}.face.dead{filter:grayscale(1) brightness(.75)}
 .bub.go{background:#0d3b44;color:#fff;line-height:1.2;box-shadow:0 0 0 1.5px #fff9,0 3px 0 #0004}.bub.go b{display:block;color:var(--gold)}
 .bub::after{content:"";position:absolute;left:calc(var(--tx)*1px - 6px);width:12px;height:12px;bottom:-5px;background:inherit;transform:rotate(45deg)}.bub.under::after{bottom:auto;top:-5px}.bub.go::after{display:none}.bub.say{transition:opacity .18s}.lead{position:absolute;left:0;top:0;width:4px;border-radius:2px;transform-origin:2px 0;z-index:4;pointer-events:none;box-shadow:0 0 0 1.5px #fffc}
 @media(prefers-reduced-motion:no-preference){.bub.go{animation:in .3s .25s both}@keyframes in{from{opacity:0}}}
