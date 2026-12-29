@@ -232,6 +232,10 @@ const drawRoads=()=>{for(const[k,m]of roads)m.geometry.setDrawRange(0,Math.floor
 
 /* ---------- labels and bubbles ---------- */
 const PL=Object.entries(P).map(([id,p])=>{const e=document.createElement('button');e.className='place'+(p[3]>2?' minor':'');e.innerHTML=`<svg aria-hidden="true"><text y="1em">${p[0]}</text></svg>`;e.setAttribute('aria-label',p[0]);e.onclick=()=>{if(slid<=5)openPlace(id);slid=0};over.append(e);return{id,x:p[1],z:p[2],r:p[3],e,w:0,h:0}});
+// A place name keeps its own spot beside its place. When something covers it, it fades out and comes back there; only if the spot stays covered, and the view stands still, does it come back somewhere else. A name in sight never hops
+function settle(p,n,free,quiet){const now=performance.now(),s=p.st||={i:-1,vis:false,bad:-1e9,good:0},ok=s.i>=0&&s.i<n&&free(s.i),wait=calm.matches?0:1;
+ if(ok){s.bad=0;s.good||=now;if(!s.vis&&now-s.good>=350*wait)s.vis=true}else{if(s.vis||!s.bad){s.bad=s.i<0?-1e9:now;s.vis=false}s.good=0;if((quiet||s.i<0)&&now-s.bad>=700*wait)for(let i=0;i<n;i++)if(free(i)){s.vis=s.i>=0||!wait;s.i=i;s.bad=0;s.good=now;break}}
+ return s}
 const measure=()=>PL.forEach(p=>{p.e.style.display='';const t=p.e.querySelector('text'),s=p.e.firstChild,b=t.getBBox();s.setAttribute('width',Math.ceil(b.width));s.setAttribute('height',Math.ceil(b.height));p.w=p.e.offsetWidth;p.h=p.e.offsetHeight});
 const BB=new Map(),bub=(cls,html,style='')=>{const key=cls+html;let b=BB.get(key);if(!b){const e=document.createElement('div');e.className='bub '+cls;e.style.cssText=style;e.innerHTML=html;over.append(e);b={e,w:e.offsetWidth,h:e.offsetHeight};BB.set(key,b)}b.live=frameN;return b};
 const inside2=t=>t.ok&&t.sx>-10&&t.sx<W+10&&t.foot>20&&t.sy<H-dockH+10;
@@ -301,8 +305,9 @@ function words(){const hit=(a,L)=>L.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3
   if(chasing()&&ON.say){const t=TOK.get('co:co');if(t&&inside2(t))place(bub('say','“I have signed the contract!”<b>Bilbo</b>',voice('Bilbo')),t)}}if(LEAD.live!==frameN)LEAD.style.display='none';
  for(const[k,b]of BB)if(b.live!==frameN){b.e.remove();BB.delete(k)}
  taken.push(...faces,...creeps);const here=sel||focus,used=new Set(Object.values(ST[saga][beat][4]).flat().filter(w=>typeof w==='string'));
+ const quiet=Math.hypot(cam0.x-aim.x,cam0.z-aim.z)*ppu()<12&&Math.abs(cam0.d/aim.d-1)<.03&&Math.abs(cam0.yaw-aim.yaw)<.03&&!leg;
  for(const p of PL.map(p=>({p,s:p.id===here?-9:p.r+(used.has(p.id)?-2:0)})).sort((a,b)=>a.s-b.s).map(q=>q.p)){const q=project(p.x,ground(p.x,p.z),p.z);let show=q[2]&&q[0]>10&&q[0]<W-10&&q[1]>10&&q[1]<H-dockH-6&&!(cam0.d>1000&&p.r>2&&p.id!==here)&&!(cam0.d>650&&p.r>3);
-  if(show){show=false;for(const[dx,dy]of[[-p.w/2,8],[-p.w/2,26],[-p.w/2,46],[24,-6],[-p.w-24,-6],[-p.w/2,66]]){const a=[q[0]+dx,q[1]+dy,q[0]+dx+p.w,q[1]+dy+p.h];if(a[0]>4&&a[2]<W-4&&a[3]<H-dockH&&!hit(a,taken)){taken.push([a[0]-4,a[1]-2,a[2]+4,a[3]+2]);p.e.style.transform=`translate(${Math.round(a[0])}px,${Math.round(a[1])}px)`;show=true;break}}}
+  if(show){const SP=[[-p.w/2,8],[-p.w/2,26],[-p.w/2,46],[24,-6],[-p.w-24,-6],[-p.w/2,66]],at=i=>[q[0]+SP[i][0],q[1]+SP[i][1],q[0]+SP[i][0]+p.w,q[1]+SP[i][1]+p.h],s=settle(p,6,i=>{const a=at(i);return a[0]>4&&a[2]<W-4&&a[3]<H-dockH&&!hit(a,taken)},quiet);show=s.vis;if(show){const a=at(s.i);taken.push([a[0]-4,a[1]-2,a[2]+4,a[3]+2]);p.e.style.transform=`translate(${a[0].toFixed(1)}px,${a[1].toFixed(1)}px)`}}else p.st=null;
   p.e.style.display=show?'':'none';p.e.classList.toggle('here',p.id===here)}}
 
 /* ---------- playing a scene ---------- */
